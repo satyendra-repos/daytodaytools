@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
    DayToDay Tools — Shared Navigation & Footer
    Inject into any page via:
      <div id="nav-ph"></div>   ← header goes here
@@ -19,8 +19,8 @@
 <header class="site-header" role="banner">
   <div class="container">
     <a href="${base}index.html" class="logo" aria-label="DayToDay Tools home">
-      <span class="logo-icon">🔧</span>
-      <span>DayToDay<strong>Tools</strong></span>
+      <img src="${base}assets/favicon.svg" alt="DayToDay Tools icon" class="logo-img" width="36" height="36">
+      <span>Day To Day <strong>Tools</strong></span>
     </a>
 
     <nav class="main-nav" id="mainNav" role="navigation" aria-label="Main navigation">
@@ -37,6 +37,7 @@
             <li role="menuitem"><a href="${base}tools/coin-flip.html">🪙&nbsp; Coin Flip</a></li>
             <li role="menuitem"><a href="${base}tools/wheel-spin.html">🎡&nbsp; Spin Wheel</a></li>
             <li role="menuitem"><a href="${base}tools/random-number.html">🎲&nbsp; Random Number</a></li>
+            <li role="menuitem"><a href="${base}tools/qr-code.html">&#x1F4F1;&nbsp; QR Code Generator</a></li>
           </ul>
         </li>
 
@@ -70,8 +71,8 @@
 
       <div class="footer-brand">
         <a href="${base}index.html" class="logo" aria-label="DayToDay Tools home">
-          <span class="logo-icon">🔧</span>
-          <span>DayToDay<strong>Tools</strong></span>
+          <img src="${base}assets/favicon.svg" alt="DayToDay Tools icon" class="logo-img" width="36" height="36">
+          <span>Day To Day <strong>Tools</strong></span>
         </a>
         <p>Free everyday tools for everyone. No sign-up, no downloads — just open and use.</p>
       </div>
@@ -82,6 +83,7 @@
           <li><a href="${base}tools/coin-flip.html">Coin Flip</a></li>
           <li><a href="${base}tools/wheel-spin.html">Spin Wheel</a></li>
           <li><a href="${base}tools/random-number.html">Random Number</a></li>
+          <li><a href="${base}tools/qr-code.html">QR Code Generator</a></li>
         </ul>
       </div>
 

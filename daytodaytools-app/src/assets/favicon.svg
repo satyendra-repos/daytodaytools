@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Orange gradient for the corner triangle -->
+    <linearGradient id="ogG" x1="0" y1="100%" x2="100%" y2="0">
+      <stop offset="0%"   stop-color="#d06500"/>
+      <stop offset="100%" stop-color="#ffbc28"/>
+    </linearGradient>
+    <!-- Clip to the rounded-square shape so the triangle stays inside -->
+    <clipPath id="roundClip">
+      <rect width="1024" height="1024" rx="204" ry="204"/>
+    </clipPath>
+  </defs>
+
+  <!-- ── Background: deep navy blue ── -->
+  <rect width="1024" height="1024" rx="204" ry="204" fill="#0d1f56"/>
+
+  <!-- ── Orange / amber triangle – bottom-right corner ── -->
+  <g clip-path="url(#roundClip)">
+    <polygon points="635,1024 1024,1024 1024,635" fill="url(#ogG)"/>
+  </g>
+
+  <!--
+    ── White open-end wrench ──
+    Designed upright (opening faces right), then rotated –45° around the
+    icon centre so the handle points lower-left and the head upper-right.
+
+    Key geometry (before rotation):
+      Handle ellipse  : cx=512  cy=800  rx=85   ry=75
+      Body width      : 170px  (x: 427–597)
+      Head centre     : cx=512  cy=310
+      Outer ring R    : 165
+      Inner ring R    : 95
+      Opening angle   : ±30° from east  (60° total gap, faces right)
+
+    Tangent points where the straight body meets the head circle:
+      Right-lower : (597, 451)   Right-upper : (597, 169)
+      Left-upper  : (427, 169)   Left-lower  : (427, 451)
+
+    Opening points on the outer ring (at ±30° from east):
+      Lower-outer : (655, 392)   Upper-outer : (655, 228)
+    Opening points on the inner ring:
+      Lower-inner : (594, 357)   Upper-inner : (594, 263)
+  -->
+  <g transform="rotate(-45 512 512)" fill="white">
+    <path d="
+      M 427,800
+      A 85,75  0 0,1 597,800
+      L 597,451
+      A 165,165 0 0,0 655,392
+      L 594,357
+      A 95,95   0 0,0 594,263
+      L 655,228
+      A 165,165 0 0,0 597,169
+      A 165,165 0 0,0 427,169
+      A 165,165 0 0,0 427,451
+      L 427,800 Z
+    "/>
+  </g>
+</svg>
