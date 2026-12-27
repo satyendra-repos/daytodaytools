@@ -141,6 +141,87 @@
     });
   }
 
+  /* ---- Desktop dropdown hover-intent -------------------------------- */
+  /*
+   * Pure-CSS :hover is unreliable here because:
+   *   – The <li>'s layout box only covers its in-flow children (<a>),
+   *     NOT the absolutely-positioned dropdown-menu.
+   *   – Moving the cursor through the visual gap between the <a> and the
+   *     menu briefly leaves the <li>'s box, firing mouseleave.
+   *   – Even with the CSS ::after bridge, slow/diagonal cursor movement
+   *     on some trackpads and all touch-screen-hover simulations fails.
+   *
+   * This JS layer adds a 300 ms grace window: if the cursor re-enters
+   * either the <li> OR the menu within 300 ms, the close is cancelled.
+   * It also handles tap-to-open on tablets (where there is no hover).
+   */
+  function setupDropdowns() {
+    document.querySelectorAll('.main-nav .dropdown').forEach(function(dd) {
+      var menu    = dd.querySelector('.dropdown-menu');
+      var trigger = dd.querySelector('a');
+      if (!menu) return;
+
+      var closeTimer = null;
+
+      function openMenu() {
+        clearTimeout(closeTimer);
+        /* Close any sibling dropdowns */
+        document.querySelectorAll('.main-nav .dropdown.dd-open').forEach(function(other) {
+          if (other !== dd) other.classList.remove('dd-open');
+        });
+        dd.classList.add('dd-open');
+      }
+
+      function scheduleClose() {
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(function() {
+          dd.classList.remove('dd-open');
+        }, 300); /* 300 ms grace period */
+      }
+
+      /* ---- Mouse (desktop) ---- */
+      dd.addEventListener('mouseenter',   openMenu);
+      dd.addEventListener('mouseleave',   scheduleClose);
+      /* Attach separately to the menu: it lies outside the <li> layout box,
+         so moving into it fires mouseleave on the <li>.
+         When pointer-events:auto is set (via .dd-open), these events fire. */
+      menu.addEventListener('mouseenter', openMenu);
+      menu.addEventListener('mouseleave', scheduleClose);
+
+      /* ---- Touch / tablet: tap trigger to toggle ---- */
+      if (trigger) {
+        trigger.addEventListener('click', function(e) {
+          /* e.detail === 0 means keyboard Enter — let that through */
+          if (e.detail === 0) return;
+          e.preventDefault();
+          if (dd.classList.contains('dd-open')) {
+            dd.classList.remove('dd-open');
+          } else {
+            openMenu();
+          }
+        });
+      }
+    });
+
+    /* Close all dropdowns when clicking outside the nav */
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.main-nav')) {
+        document.querySelectorAll('.main-nav .dropdown.dd-open').forEach(function(dd) {
+          dd.classList.remove('dd-open');
+        });
+      }
+    });
+
+    /* Close all dropdowns on Escape */
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.main-nav .dropdown.dd-open').forEach(function(dd) {
+          dd.classList.remove('dd-open');
+        });
+      }
+    });
+  }
+
   /* ---- Mobile menu toggle ------------------------------------ */
   function setupMobile() {
     const btn = document.getElementById('mobileBtn');
@@ -183,7 +264,8 @@
     if (footerEl) footerEl.innerHTML = buildFooter();
 
     markActive();
-    setupMobile();
+    setupDropdowns();  /* hover-intent for desktop + tap-toggle for tablets */
+    setupMobile();     /* hamburger menu for phones                          */
   }
 
   /* Script is placed at end of <body>, DOM is ready */
