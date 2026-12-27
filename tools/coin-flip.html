@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Flip a virtual coin online. Get instant heads or tails with 3D animation, flip history, and statistics.">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="color-scheme" content="light">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Coin Flip — DayToDay Tools</title>
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪙</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+</head>
+<body>
+
+  <div id="nav-ph"></div>
+
+  <!-- Top Ad -->
+  <div class="ad-band" role="complementary" aria-label="Advertisement">
+    <div class="container">
+      <div class="ad-unit ad-unit--728">
+        <span class="ad-label">Advertisement</span>
+        <!--
+          <ins class="adsbygoogle" style="display:block"
+               data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+               data-ad-slot="1111111111"
+               data-ad-format="auto" data-full-width-responsive="true"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        -->
+        <span class="ad-ph">[ Ad Space — 728×90 ]</span>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <div class="container">
+      <div class="content-wrap">
+
+        <!-- ═══ MAIN CONTENT ═══ -->
+        <div class="content-main">
+
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="../index.html">Home</a>
+            <span class="bc-sep">›</span>
+            <a href="../index.html#tools">Tools</a>
+            <span class="bc-sep">›</span>
+            <span aria-current="page">Coin Flip</span>
+          </nav>
+
+          <div class="page-hd">
+            <h1>🪙 Coin Flip</h1>
+            <p>Flip a virtual coin to get a random Heads or Tails result. Press Space or click the button.</p>
+          </div>
+
+          <!-- Coin Flip Card -->
+          <div class="card" style="text-align: center;">
+            <!-- 3D Coin -->
+            <div class="coin-stage" aria-live="polite" aria-label="Coin animation">
+              <div class="coin" id="coin" role="img" aria-label="Coin showing heads">
+                <div class="coin-face coin-heads" aria-hidden="true">👑</div>
+                <div class="coin-face coin-tails" aria-hidden="true">⭐</div>
+              </div>
+            </div>
+
+            <!-- Result text -->
+            <div id="coinResult"
+                 aria-live="assertive"
+                 style="font-size: 22px; font-weight: 800; min-height: 36px; margin: 12px 0; color: var(--clr-primary);">
+            </div>
+
+            <!-- Action buttons -->
+            <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px;">
+              <button class="btn btn-primary btn-lg" id="flipBtn" onclick="flipCoin()" aria-label="Flip the coin">
+                🪙 Flip Coin
+              </button>
+              <button class="btn btn-secondary" onclick="resetStats()" aria-label="Reset statistics">
+                Reset Stats
+              </button>
+            </div>
+            <p style="font-size: 12px; color: var(--clr-text-light); margin-top: 8px;">
+              Tip: press <kbd style="font-family: monospace; background: #f1f5f9; padding: 1px 5px; border-radius: 3px; border: 1px solid #e2e8f0;">Space</kbd> to flip
+            </p>
+
+            <!-- Statistics -->
+            <div class="flip-stats" role="status" aria-label="Flip statistics" style="margin-top: 20px;">
+              <div class="flip-stat heads">
+                <div class="fs-val" id="headsCount">0</div>
+                <div class="fs-lbl">👑 Heads</div>
+              </div>
+              <div class="flip-stat">
+                <div class="fs-val" id="totalCount">0</div>
+                <div class="fs-lbl">Total Flips</div>
+              </div>
+              <div class="flip-stat tails">
+                <div class="fs-val" id="tailsCount">0</div>
+                <div class="fs-lbl">⭐ Tails</div>
+              </div>
+            </div>
+
+            <!-- Percentage bar -->
+            <div id="pctBar" style="margin-top: 16px; display: none;">
+              <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--clr-text-muted); margin-bottom: 4px;">
+                <span id="headsPct">Heads 0%</span>
+                <span id="tailsPct">Tails 0%</span>
+              </div>
+              <div style="height: 8px; background: var(--clr-border); border-radius: 4px; overflow: hidden;">
+                <div id="pctFill" style="height: 100%; background: linear-gradient(90deg, #d97706, #475569); border-radius: 4px; transition: width .4s;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- History Card -->
+          <div class="card mt-16">
+            <div class="card-title">Recent Flips</div>
+            <div class="history-wrap" id="flipHistory" aria-label="Flip history" aria-live="polite">
+              <p id="histEmpty" class="text-muted" style="font-size: 14px; padding: 8px 0;">
+                No flips yet — press the button above!
+              </p>
+            </div>
+          </div>
+
+          <!-- In-Content Ad -->
+          <div class="ad-unit ad-unit--336" role="complementary" aria-label="Advertisement">
+            <span class="ad-label">Advertisement</span>
+            <!--
+              <ins class="adsbygoogle" style="display:block"
+                   data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+                   data-ad-slot="4444444444"
+                   data-ad-format="rectangle"></ins>
+              <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+            -->
+            <span class="ad-ph">[ In-Content Ad — 336×280 ]</span>
+          </div>
+        </div>
+
+        <!-- ═══ SIDEBAR ═══ -->
+        <aside class="content-side" aria-label="Sidebar">
+
+          <!-- Sidebar Ad -->
+          <div class="ad-unit ad-unit--300" style="margin-bottom: 20px;" role="complementary" aria-label="Advertisement">
+            <span class="ad-label">Advertisement</span>
+            <!--
+              <ins class="adsbygoogle" style="display:block"
+                   data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+                   data-ad-slot="5555555555"
+                   data-ad-format="rectangle"></ins>
+              <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+            -->
+            <span class="ad-ph">[ Sidebar Ad — 300×250 ]</span>
+          </div>
+
+          <!-- How it works -->
+          <div class="side-widget">
+            <h3>How It Works</h3>
+            <p style="font-size: 14px; color: var(--clr-text-muted); line-height: 1.7;">
+              Click <strong>Flip Coin</strong> to randomly get
+              <strong style="color: #d97706;">Heads 👑</strong> or
+              <strong style="color: #475569;">Tails ⭐</strong>.
+              The result uses a cryptographically secure random algorithm — just like a real coin toss.
+            </p>
+          </div>
+
+          <!-- Related Tools -->
+          <div class="side-widget">
+            <h3>Related Tools</h3>
+            <div class="side-links">
+              <a href="../tools/wheel-spin.html"><span class="li">🎡</span> Spin Wheel</a>
+              <a href="../tools/random-number.html"><span class="li">🎲</span> Random Number</a>
+              <a href="../calculators/calculator.html"><span class="li">🔢</span> Calculator</a>
+              <a href="../calculators/emi-calculator.html"><span class="li">🏦</span> EMI Calculator</a>
+            </div>
+          </div>
+
+        </aside>
+      </div><!-- .content-wrap -->
+    </div><!-- .container -->
+  </main>
+
+  <!-- Bottom Ad -->
+  <div class="ad-band" role="complementary" aria-label="Advertisement">
+    <div class="container">
+      <div class="ad-unit ad-unit--728">
+        <span class="ad-label">Advertisement</span>
+        <!--
+          <ins class="adsbygoogle" style="display:block"
+               data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+               data-ad-slot="6666666666"
+               data-ad-format="auto" data-full-width-responsive="true"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        -->
+        <span class="ad-ph">[ Ad Space — 728×90 ]</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-ph"></div>
+
+  <script src="../js/nav.js"></script>
+  <script>
+    /* ============================================================
+       Coin Flip Logic
+       ============================================================ */
+    const coinEl      = document.getElementById('coin');
+    const flipBtn     = document.getElementById('flipBtn');
+    const resultEl    = document.getElementById('coinResult');
+    const headsCountEl = document.getElementById('headsCount');
+    const tailsCountEl = document.getElementById('tailsCount');
+    const totalCountEl = document.getElementById('totalCount');
+    const historyEl   = document.getElementById('flipHistory');
+    const histEmptyEl = document.getElementById('histEmpty');
+    const pctBar      = document.getElementById('pctBar');
+    const pctFill     = document.getElementById('pctFill');
+    const headsPct    = document.getElementById('headsPct');
+    const tailsPct    = document.getElementById('tailsPct');
+
+    let halfRots  = 0;   // accumulated half-rotations (each = 180°)
+    let flipping  = false;
+    let stats     = { heads: 0, tails: 0 };
+
+    /* ---------- Core flip ---------- */
+    function flipCoin() {
+      if (flipping) return;
+      flipping = true;
+      flipBtn.disabled = true;
+      resultEl.textContent = '';
+
+      // Cryptographically random result
+      const arr = new Uint32Array(1);
+      crypto.getRandomValues(arr);
+      const result = arr[0] % 2 === 0 ? 'heads' : 'tails';
+
+      /* Current face = heads if halfRots is even, tails if odd.
+         Add 10 half-rots (5 full spins) to stay on same face,
+         or 11 half-rots to flip to the other face.             */
+      const curIsHeads = halfRots % 2 === 0;
+      let add;
+      if (result === 'heads') {
+        add = curIsHeads ? 10 : 11;
+      } else {
+        add = curIsHeads ? 11 : 10;
+      }
+
+      halfRots += add;
+      coinEl.style.webkitTransform = `rotateY(${halfRots * 180}deg)`;  /* Safari */
+      coinEl.style.transform       = `rotateY(${halfRots * 180}deg)`;
+      coinEl.setAttribute('aria-label', `Coin showing ${result}`);
+
+      setTimeout(() => {
+        flipping = false;
+        flipBtn.disabled = false;
+        stats[result]++;
+        updateStats();
+        addHistory(result);
+        showResult(result);
+      }, 1700);
+    }
+
+    /* ---------- Show result text ---------- */
+    function showResult(result) {
+      if (result === 'heads') {
+        resultEl.textContent  = '👑 Heads!';
+        resultEl.style.color  = '#d97706';
+      } else {
+        resultEl.textContent  = '⭐ Tails!';
+        resultEl.style.color  = '#475569';
+      }
+    }
+
+    /* ---------- Update counters & percentage bar ---------- */
+    function updateStats() {
+      const total = stats.heads + stats.tails;
+      headsCountEl.textContent = stats.heads;
+      tailsCountEl.textContent = stats.tails;
+      totalCountEl.textContent = total;
+
+      if (total > 0) {
+        pctBar.style.display = 'block';
+        const hp = Math.round((stats.heads / total) * 100);
+        const tp = 100 - hp;
+        pctFill.style.width   = hp + '%';
+        headsPct.textContent  = `Heads ${hp}%`;
+        tailsPct.textContent  = `Tails ${tp}%`;
+      }
+    }
+
+    /* ---------- History ---------- */
+    function addHistory(result) {
+      if (histEmptyEl) { histEmptyEl.remove(); }
+
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const item = document.createElement('div');
+      item.className = 'history-item';
+      item.innerHTML = `
+        <span class="hi-val">${result === 'heads' ? '👑 Heads' : '⭐ Tails'}</span>
+        <span class="hi-time">${time}</span>
+      `;
+      historyEl.insertBefore(item, historyEl.firstChild);
+
+      // Cap at 30 entries
+      while (historyEl.children.length > 30) {
+        historyEl.removeChild(historyEl.lastChild);
+      }
+    }
+
+    /* ---------- Reset ---------- */
+    function resetStats() {
+      if (!confirm('Reset all flip statistics and history?')) return;
+      stats = { heads: 0, tails: 0 };
+      halfRots = 0;
+      flipping = false;
+      flipBtn.disabled = false;
+      coinEl.style.webkitTransition = 'none';
+      coinEl.style.transition = 'none';
+      coinEl.style.webkitTransform = 'rotateY(0deg)';
+      coinEl.style.transform  = 'rotateY(0deg)';
+      // Re-enable transition after reset
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          coinEl.style.webkitTransition = 'transform 1.6s ease-out';
+          coinEl.style.transition = 'transform 1.6s ease-out';
+        });
+      });
+      updateStats();
+      pctBar.style.display = 'none';
+      resultEl.textContent = '';
+      historyEl.innerHTML  = '<p id="histEmpty" class="text-muted" style="font-size:14px;padding:8px 0;">No flips yet — press the button above!</p>';
+    }
+
+    /* ---------- Keyboard shortcut (Space) ---------- */
+    document.addEventListener('keydown', e => {
+      if (e.code === 'Space' && !e.target.closest('button, input, textarea, select, a')) {
+        e.preventDefault();
+        flipCoin();
+      }
+    });
+  </script>
+</body>
+</html>

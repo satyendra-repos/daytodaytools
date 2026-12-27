@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free online calculator with calculation history and full keyboard support. Supports basic arithmetic, percentage, and sign toggle.">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="color-scheme" content="light">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Calculator — DayToDay Tools</title>
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔢</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+</head>
+<body>
+
+  <div id="nav-ph"></div>
+
+  <!-- Top Ad -->
+  <div class="ad-band" role="complementary" aria-label="Advertisement">
+    <div class="container">
+      <div class="ad-unit ad-unit--728">
+        <span class="ad-label">Advertisement</span>
+        <!--
+          <ins class="adsbygoogle" style="display:block"
+               data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+               data-ad-slot="1111111111"
+               data-ad-format="auto" data-full-width-responsive="true"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        -->
+        <span class="ad-ph">[ Ad Space — 728×90 ]</span>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <div class="container">
+      <div class="content-wrap">
+
+        <!-- ═══ MAIN CONTENT ═══ -->
+        <div class="content-main">
+
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="../index.html">Home</a>
+            <span class="bc-sep">›</span>
+            <a href="../index.html#calculators">Calculators</a>
+            <span class="bc-sep">›</span>
+            <span aria-current="page">Calculator</span>
+          </nav>
+
+          <div class="page-hd">
+            <h1>🔢 Calculator</h1>
+            <p>Full-featured calculator with history. Supports mouse clicks and full keyboard input.</p>
+          </div>
+
+          <!-- Calculator Widget -->
+          <div class="calc-shell" role="application" aria-label="Calculator">
+            <!-- Display -->
+            <div class="calc-display" aria-live="polite" aria-label="Calculator display">
+              <div class="calc-expr" id="calcExpr" aria-label="Current expression"></div>
+              <div class="calc-val"  id="calcVal"  aria-label="Current value">0</div>
+            </div>
+
+            <!-- Button Grid -->
+            <div class="calc-grid" role="group" aria-label="Calculator buttons">
+
+              <!-- Row 1: AC  ±  %  ÷ -->
+              <button class="cbt cbt-fn" onclick="calcAC()"
+                      aria-label="All clear">AC</button>
+              <button class="cbt cbt-fn" onclick="calcToggleSign()"
+                      aria-label="Toggle positive/negative">±</button>
+              <button class="cbt cbt-fn" onclick="calcPercent()"
+                      aria-label="Percent">%</button>
+              <button class="cbt cbt-op" onclick="calcOp('÷')"
+                      aria-label="Divide" id="op-÷">÷</button>
+
+              <!-- Row 2: 7  8  9  × -->
+              <button class="cbt cbt-num" onclick="calcDigit('7')" aria-label="7">7</button>
+              <button class="cbt cbt-num" onclick="calcDigit('8')" aria-label="8">8</button>
+              <button class="cbt cbt-num" onclick="calcDigit('9')" aria-label="9">9</button>
+              <button class="cbt cbt-op"  onclick="calcOp('×')"   aria-label="Multiply" id="op-×">×</button>
+
+              <!-- Row 3: 4  5  6  − -->
+              <button class="cbt cbt-num" onclick="calcDigit('4')" aria-label="4">4</button>
+              <button class="cbt cbt-num" onclick="calcDigit('5')" aria-label="5">5</button>
+              <button class="cbt cbt-num" onclick="calcDigit('6')" aria-label="6">6</button>
+              <button class="cbt cbt-op"  onclick="calcOp('−')"   aria-label="Subtract" id="op-−">−</button>
+
+              <!-- Row 4: 1  2  3  + -->
+              <button class="cbt cbt-num" onclick="calcDigit('1')" aria-label="1">1</button>
+              <button class="cbt cbt-num" onclick="calcDigit('2')" aria-label="2">2</button>
+              <button class="cbt cbt-num" onclick="calcDigit('3')" aria-label="3">3</button>
+              <button class="cbt cbt-op"  onclick="calcOp('+')"   aria-label="Add" id="op-+">+</button>
+
+              <!-- Row 5: 0 (wide)  .  = -->
+              <button class="cbt cbt-num cbt-span2" onclick="calcDigit('0')" aria-label="0">0</button>
+              <button class="cbt cbt-num" onclick="calcDecimal()"  aria-label="Decimal point">.</button>
+              <button class="cbt cbt-eq"  onclick="calcEquals()"  aria-label="Equals">=</button>
+
+            </div>
+
+            <!-- History -->
+            <div class="calc-hist" id="calcHistSection" style="display:none;" aria-label="Calculation history">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span style="font-size:12px; color:rgba(255,255,255,.35); text-transform:uppercase; letter-spacing:.06em;">History</span>
+                <button onclick="clearHistory()"
+                        style="background:none; border:none; color:rgba(255,255,255,.3); font-size:11px; cursor:pointer; padding:2px 6px; border-radius:4px;"
+                        aria-label="Clear history">Clear</button>
+              </div>
+              <div id="calcHist"></div>
+            </div>
+          </div>
+
+          <!-- Keyboard shortcut reference -->
+          <div class="card mt-16" style="font-size: 13px; color: var(--clr-text-muted);">
+            <div class="card-title">Keyboard Shortcuts</div>
+            <div style="display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; align-items: center;">
+              <kbd style="font-family:monospace; background:#f1f5f9; padding:3px 8px; border-radius:4px; border:1px solid #e2e8f0; font-size:12px;">0–9</kbd>
+              <span>Enter digits</span>
+              <kbd style="font-family:monospace; background:#f1f5f9; padding:3px 8px; border-radius:4px; border:1px solid #e2e8f0; font-size:12px;">+ − * /</kbd>
+              <span>Operators</span>
+              <kbd style="font-family:monospace; background:#f1f5f9; padding:3px 8px; border-radius:4px; border:1px solid #e2e8f0; font-size:12px;">Enter / =</kbd>
+              <span>Calculate result</span>
+              <kbd style="font-family:monospace; background:#f1f5f9; padding:3px 8px; border-radius:4px; border:1px solid #e2e8f0; font-size:12px;">Backspace</kbd>
+              <span>Delete last digit</span>
+              <kbd style="font-family:monospace; background:#f1f5f9; padding:3px 8px; border-radius:4px; border:1px solid #e2e8f0; font-size:12px;">Escape</kbd>
+              <span>All clear</span>
+              <kbd style="font-family:monospace; background:#f1f5f9; padding:3px 8px; border-radius:4px; border:1px solid #e2e8f0; font-size:12px;">%</kbd>
+              <span>Percentage</span>
+            </div>
+          </div>
+
+          <!-- In-Content Ad -->
+          <div class="ad-unit ad-unit--336" role="complementary" aria-label="Advertisement">
+            <span class="ad-label">Advertisement</span>
+            <!--
+              <ins class="adsbygoogle" style="display:block"
+                   data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+                   data-ad-slot="4444444444"
+                   data-ad-format="rectangle"></ins>
+              <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+            -->
+            <span class="ad-ph">[ In-Content Ad — 336×280 ]</span>
+          </div>
+        </div>
+
+        <!-- ═══ SIDEBAR ═══ -->
+        <aside class="content-side" aria-label="Sidebar">
+
+          <!-- Sidebar Ad -->
+          <div class="ad-unit ad-unit--300" style="margin-bottom:20px;" role="complementary" aria-label="Advertisement">
+            <span class="ad-label">Advertisement</span>
+            <!--
+              <ins class="adsbygoogle" style="display:block"
+                   data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+                   data-ad-slot="5555555555"
+                   data-ad-format="rectangle"></ins>
+              <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+            -->
+            <span class="ad-ph">[ Sidebar Ad — 300×250 ]</span>
+          </div>
+
+          <!-- Features -->
+          <div class="side-widget">
+            <h3>Features</h3>
+            <ul style="font-size: 13px; color: var(--clr-text-muted); line-height: 1.9; display: flex; flex-direction: column; gap: 4px;">
+              <li>🖱️ Click or use keyboard</li>
+              <li>📜 Keeps last 20 calculations</li>
+              <li>± Toggle positive/negative</li>
+              <li>% Quick percentage calculations</li>
+              <li>⌫ Backspace deletes last digit</li>
+            </ul>
+          </div>
+
+          <!-- Related Tools -->
+          <div class="side-widget">
+            <h3>Related Tools</h3>
+            <div class="side-links">
+              <a href="../calculators/emi-calculator.html"><span class="li">🏦</span> EMI Calculator</a>
+              <a href="../tools/random-number.html"><span class="li">🎲</span> Random Number</a>
+              <a href="../tools/coin-flip.html"><span class="li">🪙</span> Coin Flip</a>
+              <a href="../tools/wheel-spin.html"><span class="li">🎡</span> Spin Wheel</a>
+            </div>
+          </div>
+
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Ad -->
+  <div class="ad-band" role="complementary" aria-label="Advertisement">
+    <div class="container">
+      <div class="ad-unit ad-unit--728">
+        <span class="ad-label">Advertisement</span>
+        <!--
+          <ins class="adsbygoogle" style="display:block"
+               data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+               data-ad-slot="6666666666"
+               data-ad-format="auto" data-full-width-responsive="true"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        -->
+        <span class="ad-ph">[ Ad Space — 728×90 ]</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-ph"></div>
+  <script src="../js/nav.js"></script>
+  <script>
+    /* ============================================================
+       Calculator State Machine
+       ============================================================ */
+    const valEl    = document.getElementById('calcVal');
+    const exprEl   = document.getElementById('calcExpr');
+    const histSect = document.getElementById('calcHistSection');
+    const histEl   = document.getElementById('calcHist');
+
+    /* State */
+    let current   = '0';    // what the display shows
+    let prev      = null;   // previous operand (string)
+    let operator  = null;   // pending operator: + − × ÷
+    let justCalc  = false;  // true right after pressing =
+    let history   = [];
+
+    /* ---- Display update ---- */
+    function updateDisplay(expr) {
+      /* Shrink font for long numbers */
+      valEl.classList.toggle('shrink', current.length > 10);
+      valEl.classList.remove('error');
+      valEl.textContent = formatDisplay(current);
+      exprEl.textContent = expr || '';
+    }
+
+    function formatDisplay(str) {
+      if (str === 'Error') return str;
+      /* Show up to 10 significant digits; avoid scientific notation if possible */
+      const n = parseFloat(str);
+      if (isNaN(n)) return str;
+      if (Math.abs(n) >= 1e14 || (Math.abs(n) < 1e-6 && n !== 0)) {
+        return n.toExponential(6).replace(/\.?0+e/, 'e');
+      }
+      /* Keep user's trailing decimal/zeros during typing */
+      if (str.endsWith('.') || /\.\d*0$/.test(str)) return str;
+      /* Format with commas (optional visual aid) */
+      const parts = str.split('.');
+      parts[0] = parseInt(parts[0], 10).toLocaleString();
+      return parts.join('.');
+    }
+
+    /* ---- Digit input ---- */
+    function calcDigit(d) {
+      highlightOp(null);
+      if (justCalc) { current = d; justCalc = false; }
+      else if (current === '0' && d !== '.') { current = d; }
+      else if (current.replace('-','').length >= 15) { return; } // limit length
+      else { current += d; }
+      updateDisplay(buildExpr());
+    }
+
+    /* ---- Decimal point ---- */
+    function calcDecimal() {
+      highlightOp(null);
+      if (justCalc) { current = '0.'; justCalc = false; }
+      else if (!current.includes('.')) { current += '.'; }
+      updateDisplay(buildExpr());
+    }
+
+    /* ---- Operator ---- */
+    function calcOp(op) {
+      /* Chain: if there's already a pending op, evaluate first */
+      if (operator && !justCalc) {
+        const result = compute(parseFloat(prev), parseFloat(current), operator);
+        if (result === null) { showError(); return; }
+        prev     = String(result);
+        current  = String(result);
+      } else {
+        prev = current;
+      }
+      operator  = op;
+      justCalc  = false;
+      highlightOp(op);
+      updateDisplay(buildExpr(true));
+    }
+
+    /* ---- Equals ---- */
+    function calcEquals() {
+      if (!operator || prev === null) return;
+      const a = parseFloat(prev);
+      const b = parseFloat(current);
+      const result = compute(a, b, operator);
+      if (result === null) { showError(); return; }
+
+      const expr = `${formatDisplay(prev)} ${operator} ${formatDisplay(current)} =`;
+      addHistory(expr, result);
+
+      current  = String(result);
+      prev     = null;
+      operator = null;
+      justCalc = true;
+      highlightOp(null);
+      updateDisplay(expr);
+    }
+
+    /* ---- Arithmetic ---- */
+    function compute(a, b, op) {
+      let r;
+      switch (op) {
+        case '+': r = a + b; break;
+        case '−': r = a - b; break;
+        case '×': r = a * b; break;
+        case '÷': if (b === 0) return null; r = a / b; break;
+        default:  return null;
+      }
+      /* Round to avoid floating-point artefacts */
+      return parseFloat(r.toPrecision(14));
+    }
+
+    /* ---- Function buttons ---- */
+    function calcAC() {
+      current   = '0';
+      prev      = null;
+      operator  = null;
+      justCalc  = false;
+      highlightOp(null);
+      updateDisplay('');
+    }
+
+    function calcToggleSign() {
+      if (current === '0') return;
+      current = current.startsWith('-') ? current.slice(1) : '-' + current;
+      updateDisplay(buildExpr());
+    }
+
+    function calcPercent() {
+      const n = parseFloat(current);
+      if (isNaN(n)) return;
+      /* If there's a pending +/−, calculate as percentage of prev */
+      if (prev !== null && (operator === '+' || operator === '−')) {
+        current = String(parseFloat(prev) * n / 100);
+      } else {
+        current = String(n / 100);
+      }
+      updateDisplay(buildExpr());
+    }
+
+    /* ---- Backspace ---- */
+    function calcBackspace() {
+      if (justCalc) { calcAC(); return; }
+      if (current.length <= 1 || (current.length === 2 && current.startsWith('-'))) {
+        current = '0';
+      } else {
+        current = current.slice(0, -1);
+      }
+      updateDisplay(buildExpr());
+    }
+
+    /* ---- Error display ---- */
+    function showError() {
+      valEl.textContent = 'Error';
+      valEl.classList.add('error');
+      exprEl.textContent = 'Cannot divide by zero';
+      current   = '0';
+      prev      = null;
+      operator  = null;
+      justCalc  = false;
+      highlightOp(null);
+    }
+
+    /* ---- Build expression string ---- */
+    function buildExpr(pendingOp) {
+      if (!operator) return '';
+      return `${formatDisplay(prev)} ${operator}${pendingOp ? '' : ' ' + formatDisplay(current)}`;
+    }
+
+    /* ---- Highlight active operator button ---- */
+    function highlightOp(op) {
+      ['+','−','×','÷'].forEach(o => {
+        const btn = document.getElementById('op-' + o);
+        if (btn) btn.style.background = o === op ? '#6366f1' : '';
+      });
+    }
+
+    /* ---- History ---- */
+    function addHistory(expr, result) {
+      history.unshift({ expr, result: formatDisplay(String(result)) });
+      if (history.length > 20) history.pop();
+      renderHistory();
+      histSect.style.display = 'block';
+    }
+
+    function renderHistory() {
+      histEl.innerHTML = '';
+      history.forEach(h => {
+        const row = document.createElement('div');
+        row.className = 'calc-hist-item';
+        row.innerHTML = `<span class="calc-hist-expr" title="${h.expr}">${h.expr}</span>
+                         <span class="calc-hist-res">${h.result}</span>`;
+        /* Click to restore result */
+        row.style.cursor = 'pointer';
+        row.addEventListener('click', () => {
+          current = String(parseFloat(h.result.replace(/,/g, '')));
+          justCalc = true; operator = null; prev = null;
+          highlightOp(null);
+          updateDisplay('');
+        });
+        histEl.appendChild(row);
+      });
+    }
+
+    function clearHistory() {
+      history = [];
+      histEl.innerHTML = '';
+      histSect.style.display = 'none';
+    }
+
+    /* ---- Keyboard support ---- */
+    document.addEventListener('keydown', e => {
+      /* Skip if user is typing in an input field */
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+      const key = e.key;
+      if (key >= '0' && key <= '9') { e.preventDefault(); calcDigit(key); return; }
+      if (key === '.') { e.preventDefault(); calcDecimal(); return; }
+      if (key === '+') { e.preventDefault(); calcOp('+'); return; }
+      if (key === '-') { e.preventDefault(); calcOp('−'); return; }
+      if (key === '*') { e.preventDefault(); calcOp('×'); return; }
+      if (key === '/') { e.preventDefault(); calcOp('÷'); return; }
+      if (key === 'Enter' || key === '=') { e.preventDefault(); calcEquals(); return; }
+      if (key === 'Backspace') { e.preventDefault(); calcBackspace(); return; }
+      if (key === 'Escape' || key === 'c' || key === 'C') { e.preventDefault(); calcAC(); return; }
+      if (key === '%') { e.preventDefault(); calcPercent(); return; }
+    });
+
+    /* ---- Init ---- */
+    updateDisplay('');
+  </script>
+</body>
+</html>

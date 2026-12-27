@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free online random number generator. Set a range, pick a count, and generate random numbers instantly.">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="color-scheme" content="light">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Random Number Generator — DayToDay Tools</title>
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+</head>
+<body>
+
+  <div id="nav-ph"></div>
+
+  <!-- Top Ad -->
+  <div class="ad-band" role="complementary" aria-label="Advertisement">
+    <div class="container">
+      <div class="ad-unit ad-unit--728">
+        <span class="ad-label">Advertisement</span>
+        <!--
+          <ins class="adsbygoogle" style="display:block"
+               data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+               data-ad-slot="1111111111"
+               data-ad-format="auto" data-full-width-responsive="true"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        -->
+        <span class="ad-ph">[ Ad Space — 728×90 ]</span>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <div class="container">
+      <div class="content-wrap">
+
+        <!-- ═══ MAIN CONTENT ═══ -->
+        <div class="content-main">
+
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="../index.html">Home</a>
+            <span class="bc-sep">›</span>
+            <a href="../index.html#tools">Tools</a>
+            <span class="bc-sep">›</span>
+            <span aria-current="page">Random Number</span>
+          </nav>
+
+          <div class="page-hd">
+            <h1>🎲 Random Number Generator</h1>
+            <p>Generate one or more random numbers within any range instantly.</p>
+          </div>
+
+          <!-- Generator Card -->
+          <div class="card">
+
+            <!-- Range & Options -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;" class="rng-inputs">
+              <div class="form-row" style="margin-bottom: 0;">
+                <label class="form-label" for="rngMin">Minimum</label>
+                <input type="number" id="rngMin" class="form-control" value="1"
+                       aria-label="Minimum value" min="-999999999" max="999999999">
+              </div>
+              <div class="form-row" style="margin-bottom: 0;">
+                <label class="form-label" for="rngMax">Maximum</label>
+                <input type="number" id="rngMax" class="form-control" value="100"
+                       aria-label="Maximum value" min="-999999999" max="999999999">
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px;" class="rng-inputs">
+              <div class="form-row" style="margin-bottom: 0;">
+                <label class="form-label" for="rngCount">How many numbers? <span>(1–20)</span></label>
+                <input type="number" id="rngCount" class="form-control" value="1" min="1" max="20"
+                       aria-label="Count of numbers to generate">
+              </div>
+              <div class="form-row" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: flex-end;">
+                <label class="check-label" style="margin-bottom: 10px;">
+                  <input type="checkbox" id="rngUnique" aria-label="Generate unique numbers only">
+                  Unique numbers only
+                </label>
+              </div>
+            </div>
+
+            <!-- Error message -->
+            <div id="rngError" role="alert" aria-live="assertive"
+                 style="display:none; color: var(--clr-danger); font-size: 13px; margin-top: 10px; padding: 8px 12px; background: #fef2f2; border-radius: var(--radius); border: 1px solid #fecaca;">
+            </div>
+
+            <!-- Generate button -->
+            <div style="margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+              <button class="btn btn-primary btn-lg" onclick="generateNumbers()" id="genBtn" aria-label="Generate random numbers">
+                🎲 Generate
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="copyNumbers()" id="copyBtn" style="display:none;" aria-label="Copy numbers to clipboard">
+                📋 Copy
+              </button>
+              <button class="btn btn-ghost btn-sm" onclick="clearOutput()" aria-label="Clear results">
+                ✕ Clear
+              </button>
+            </div>
+            <p style="font-size: 12px; color: var(--clr-text-light); margin-top: 8px;">
+              Tip: press <kbd style="font-family:monospace; background:#f1f5f9; padding:1px 5px; border-radius:3px; border:1px solid #e2e8f0;">Enter</kbd> to generate
+            </p>
+
+            <!-- Output numbers -->
+            <div class="rng-output" id="rngOutput" aria-live="polite" aria-label="Generated numbers">
+              <span class="rng-empty">Your numbers will appear here</span>
+            </div>
+
+            <!-- Stats for last generation -->
+            <div id="rngStats" style="display:none; font-size: 13px; color: var(--clr-text-muted); text-align: center; margin-top: -8px; margin-bottom: 8px;"></div>
+          </div>
+
+          <!-- History Card -->
+          <div class="card mt-16">
+            <div class="card-title">Generation History</div>
+            <div class="history-wrap" id="rngHistory" aria-live="polite" aria-label="Generation history">
+              <p id="rngHistEmpty" class="text-muted" style="font-size:14px; padding: 8px 0;">
+                No generations yet.
+              </p>
+            </div>
+          </div>
+
+          <!-- In-Content Ad -->
+          <div class="ad-unit ad-unit--336" role="complementary" aria-label="Advertisement">
+            <span class="ad-label">Advertisement</span>
+            <!--
+              <ins class="adsbygoogle" style="display:block"
+                   data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+                   data-ad-slot="4444444444"
+                   data-ad-format="rectangle"></ins>
+              <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+            -->
+            <span class="ad-ph">[ In-Content Ad — 336×280 ]</span>
+          </div>
+        </div>
+
+        <!-- ═══ SIDEBAR ═══ -->
+        <aside class="content-side" aria-label="Sidebar">
+
+          <!-- Sidebar Ad -->
+          <div class="ad-unit ad-unit--300" style="margin-bottom:20px;" role="complementary" aria-label="Advertisement">
+            <span class="ad-label">Advertisement</span>
+            <!--
+              <ins class="adsbygoogle" style="display:block"
+                   data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+                   data-ad-slot="5555555555"
+                   data-ad-format="rectangle"></ins>
+              <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+            -->
+            <span class="ad-ph">[ Sidebar Ad — 300×250 ]</span>
+          </div>
+
+          <!-- Quick presets -->
+          <div class="side-widget">
+            <h3>Quick Presets</h3>
+            <div class="side-links">
+              <a href="#" onclick="setPreset(1,6,1,false);return false;"><span class="li">🎲</span> Dice Roll (1–6)</a>
+              <a href="#" onclick="setPreset(1,100,1,false);return false;"><span class="li">💯</span> 1 to 100</a>
+              <a href="#" onclick="setPreset(1,10,10,true);return false;"><span class="li">🔟</span> Lottery 10 of 10</a>
+              <a href="#" onclick="setPreset(1,49,6,true);return false;"><span class="li">🎰</span> Lottery 6 of 49</a>
+              <a href="#" onclick="setPreset(0,1,1,false);return false;"><span class="li">🔀</span> Binary (0 or 1)</a>
+            </div>
+          </div>
+
+          <!-- How it works -->
+          <div class="side-widget">
+            <h3>How It Works</h3>
+            <p style="font-size:13px; color:var(--clr-text-muted); line-height:1.7;">
+              Uses the browser's <code style="font-size:11px; background:#f1f5f9; padding:1px 4px; border-radius:3px;">crypto.getRandomValues()</code>
+              API for high-quality, cryptographically secure randomness — far better than a plain Math.random() call.
+            </p>
+          </div>
+
+          <!-- Related Tools -->
+          <div class="side-widget">
+            <h3>Related Tools</h3>
+            <div class="side-links">
+              <a href="../tools/coin-flip.html"><span class="li">🪙</span> Coin Flip</a>
+              <a href="../tools/wheel-spin.html"><span class="li">🎡</span> Spin Wheel</a>
+              <a href="../calculators/calculator.html"><span class="li">🔢</span> Calculator</a>
+            </div>
+          </div>
+
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Ad -->
+  <div class="ad-band" role="complementary" aria-label="Advertisement">
+    <div class="container">
+      <div class="ad-unit ad-unit--728">
+        <span class="ad-label">Advertisement</span>
+        <!--
+          <ins class="adsbygoogle" style="display:block"
+               data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+               data-ad-slot="6666666666"
+               data-ad-format="auto" data-full-width-responsive="true"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        -->
+        <span class="ad-ph">[ Ad Space — 728×90 ]</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-ph"></div>
+  <script src="../js/nav.js"></script>
+  <script>
+    /* ============================================================
+       Random Number Generator
+       ============================================================ */
+    const minEl    = document.getElementById('rngMin');
+    const maxEl    = document.getElementById('rngMax');
+    const countEl  = document.getElementById('rngCount');
+    const uniqueEl = document.getElementById('rngUnique');
+    const outputEl = document.getElementById('rngOutput');
+    const errorEl  = document.getElementById('rngError');
+    const statsEl  = document.getElementById('rngStats');
+    const copyBtn  = document.getElementById('copyBtn');
+    const histEl   = document.getElementById('rngHistory');
+    const histEmptyEl = document.getElementById('rngHistEmpty');
+
+    let lastNumbers = [];
+
+    /* ---- Cryptographically random integer in [lo, hi] ---- */
+    function randInt(lo, hi) {
+      const range  = hi - lo + 1;
+      const bytes  = new Uint32Array(1);
+      const max    = Math.floor(0x100000000 / range) * range;
+      let val;
+      do {
+        crypto.getRandomValues(bytes);
+        val = bytes[0];
+      } while (val >= max);
+      return lo + (val % range);
+    }
+
+    /* ---- Main generate function ---- */
+    function generateNumbers() {
+      hideError();
+
+      const lo    = parseInt(minEl.value, 10);
+      const hi    = parseInt(maxEl.value, 10);
+      const count = parseInt(countEl.value, 10);
+      const unique = uniqueEl.checked;
+
+      /* Validation */
+      if (isNaN(lo) || isNaN(hi)) { showError('Please enter valid min and max values.'); return; }
+      if (lo > hi)                 { showError('Minimum must be less than or equal to Maximum.'); return; }
+      if (isNaN(count) || count < 1 || count > 20) { showError('Count must be between 1 and 20.'); return; }
+      if (unique && count > (hi - lo + 1)) {
+        showError(`Cannot generate ${count} unique numbers in range ${lo}–${hi} (only ${hi - lo + 1} values exist).`);
+        return;
+      }
+
+      /* Generate */
+      let numbers = [];
+      if (unique) {
+        const pool = [];
+        for (let i = lo; i <= hi; i++) pool.push(i);
+        for (let i = 0; i < count; i++) {
+          const j = randInt(0, pool.length - 1);
+          numbers.push(pool.splice(j, 1)[0]);
+        }
+      } else {
+        for (let i = 0; i < count; i++) numbers.push(randInt(lo, hi));
+      }
+
+      lastNumbers = numbers;
+
+      /* Render */
+      outputEl.innerHTML = '';
+      numbers.forEach((n, i) => {
+        const el = document.createElement('div');
+        el.className = 'rng-num';
+        el.style.animationDelay = (i * 60) + 'ms';
+        el.textContent = n.toLocaleString();
+        el.setAttribute('aria-label', `Number ${i + 1}: ${n}`);
+        outputEl.appendChild(el);
+      });
+
+      /* Stats */
+      if (numbers.length > 1) {
+        const sum  = numbers.reduce((a, b) => a + b, 0);
+        const avg  = (sum / numbers.length).toFixed(2);
+        const min2 = Math.min(...numbers);
+        const max2 = Math.max(...numbers);
+        statsEl.style.display = 'block';
+        statsEl.textContent   = `Sum: ${sum.toLocaleString()} · Average: ${avg} · Min: ${min2} · Max: ${max2}`;
+      } else {
+        statsEl.style.display = 'none';
+      }
+
+      copyBtn.style.display = 'inline-flex';
+      addHistory(numbers, lo, hi, unique);
+    }
+
+    /* ---- Error helpers ---- */
+    function showError(msg) { errorEl.textContent = msg; errorEl.style.display = 'block'; }
+    function hideError()    { errorEl.style.display = 'none'; }
+
+    /* ---- Copy ---- */
+    function copyNumbers() {
+      if (!lastNumbers.length) return;
+      const text = lastNumbers.join(', ');
+      navigator.clipboard.writeText(text).then(() => {
+        copyBtn.textContent = '✅ Copied!';
+        setTimeout(() => { copyBtn.innerHTML = '📋 Copy'; }, 2000);
+      }).catch(() => {
+        /* Fallback for older browsers */
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        copyBtn.textContent = '✅ Copied!';
+        setTimeout(() => { copyBtn.innerHTML = '📋 Copy'; }, 2000);
+      });
+    }
+
+    /* ---- Clear ---- */
+    function clearOutput() {
+      outputEl.innerHTML = '<span class="rng-empty">Your numbers will appear here</span>';
+      statsEl.style.display = 'none';
+      copyBtn.style.display = 'none';
+      lastNumbers = [];
+    }
+
+    /* ---- History ---- */
+    function addHistory(numbers, lo, hi, unique) {
+      if (histEmptyEl) histEmptyEl.remove();
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const item = document.createElement('div');
+      item.className = 'history-item';
+      const preview = numbers.length <= 5
+        ? numbers.join(', ')
+        : numbers.slice(0, 5).join(', ') + ` … (+${numbers.length - 5} more)`;
+      item.innerHTML = `
+        <span class="hi-val" title="${numbers.join(', ')}">${preview}</span>
+        <span class="hi-time" style="flex-shrink:0; margin-left: 8px;">
+          [${lo}–${hi}]&nbsp;&nbsp;${time}
+        </span>
+      `;
+      histEl.insertBefore(item, histEl.firstChild);
+      while (histEl.children.length > 25) histEl.removeChild(histEl.lastChild);
+    }
+
+    /* ---- Quick presets ---- */
+    function setPreset(lo, hi, count, unique) {
+      minEl.value    = lo;
+      maxEl.value    = hi;
+      countEl.value  = count;
+      uniqueEl.checked = unique;
+      generateNumbers();
+    }
+
+    /* ---- Keyboard: Enter to generate ---- */
+    [minEl, maxEl, countEl].forEach(el => {
+      el.addEventListener('keydown', e => { if (e.key === 'Enter') generateNumbers(); });
+    });
+
+    /* ---- Mobile: 2-col → 1-col ---- */
+    const style = document.createElement('style');
+    style.textContent = '@media (max-width: 480px) { .rng-inputs { grid-template-columns: 1fr !important; } }';
+    document.head.appendChild(style);
+  </script>
+</body>
+</html>

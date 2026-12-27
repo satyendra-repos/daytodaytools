@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free customizable spin wheel online. Add your own options, pick colors, and spin. Great for decisions, games, and giveaways.">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="color-scheme" content="light">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Spin Wheel — DayToDay Tools</title>
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎡</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+</head>
+<body>
+
+  <div id="nav-ph"></div>
+
+  <!-- Top Ad -->
+  <div class="ad-band" role="complementary" aria-label="Advertisement">
+    <div class="container">
+      <div class="ad-unit ad-unit--728">
+        <span class="ad-label">Advertisement</span>
+        <!--
+          <ins class="adsbygoogle" style="display:block"
+               data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+               data-ad-slot="1111111111"
+               data-ad-format="auto" data-full-width-responsive="true"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        -->
+        <span class="ad-ph">[ Ad Space — 728×90 ]</span>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <div class="container">
+      <div class="content-wrap">
+
+        <!-- ═══ MAIN CONTENT ═══ -->
+        <div class="content-main">
+
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="../index.html">Home</a>
+            <span class="bc-sep">›</span>
+            <a href="../index.html#tools">Tools</a>
+            <span class="bc-sep">›</span>
+            <span aria-current="page">Spin Wheel</span>
+          </nav>
+
+          <div class="page-hd">
+            <h1>🎡 Spin Wheel</h1>
+            <p>Customize the wheel with your own options, then spin for a random result.</p>
+          </div>
+
+          <!-- Wheel Card -->
+          <div class="card" style="text-align: center;">
+            <!-- Pointer + Canvas -->
+            <div class="wheel-frame" aria-label="Spin wheel">
+              <div class="wheel-pointer" aria-hidden="true"></div>
+              <canvas id="wheelCanvas" width="400" height="400" role="img" aria-label="Spin wheel"></canvas>
+            </div>
+
+            <!-- Result -->
+            <div id="wheelResult" class="wheel-result" aria-live="assertive" aria-label="Spin result"></div>
+
+            <!-- Spin button -->
+            <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+              <button class="btn btn-primary btn-lg" id="spinBtn" onclick="spinWheel()" aria-label="Spin the wheel">
+                🎡 Spin!
+              </button>
+            </div>
+
+            <!-- History -->
+            <div style="margin-top: 20px; text-align: left;" id="spinHistoryWrap">
+              <div class="card-title">Spin History</div>
+              <div class="history-wrap" id="spinHistory" aria-live="polite" aria-label="Spin history">
+                <p class="text-muted" style="font-size: 14px; padding: 8px 0;" id="spinHistEmpty">
+                  No spins yet — click Spin above!
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Options Editor Card -->
+          <div class="card mt-16">
+            <div class="card-title">Customize Options</div>
+
+            <div class="opt-list" id="optList" aria-label="Wheel options list" role="list"></div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button class="btn btn-primary btn-sm" id="addOptBtn" aria-label="Add new option">
+                + Add Option
+              </button>
+              <button class="btn btn-secondary btn-sm" id="shuffleBtn" aria-label="Shuffle options order">
+                🔀 Shuffle
+              </button>
+              <button class="btn btn-ghost btn-sm" id="resetOptBtn" aria-label="Reset to default options">
+                ↺ Reset Defaults
+              </button>
+            </div>
+
+            <p style="font-size: 12px; color: var(--clr-text-light); margin-top: 10px;">
+              Min 2 options · Max 20 options · Click the color swatch to change a segment's color
+            </p>
+          </div>
+
+          <!-- In-Content Ad -->
+          <div class="ad-unit ad-unit--336" role="complementary" aria-label="Advertisement">
+            <span class="ad-label">Advertisement</span>
+            <!--
+              <ins class="adsbygoogle" style="display:block"
+                   data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+                   data-ad-slot="4444444444"
+                   data-ad-format="rectangle"></ins>
+              <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+            -->
+            <span class="ad-ph">[ In-Content Ad — 336×280 ]</span>
+          </div>
+        </div>
+
+        <!-- ═══ SIDEBAR ═══ -->
+        <aside class="content-side" aria-label="Sidebar">
+
+          <!-- Sidebar Ad -->
+          <div class="ad-unit ad-unit--300" style="margin-bottom: 20px;" role="complementary" aria-label="Advertisement">
+            <span class="ad-label">Advertisement</span>
+            <!--
+              <ins class="adsbygoogle" style="display:block"
+                   data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+                   data-ad-slot="5555555555"
+                   data-ad-format="rectangle"></ins>
+              <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+            -->
+            <span class="ad-ph">[ Sidebar Ad — 300×250 ]</span>
+          </div>
+
+          <!-- Tips -->
+          <div class="side-widget">
+            <h3>Tips</h3>
+            <ul style="font-size: 13px; color: var(--clr-text-muted); line-height: 1.8; display: flex; flex-direction: column; gap: 6px;">
+              <li>🖊️ Click on any label to edit it</li>
+              <li>🎨 Click the color swatch to pick a new color</li>
+              <li>🔀 Shuffle to randomize option order</li>
+              <li>✕ Click the × to remove an option</li>
+              <li>Min 2, max 20 options</li>
+            </ul>
+          </div>
+
+          <!-- Related Tools -->
+          <div class="side-widget">
+            <h3>Related Tools</h3>
+            <div class="side-links">
+              <a href="../tools/coin-flip.html"><span class="li">🪙</span> Coin Flip</a>
+              <a href="../tools/random-number.html"><span class="li">🎲</span> Random Number</a>
+              <a href="../calculators/calculator.html"><span class="li">🔢</span> Calculator</a>
+            </div>
+          </div>
+
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Ad -->
+  <div class="ad-band" role="complementary" aria-label="Advertisement">
+    <div class="container">
+      <div class="ad-unit ad-unit--728">
+        <span class="ad-label">Advertisement</span>
+        <!--
+          <ins class="adsbygoogle" style="display:block"
+               data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+               data-ad-slot="6666666666"
+               data-ad-format="auto" data-full-width-responsive="true"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        -->
+        <span class="ad-ph">[ Ad Space — 728×90 ]</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-ph"></div>
+  <script src="../js/nav.js"></script>
+  <script>
+    /* ============================================================
+       Spin Wheel
+       ============================================================ */
+    const PALETTE = [
+      '#e63946','#f4a261','#2a9d8f','#457b9d','#9b5de5',
+      '#f15bb5','#fee440','#06d6a0','#fb5607','#3a86ff',
+      '#8338ec','#ff006e','#ffbe0b','#52b788','#e76f51',
+    ];
+
+    const DEFAULTS = [
+      { label: 'Option 1', color: PALETTE[0] },
+      { label: 'Option 2', color: PALETTE[1] },
+      { label: 'Option 3', color: PALETTE[2] },
+      { label: 'Option 4', color: PALETTE[3] },
+      { label: 'Option 5', color: PALETTE[4] },
+      { label: 'Option 6', color: PALETTE[5] },
+    ];
+
+    let options  = DEFAULTS.map(o => ({ ...o }));
+    let rotation = 0;
+    let spinning = false;
+    let animId   = null;
+    let dpr      = 1;        // device pixel ratio for HiDPI/Retina
+    let logicalSize = 400;   // canvas size in CSS pixels
+
+    const canvas    = document.getElementById('wheelCanvas');
+    const ctx       = canvas.getContext('2d');
+    const spinBtn   = document.getElementById('spinBtn');
+    const resultEl  = document.getElementById('wheelResult');
+    const historyEl = document.getElementById('spinHistory');
+    const histEmpty = document.getElementById('spinHistEmpty');
+
+    /* ---- Draw ---- */
+    function draw() {
+      const W  = logicalSize, H = logicalSize;
+      const cx = W / 2, cy = H / 2;
+      const r  = Math.min(cx, cy) - 12;
+      const n  = options.length;
+      const slice = (2 * Math.PI) / n;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.25)';
+      ctx.shadowBlur  = 24;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+      ctx.restore();
+
+      /* Slices */
+      options.forEach((opt, i) => {
+        const start = rotation + i * slice;
+        const end   = start + slice;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = opt.color;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        /* Label */
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + slice / 2);
+
+        const fontSize = Math.max(10, Math.min(15, Math.floor(80 / n) + 7));
+        ctx.font      = `600 ${fontSize}px Inter, sans-serif`;
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#fff';
+        ctx.shadowColor = 'rgba(0,0,0,0.6)';
+        ctx.shadowBlur  = 3;
+
+        const maxLen = Math.max(6, Math.floor(200 / (n * fontSize)));
+        const label  = opt.label.length > maxLen
+                       ? opt.label.slice(0, maxLen - 1) + '…'
+                       : opt.label;
+        ctx.fillText(label, r - 14, fontSize / 3);
+        ctx.restore();
+      });
+
+      /* Outer ring */
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+      ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      /* Center hub */
+      const hubGrad = ctx.createRadialGradient(cx - 4, cy - 4, 2, cx, cy, 20);
+      hubGrad.addColorStop(0, '#ffffff');
+      hubGrad.addColorStop(1, '#e2e8f0');
+      ctx.beginPath();
+      ctx.arc(cx, cy, 20, 0, 2 * Math.PI);
+      ctx.fillStyle = hubGrad;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.12)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      /* Center dot */
+      ctx.beginPath();
+      ctx.arc(cx, cy, 7, 0, 2 * Math.PI);
+      ctx.fillStyle = '#6366f1';
+      ctx.fill();
+    }
+
+    /* ---- Spin ---- */
+    function spinWheel() {
+      if (spinning || options.length < 2) return;
+      spinning = true;
+      spinBtn.disabled = true;
+      resultEl.innerHTML = '<span style="color:var(--clr-text-muted);font-size:15px;">Spinning…</span>';
+
+      /* Random spin: 5–10 full rotations */
+      const arr = new Uint32Array(1);
+      crypto.getRandomValues(arr);
+      const extraRots  = 5 + (arr[0] % 6);                  // 5-10
+      const extraAngle = extraRots * 2 * Math.PI
+                         + Math.random() * 2 * Math.PI;      // extra partial
+      const target   = rotation + extraAngle;
+      const duration = 4000;
+      const startT   = performance.now();
+      const startRot = rotation;
+
+      function animate(ts) {
+        const elapsed  = ts - startT;
+        const progress = Math.min(elapsed / duration, 1);
+        /* ease-out quint */
+        const eased    = 1 - Math.pow(1 - progress, 5);
+
+        rotation = startRot + (target - startRot) * eased;
+        draw();
+
+        if (progress < 1) {
+          animId = requestAnimationFrame(animate);
+        } else {
+          rotation = target;
+          spinning = false;
+          spinBtn.disabled = false;
+          draw();
+          announceResult();
+        }
+      }
+      animId = requestAnimationFrame(animate);
+    }
+
+    /* ---- Determine winner ---- */
+    function getWinner() {
+      const n     = options.length;
+      const slice = (2 * Math.PI) / n;
+      /* Pointer is at top → angle = -π/2.
+         Offset into wheel = (-π/2 - rotation) normalised to [0, 2π) */
+      const offset = ((-Math.PI / 2 - rotation) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+      const idx    = Math.floor(offset / slice) % n;
+      return { ...options[idx], index: idx };
+    }
+
+    function announceResult() {
+      const w = getWinner();
+      resultEl.innerHTML = `
+        <span style="display:inline-block;width:14px;height:14px;border-radius:3px;
+                     background:${w.color};vertical-align:middle;margin-right:8px;"></span>
+        <strong style="color:${w.color};">${w.label}</strong>
+      `;
+      addSpinHistory(w);
+    }
+
+    /* ---- History ---- */
+    function addSpinHistory(winner) {
+      if (histEmpty) histEmpty.remove();
+      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const item = document.createElement('div');
+      item.className = 'history-item';
+      item.innerHTML = `
+        <span class="hi-val" style="display:flex;align-items:center;gap:6px;">
+          <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${winner.color};flex-shrink:0;"></span>
+          ${winner.label}
+        </span>
+        <span class="hi-time">${time}</span>
+      `;
+      historyEl.insertBefore(item, historyEl.firstChild);
+      while (historyEl.children.length > 20) historyEl.removeChild(historyEl.lastChild);
+    }
+
+    /* ---- Options editor ---- */
+    function renderOptions() {
+      const list = document.getElementById('optList');
+      list.innerHTML = '';
+      options.forEach((opt, i) => {
+        const item = document.createElement('div');
+        item.className   = 'opt-item';
+        item.setAttribute('role', 'listitem');
+        item.innerHTML = `
+          <input type="color" class="opt-color" value="${opt.color}"
+                 data-idx="${i}" title="Pick color" aria-label="Color for option ${i + 1}">
+          <input type="text" class="opt-text" value="${opt.label}"
+                 data-idx="${i}" maxlength="30" placeholder="Option ${i + 1}"
+                 aria-label="Label for option ${i + 1}">
+          <button class="opt-del" data-idx="${i}"
+                  title="Remove option" aria-label="Remove option ${i + 1}">×</button>
+        `;
+        list.appendChild(item);
+      });
+
+      list.querySelectorAll('.opt-color').forEach(el => {
+        el.addEventListener('input', e => {
+          options[+e.target.dataset.idx].color = e.target.value;
+          draw();
+        });
+      });
+      list.querySelectorAll('.opt-text').forEach(el => {
+        el.addEventListener('input', e => {
+          options[+e.target.dataset.idx].label = e.target.value;
+          draw();
+        });
+      });
+      list.querySelectorAll('.opt-del').forEach(el => {
+        el.addEventListener('click', e => {
+          if (options.length <= 2) { alert('A minimum of 2 options is required.'); return; }
+          options.splice(+e.currentTarget.dataset.idx, 1);
+          renderOptions();
+          draw();
+        });
+      });
+    }
+
+    document.getElementById('addOptBtn').addEventListener('click', () => {
+      if (options.length >= 20) { alert('Maximum 20 options allowed.'); return; }
+      options.push({ label: `Option ${options.length + 1}`, color: PALETTE[options.length % PALETTE.length] });
+      renderOptions();
+      draw();
+    });
+
+    document.getElementById('shuffleBtn').addEventListener('click', () => {
+      for (let i = options.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [options[i], options[j]] = [options[j], options[i]];
+      }
+      renderOptions();
+      draw();
+    });
+
+    document.getElementById('resetOptBtn').addEventListener('click', () => {
+      if (!confirm('Reset all options to defaults?')) return;
+      options  = DEFAULTS.map(o => ({ ...o }));
+      rotation = 0;
+      resultEl.innerHTML = '';
+      renderOptions();
+      draw();
+    });
+
+    /* ---- Responsive canvas (HiDPI / Retina aware) ---- */
+    function resizeCanvas() {
+      dpr = window.devicePixelRatio || 1;
+      logicalSize = Math.min(400, canvas.parentElement.offsetWidth - 10);
+      /* Set physical buffer size */
+      canvas.width  = Math.round(logicalSize * dpr);
+      canvas.height = Math.round(logicalSize * dpr);
+      /* Set CSS display size */
+      canvas.style.width  = logicalSize + 'px';
+      canvas.style.height = logicalSize + 'px';
+      /* Scale context so we always draw in logical CSS pixels */
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    /* ---- Init ---- */
+    resizeCanvas();
+    renderOptions();
+  </script>
+</body>
+</html>

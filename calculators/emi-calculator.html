@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free EMI calculator — compute monthly loan payments, total interest, and get a full amortization schedule with charts.">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="color-scheme" content="light">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>EMI Calculator — DayToDay Tools</title>
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏦</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+</head>
+<body>
+
+  <div id="nav-ph"></div>
+
+  <!-- Top Ad -->
+  <div class="ad-band" role="complementary" aria-label="Advertisement">
+    <div class="container">
+      <div class="ad-unit ad-unit--728">
+        <span class="ad-label">Advertisement</span>
+        <!--
+          <ins class="adsbygoogle" style="display:block"
+               data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+               data-ad-slot="1111111111"
+               data-ad-format="auto" data-full-width-responsive="true"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        -->
+        <span class="ad-ph">[ Ad Space — 728×90 ]</span>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <div class="container">
+      <div class="content-wrap">
+
+        <!-- ═══ MAIN CONTENT ═══ -->
+        <div class="content-main">
+
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="../index.html">Home</a>
+            <span class="bc-sep">›</span>
+            <a href="../index.html#calculators">Calculators</a>
+            <span class="bc-sep">›</span>
+            <span aria-current="page">EMI Calculator</span>
+          </nav>
+
+          <div class="page-hd">
+            <h1>🏦 EMI Calculator</h1>
+            <p>Calculate your Equated Monthly Installment (EMI) with a full amortization schedule and visual breakdown.</p>
+          </div>
+
+          <!-- ── Inputs Card ── -->
+          <div class="card" id="inputCard">
+
+            <!-- Loan Amount -->
+            <div class="range-row">
+              <div class="range-top">
+                <label for="loanAmount">Loan Amount</label>
+                <span id="loanAmountVal">₹5,00,000</span>
+              </div>
+              <input type="range" id="loanAmountSlider"
+                     min="10000" max="10000000" step="10000" value="500000"
+                     aria-label="Loan amount slider" oninput="syncSlider('loanAmount')">
+              <div class="input-addon" style="margin-top: 10px;">
+                <span class="input-addon-text">₹</span>
+                <input type="number" id="loanAmount" class="form-control" value="500000"
+                       min="1000" max="100000000" step="1000"
+                       aria-label="Loan amount" oninput="syncInput('loanAmount')">
+              </div>
+            </div>
+
+            <!-- Interest Rate -->
+            <div class="range-row">
+              <div class="range-top">
+                <label for="interestRate">Annual Interest Rate</label>
+                <span id="interestRateVal">8.5%</span>
+              </div>
+              <input type="range" id="interestRateSlider"
+                     min="1" max="30" step="0.1" value="8.5"
+                     aria-label="Interest rate slider" oninput="syncSlider('interestRate')">
+              <div class="input-addon-r input-addon" style="margin-top: 10px;">
+                <input type="number" id="interestRate" class="form-control" value="8.5"
+                       min="0.1" max="100" step="0.1"
+                       aria-label="Annual interest rate" oninput="syncInput('interestRate')">
+                <span class="input-addon-text">% p.a.</span>
+              </div>
+            </div>
+
+            <!-- Loan Tenure -->
+            <div class="range-row" style="margin-bottom: 0;">
+              <div class="range-top">
+                <label for="loanTenure">Loan Tenure</label>
+                <span id="loanTenureVal">5 Years</span>
+              </div>
+              <input type="range" id="loanTenureSlider"
+                     min="1" max="30" step="1" value="5"
+                     aria-label="Loan tenure slider" oninput="syncSlider('loanTenure')">
+              <div style="display: flex; gap: 10px; margin-top: 10px; align-items: stretch;">
+                <input type="number" id="loanTenure" class="form-control" value="5"
+                       min="1" max="360" step="1"
+                       aria-label="Loan tenure" oninput="syncInput('loanTenure')" style="max-width: 120px;">
+                <div class="tab-toggle" style="flex: 1;" role="group" aria-label="Tenure unit">
+                  <button class="tab-toggle-btn active" id="tenureYrBtn"
+                          onclick="setTenureUnit('years')" aria-pressed="true">Years</button>
+                  <button class="tab-toggle-btn" id="tenureMoBtn"
+                          onclick="setTenureUnit('months')" aria-pressed="false">Months</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── Results Card ── -->
+          <div class="card mt-16" id="resultsCard">
+            <div class="card-title">Results</div>
+
+            <!-- Summary boxes -->
+            <div class="emi-results" role="region" aria-label="EMI calculation results">
+              <div class="emi-card primary">
+                <div class="emi-card-val" id="resEMI">₹0</div>
+                <div class="emi-card-lbl">Monthly EMI</div>
+              </div>
+              <div class="emi-card">
+                <div class="emi-card-val" id="resInterest">₹0</div>
+                <div class="emi-card-lbl">Total Interest</div>
+              </div>
+              <div class="emi-card">
+                <div class="emi-card-val" id="resTotal">₹0</div>
+                <div class="emi-card-lbl">Total Payable</div>
+              </div>
+            </div>
+
+            <!-- Chart + Legend -->
+            <div class="emi-chart-wrap" aria-label="Payment breakdown chart">
+              <canvas id="emiChart" width="180" height="180" role="img" aria-label="Pie chart showing principal vs interest breakdown"></canvas>
+              <div class="emi-legend" aria-label="Chart legend">
+                <div class="emi-legend-item">
+                  <span class="emi-legend-dot" style="background: #6366f1;"></span>
+                  <div>
+                    <div style="font-weight: 700;" id="legendPrincipal">Principal</div>
+                    <div style="font-size: 12px; color: var(--clr-text-muted);" id="legendPrincipalPct">-</div>
+                  </div>
+                </div>
+                <div class="emi-legend-item">
+                  <span class="emi-legend-dot" style="background: #8b5cf6;"></span>
+                  <div>
+                    <div style="font-weight: 700;" id="legendInterest">Interest</div>
+                    <div style="font-size: 12px; color: var(--clr-text-muted);" id="legendInterestPct">-</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interest intensity note -->
+            <div id="emiNote" style="font-size: 13px; color: var(--clr-text-muted); padding: 10px 14px; background: var(--clr-bg); border-radius: var(--radius); border-left: 3px solid var(--clr-primary); margin-top: 4px;"></div>
+          </div>
+
+          <!-- ── Amortization Card ── -->
+          <div class="card mt-16" id="amortCard">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+              <div class="card-title" style="margin-bottom:0; border:none; padding:0;">Amortization Schedule</div>
+              <button class="btn btn-secondary btn-sm" id="toggleAmort" onclick="toggleAmortization()" aria-expanded="false">
+                Show Schedule ▾
+              </button>
+            </div>
+
+            <div id="amortWrap" style="display:none;">
+              <div class="amort-wrap" role="region" aria-label="Amortization table">
+                <table class="amort-table" id="amortTable">
+                  <thead>
+                    <tr>
+                      <th>Month</th>
+                      <th>Opening Balance</th>
+                      <th>Principal</th>
+                      <th>Interest</th>
+                      <th>EMI</th>
+                      <th>Closing Balance</th>
+                    </tr>
+                  </thead>
+                  <tbody id="amortBody"></tbody>
+                </table>
+              </div>
+              <p style="font-size:12px; color:var(--clr-text-light); margin-top:8px; text-align:right;">
+                * Values are rounded to 2 decimal places for display.
+              </p>
+            </div>
+          </div>
+
+          <!-- In-Content Ad -->
+          <div class="ad-unit ad-unit--336" role="complementary" aria-label="Advertisement">
+            <span class="ad-label">Advertisement</span>
+            <!--
+              <ins class="adsbygoogle" style="display:block"
+                   data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+                   data-ad-slot="4444444444"
+                   data-ad-format="rectangle"></ins>
+              <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+            -->
+            <span class="ad-ph">[ In-Content Ad — 336×280 ]</span>
+          </div>
+        </div>
+
+        <!-- ═══ SIDEBAR ═══ -->
+        <aside class="content-side" aria-label="Sidebar">
+
+          <!-- Sidebar Ad -->
+          <div class="ad-unit ad-unit--300" style="margin-bottom:20px;" role="complementary" aria-label="Advertisement">
+            <span class="ad-label">Advertisement</span>
+            <!--
+              <ins class="adsbygoogle" style="display:block"
+                   data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+                   data-ad-slot="5555555555"
+                   data-ad-format="rectangle"></ins>
+              <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+            -->
+            <span class="ad-ph">[ Sidebar Ad — 300×250 ]</span>
+          </div>
+
+          <!-- How it works -->
+          <div class="side-widget">
+            <h3>EMI Formula</h3>
+            <div style="font-size: 13px; color: var(--clr-text-muted); line-height: 1.8;">
+              <p style="font-family: monospace; background: var(--clr-bg); padding: 10px; border-radius: var(--radius); font-size: 12px; margin-bottom: 10px; word-break: break-all;">
+                EMI = P × r × (1+r)ⁿ / ((1+r)ⁿ − 1)
+              </p>
+              <p><strong>P</strong> = Principal loan amount</p>
+              <p><strong>r</strong> = Monthly interest rate<br>(Annual rate ÷ 12 ÷ 100)</p>
+              <p><strong>n</strong> = Number of monthly installments</p>
+            </div>
+          </div>
+
+          <!-- Tips -->
+          <div class="side-widget">
+            <h3>Tips</h3>
+            <ul style="font-size: 13px; color: var(--clr-text-muted); line-height: 1.9; display: flex; flex-direction: column; gap: 4px;">
+              <li>💡 Use sliders for quick adjustments</li>
+              <li>💡 A shorter tenure = higher EMI but less total interest</li>
+              <li>💡 Even a 0.5% rate difference can save thousands</li>
+              <li>💡 Check the schedule to see how much of each EMI goes to interest vs principal</li>
+            </ul>
+          </div>
+
+          <!-- Related Tools -->
+          <div class="side-widget">
+            <h3>Related Tools</h3>
+            <div class="side-links">
+              <a href="../calculators/calculator.html"><span class="li">🔢</span> Calculator</a>
+              <a href="../tools/random-number.html"><span class="li">🎲</span> Random Number</a>
+              <a href="../tools/coin-flip.html"><span class="li">🪙</span> Coin Flip</a>
+            </div>
+          </div>
+
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Ad -->
+  <div class="ad-band" role="complementary" aria-label="Advertisement">
+    <div class="container">
+      <div class="ad-unit ad-unit--728">
+        <span class="ad-label">Advertisement</span>
+        <!--
+          <ins class="adsbygoogle" style="display:block"
+               data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+               data-ad-slot="6666666666"
+               data-ad-format="auto" data-full-width-responsive="true"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        -->
+        <span class="ad-ph">[ Ad Space — 728×90 ]</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-ph"></div>
+  <script src="../js/nav.js"></script>
+  <script>
+    /* ============================================================
+       EMI Calculator
+       ============================================================ */
+
+    /* Slider ↔ input sync config */
+    const FIELDS = {
+      loanAmount:   { min: 1000,  max: 100000000, sliderMax: 10000000, step: 1000,  fmt: fmtCurrency },
+      interestRate: { min: 0.1,   max: 100,       sliderMax: 30,       step: 0.1,   fmt: v => v.toFixed(1) + '%' },
+      loanTenure:   { min: 1,     max: 360,       sliderMax: 30,       step: 1,     fmt: v => v + (tenureUnit === 'years' ? (v === 1 ? ' Year' : ' Years') : (v === 1 ? ' Month' : ' Months')) },
+    };
+
+    let tenureUnit = 'years'; // 'years' | 'months'
+
+    /* ---- Formatting helpers ---- */
+    function fmtCurrency(n) {
+      /* Indian-style number formatting (lakhs / crores) */
+      return '₹' + Number(n.toFixed(0)).toLocaleString('en-IN');
+    }
+    function fmtNum(n) {
+      return Number(n.toFixed(2)).toLocaleString('en-IN');
+    }
+
+    /* ---- Slider → Input sync ---- */
+    function syncSlider(field) {
+      const slider = document.getElementById(field + 'Slider');
+      const input  = document.getElementById(field);
+      const cfg    = FIELDS[field];
+      input.value  = slider.value;
+      document.getElementById(field + 'Val').textContent = cfg.fmt(parseFloat(slider.value));
+      calculate();
+    }
+
+    /* ---- Input → Slider sync ---- */
+    function syncInput(field) {
+      const input  = document.getElementById(field);
+      const slider = document.getElementById(field + 'Slider');
+      const cfg    = FIELDS[field];
+      let val = parseFloat(input.value);
+      if (isNaN(val)) return;
+      val = Math.max(cfg.min, Math.min(cfg.sliderMax, val));
+      slider.value = val;
+      document.getElementById(field + 'Val').textContent = cfg.fmt(parseFloat(input.value));
+      calculate();
+    }
+
+    /* ---- Tenure unit toggle ---- */
+    function setTenureUnit(unit) {
+      tenureUnit = unit;
+      const yrBtn = document.getElementById('tenureYrBtn');
+      const moBtn = document.getElementById('tenureMoBtn');
+      const slider = document.getElementById('loanTenureSlider');
+      const input  = document.getElementById('loanTenure');
+
+      if (unit === 'years') {
+        yrBtn.classList.add('active');    moBtn.classList.remove('active');
+        yrBtn.setAttribute('aria-pressed', 'true');
+        moBtn.setAttribute('aria-pressed', 'false');
+        slider.max  = 30; slider.step = 1;
+        /* Convert months → years if needed */
+        const curVal = parseInt(input.value, 10);
+        if (curVal > 30) { input.value = Math.round(curVal / 12) || 1; slider.value = input.value; }
+      } else {
+        moBtn.classList.add('active');    yrBtn.classList.remove('active');
+        moBtn.setAttribute('aria-pressed', 'true');
+        yrBtn.setAttribute('aria-pressed', 'false');
+        slider.max  = 360; slider.step = 1;
+      }
+      syncInput('loanTenure');
+    }
+
+    /* ---- Core EMI calculation ---- */
+    function calculate() {
+      const P    = parseFloat(document.getElementById('loanAmount').value)   || 0;
+      const rAnn = parseFloat(document.getElementById('interestRate').value) || 0;
+      const tRaw = parseFloat(document.getElementById('loanTenure').value)   || 0;
+      const n    = tenureUnit === 'years' ? Math.round(tRaw * 12) : Math.round(tRaw);
+
+      /* Update label */
+      const tenureLabel = tenureUnit === 'years'
+        ? (tRaw + (tRaw === 1 ? ' Year' : ' Years'))
+        : (tRaw + (tRaw === 1 ? ' Month' : ' Months'));
+      document.getElementById('loanTenureVal').textContent = tenureLabel;
+
+      if (P <= 0 || rAnn <= 0 || n <= 0) {
+        document.getElementById('resEMI').textContent      = '₹0';
+        document.getElementById('resInterest').textContent = '₹0';
+        document.getElementById('resTotal').textContent    = '₹0';
+        return;
+      }
+
+      const r   = rAnn / 12 / 100;         // monthly interest rate
+      const pow = Math.pow(1 + r, n);
+      const emi = (P * r * pow) / (pow - 1);
+
+      const totalPayable = emi * n;
+      const totalInterest = totalPayable - P;
+
+      /* Update result boxes */
+      document.getElementById('resEMI').textContent      = fmtCurrency(emi);
+      document.getElementById('resInterest').textContent = fmtCurrency(totalInterest);
+      document.getElementById('resTotal').textContent    = fmtCurrency(totalPayable);
+
+      /* Update legend */
+      const pPct = Math.round((P / totalPayable) * 100);
+      const iPct = 100 - pPct;
+      document.getElementById('legendPrincipal').textContent    = fmtCurrency(P);
+      document.getElementById('legendPrincipalPct').textContent = `${pPct}% of total`;
+      document.getElementById('legendInterest').textContent     = fmtCurrency(totalInterest);
+      document.getElementById('legendInterestPct').textContent  = `${iPct}% of total`;
+
+      /* Pie chart */
+      drawChart(P, totalInterest);
+
+      /* Note */
+      const noteEl = document.getElementById('emiNote');
+      noteEl.textContent = `You will pay ${fmtCurrency(totalInterest)} in interest over ${n} months — that is ${iPct}% of the total repayment.`;
+
+      /* Amortization table (pre-compute but only render if visible) */
+      buildAmortization(P, r, n, emi);
+    }
+
+    /* ---- Pie/Donut chart (HiDPI aware) ---- */
+    function drawChart(principal, interest) {
+      const canvas = document.getElementById('emiChart');
+      const ctx    = canvas.getContext('2d');
+      const dpr    = window.devicePixelRatio || 1;
+      const size   = 180; // logical CSS pixels
+
+      canvas.style.width  = size + 'px';
+      canvas.style.height = size + 'px';
+      canvas.width  = Math.round(size * dpr);
+      canvas.height = Math.round(size * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const W = size, H = size;
+      const cx = W / 2, cy = H / 2, r = Math.min(cx, cy) - 8;
+      const inner = r * 0.55;
+
+      ctx.clearRect(0, 0, W, H);
+
+      const total  = principal + interest;
+      const pAngle = (principal / total) * 2 * Math.PI;
+
+      /* Principal slice */
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + pAngle);
+      ctx.closePath();
+      ctx.fillStyle = '#6366f1';
+      ctx.fill();
+
+      /* Interest slice */
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, -Math.PI / 2 + pAngle, -Math.PI / 2 + 2 * Math.PI);
+      ctx.closePath();
+      ctx.fillStyle = '#8b5cf6';
+      ctx.fill();
+
+      /* Donut hole */
+      ctx.beginPath();
+      ctx.arc(cx, cy, inner, 0, 2 * Math.PI);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+
+      /* Center label */
+      ctx.textAlign    = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle    = '#64748b';
+      ctx.font         = '600 11px Inter, sans-serif';
+      ctx.fillText('Principal', cx, cy - 9);
+      ctx.fillStyle = '#6366f1';
+      ctx.font      = 'bold 15px Inter, sans-serif';
+      const pPct    = Math.round((principal / (principal + interest)) * 100);
+      ctx.fillText(pPct + '%', cx, cy + 10);
+    }
+
+    /* ---- Amortization table ---- */
+    let amortData = [];
+
+    function buildAmortization(P, r, n, emi) {
+      amortData = [];
+      let balance = P;
+      for (let i = 1; i <= n; i++) {
+        const interestPayment   = balance * r;
+        const principalPayment  = emi - interestPayment;
+        const closingBalance    = Math.max(0, balance - principalPayment);
+        amortData.push({
+          month:    i,
+          opening:  balance,
+          principal: principalPayment,
+          interest:  interestPayment,
+          emi:       emi,
+          closing:   closingBalance,
+        });
+        balance = closingBalance;
+      }
+      /* Render if table is open */
+      if (document.getElementById('amortWrap').style.display !== 'none') {
+        renderAmortization();
+      }
+    }
+
+    function renderAmortization() {
+      const tbody = document.getElementById('amortBody');
+      tbody.innerHTML = '';
+      amortData.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${row.month}</td>
+          <td>${fmtCurrency(row.opening)}</td>
+          <td>${fmtCurrency(row.principal)}</td>
+          <td>${fmtCurrency(row.interest)}</td>
+          <td>${fmtCurrency(row.emi)}</td>
+          <td>${fmtCurrency(row.closing)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function toggleAmortization() {
+      const wrap = document.getElementById('amortWrap');
+      const btn  = document.getElementById('toggleAmort');
+      const open = wrap.style.display === 'none';
+      wrap.style.display = open ? 'block' : 'none';
+      btn.textContent = open ? 'Hide Schedule ▴' : 'Show Schedule ▾';
+      btn.setAttribute('aria-expanded', open);
+      if (open) renderAmortization();
+    }
+
+    /* ---- Init ---- */
+    calculate();
+
+    /* Live update on all inputs */
+    ['loanAmount', 'interestRate', 'loanTenure'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => syncInput(id));
+    });
+  </script>
+</body>
+</html>
