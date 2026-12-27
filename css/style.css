@@ -121,26 +121,51 @@ h1,h2,h3,h4,h5,h6 { line-height: 1.3; }
   padding: 8px 14px; border-radius: var(--radius);
   color: var(--clr-text-muted); font-weight: 500; font-size: 15px;
   transition: all .15s;
+  position: relative; /* needed for the ::after gap-bridge below */
 }
 .main-nav > ul > li > a:hover,
 .main-nav > ul > li.active > a {
   color: var(--clr-primary); background: rgba(99,102,241,.08);
 }
+
+/*
+ * GAP BRIDGE — most reliable fix for fast-closing dropdowns.
+ *
+ * The <li>'s layout box only covers the height of the <a> text.
+ * The dropdown-menu is absolutely positioned 6px below the <li> bottom,
+ * so moving the mouse through that gap fires mouseleave on the <li> and
+ * starts the close timer.
+ *
+ * This ::after pseudo-element is part of the <a>, so hovering over it
+ * keeps .dropdown:hover true — bridging the visual gap transparently.
+ */
+.main-nav .dropdown > a::after {
+  content: '';
+  position: absolute;
+  bottom: -14px;   /* extends 14px below the <a> — safely past the 6px gap */
+  left:  -20px;    /* wide enough to cover the whole menu area              */
+  right: -20px;
+  height: 14px;
+}
+
 .nav-arrow { font-size: 10px; opacity: .7; transition: transform .2s; }
-.dropdown:hover .nav-arrow { transform: rotate(180deg); }
+.dropdown:hover .nav-arrow,
+.dropdown.dd-open .nav-arrow { transform: rotate(180deg); }
 
 .dropdown-menu {
-  /* Use opacity/visibility instead of display so we can add a hide delay */
   display: block;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transform: translateY(-6px);
-  /* Show instantly, but wait 120ms before starting to hide — */
-  /* this gives the cursor time to travel into the menu        */
-  transition: opacity .15s ease .12s,
-              visibility .15s ease .12s,
-              transform  .15s ease .12s;
+  /*
+   * CSS fallback: 300 ms delay before hiding.
+   * JS hover-intent (in nav.js) also adds a 300 ms delay
+   * and is the primary mechanism — this is the safety net.
+   */
+  transition: opacity .15s ease .3s,
+              visibility .15s ease .3s,
+              transform  .15s ease .3s;
 
   position: absolute; top: calc(100% + 6px); left: 0;
   min-width: 190px; background: var(--clr-surface);
@@ -148,26 +173,15 @@ h1,h2,h3,h4,h5,h6 { line-height: 1.3; }
   box-shadow: var(--shadow-lg); overflow: hidden; z-index: 100;
 }
 
-/* Invisible bridge that fills the gap between the trigger and the menu.
-   Without this, the cursor briefly leaves .dropdown while crossing the gap,
-   which triggers the hide transition before the user reaches the menu. */
-.dropdown-menu::before {
-  content: '';
-  position: absolute;
-  top: -10px; /* must be >= the gap above (6px + a little extra) */
-  left: 0;
-  right: 0;
-  height: 10px;
-}
-
+/* Open state — triggered by :hover, :focus-within, OR the .dd-open class set by JS */
 .dropdown:hover .dropdown-menu,
-.dropdown:focus-within .dropdown-menu {
+.dropdown:focus-within .dropdown-menu,
+.dropdown.dd-open .dropdown-menu {
   opacity: 1;
   visibility: visible;
-  pointer-events: auto;
+  pointer-events: auto;        /* must be auto so mouse events fire on the menu */
   transform: translateY(0);
-  /* No delay on show — appears immediately */
-  transition: opacity .15s ease,
+  transition: opacity .15s ease,   /* show immediately, no delay */
               visibility .15s ease,
               transform  .15s ease;
 }
