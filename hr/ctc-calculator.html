@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Indian CTC Calculator — break down Annual CTC into Basic, HRA, PF, Gratuity, and all salary components with monthly and annual figures.">
+  <title>CTC Calculator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb">
+    <a href="../index.html">Home</a><span class="bc-sep">›</span>
+    <a href="../index.html#hr-tools">HR Tools</a><span class="bc-sep">›</span>
+    <span aria-current="page">CTC Calculator</span>
+  </nav>
+  <div class="page-hd">
+    <h1>📊 CTC Calculator</h1>
+    <p>Break down Annual CTC into Basic, HRA, PF, Gratuity, and all standard Indian salary components.</p>
+  </div>
+
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label" for="ctc">Annual CTC (₹)</label>
+        <div class="input-addon"><span class="input-addon-text">₹</span>
+          <input type="number" id="ctc" class="form-control" placeholder="e.g. 1200000" oninput="calc()">
+        </div>
+      </div>
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label">City Type</label>
+        <div class="tab-toggle">
+          <button class="tab-toggle-btn active" onclick="setCity('metro',this)">Metro</button>
+          <button class="tab-toggle-btn" onclick="setCity('nonmetro',this)">Non-Metro</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Advanced breakdown options -->
+    <details style="margin-top:16px">
+      <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--clr-primary)">Customise component percentages ▾</summary>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+        <div class="form-row" style="margin-bottom:0">
+          <label class="form-label">Basic (% of CTC)</label>
+          <div class="input-addon-r input-addon"><input type="number" id="basic-pct" class="form-control" value="40" min="20" max="60" oninput="calc()"><span class="input-addon-text">%</span></div>
+        </div>
+        <div class="form-row" style="margin-bottom:0">
+          <label class="form-label">Annual Variable Pay (₹)</label>
+          <div class="input-addon"><span class="input-addon-text">₹</span><input type="number" id="variable" class="form-control" placeholder="0" oninput="calc()"></div>
+        </div>
+      </div>
+    </details>
+
+    <button class="btn btn-primary btn-sm mt-16" onclick="calc()">Calculate Breakdown</button>
+  </div>
+
+  <!-- Results -->
+  <div id="result" style="display:none">
+    <div class="hr-stats mt-16" id="top-stats"></div>
+
+    <div class="card mt-16">
+      <div class="card-title">Monthly Salary Breakup</div>
+      <div class="table-scroll">
+        <table class="salary-table" id="monthly-table">
+          <thead><tr><th>Component</th><th>Basis</th><th class="amt">Monthly (₹)</th><th class="amt">Annual (₹)</th><th class="pct">% of CTC</th></tr></thead>
+          <tbody id="monthly-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card mt-16">
+      <div style="font-size:13px;color:var(--clr-text-muted);line-height:1.8;padding:4px 0">
+        <strong>Note:</strong> Employer PF and Gratuity are employer contributions included in CTC but <em>not</em> paid out as salary.
+        HRA tax exemption is subject to conditions (actual rent paid, 10% of Basic). Consult a CA for precise tax planning.
+      </div>
+    </div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget">
+    <h3>How CTC works</h3>
+    <div style="font-size:13px;color:var(--clr-text-muted);line-height:1.8">
+      <p><strong>CTC</strong> = Basic + HRA + Allowances + Employer PF + Gratuity</p>
+      <p><strong>Gross</strong> = Basic + HRA + All Allowances</p>
+      <p><strong>In-hand</strong> = Gross − Employee PF − Prof Tax − Income Tax</p>
+    </div>
+  </div>
+  <div class="side-widget">
+    <h3>Related Tools</h3>
+    <div class="side-links">
+      <a href="inhand-salary.html"><span class="li">🤝</span> In-hand Salary</a>
+      <a href="salary-calculator.html"><span class="li">💰</span> Salary Calculator</a>
+      <a href="hike-calculator.html"><span class="li">📈</span> Hike Calculator</a>
+      <a href="offer-comparison.html"><span class="li">⚖️</span> Offer Comparison</a>
+    </div>
+  </div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  let city = 'metro';
+  function setCity(c, btn) { city=c; document.querySelectorAll('.tab-toggle-btn').forEach((b,i)=>b.classList.toggle('active',i===(c==='metro'?0:1))); calc(); }
+  function fmt(n) { return Math.round(n).toLocaleString('en-IN'); }
+  function pct(v,total) { return ((v/total)*100).toFixed(1)+'%'; }
+
+  function calc() {
+    const ctc = parseFloat(document.getElementById('ctc').value)||0;
+    if (!ctc) { document.getElementById('result').style.display='none'; return; }
+
+    const basicPct  = (parseFloat(document.getElementById('basic-pct').value)||40)/100;
+    const variable  = parseFloat(document.getElementById('variable').value)||0;
+    const fixedCTC  = ctc - variable;
+
+    const basic     = fixedCTC * basicPct;
+    const hraRate   = city==='metro' ? 0.50 : 0.40;
+    const hra       = basic * hraRate;
+    const lta       = Math.min(fixedCTC*0.02, 20000);
+    const medical   = 15000;
+    const empPF     = Math.min(basic*0.12, 21600);   // ₹1800/month max
+    const gratuity  = basic * 0.0481;
+    const special   = fixedCTC - basic - hra - lta - medical - empPF - gratuity;
+    const gross     = basic + hra + lta + medical + (special>0?special:0);
+
+    const components = [
+      ['Basic Salary',      `${(basicPct*100).toFixed(0)}% of Fixed CTC`, basic,   true ],
+      ['HRA',               `${(hraRate*100).toFixed(0)}% of Basic`,       hra,    true ],
+      ['Leave Travel Allowance (LTA)', 'Up to ₹20,000/year',              lta,    true ],
+      ['Medical Reimbursement','Fixed',                                    medical, true ],
+      ['Special Allowance', 'Balance',                                     Math.max(special,0), true ],
+      ['Annual Variable Pay','As agreed',                                  variable, true ],
+      ['Employer PF',       '12% of Basic (capped)',                       empPF,  false],
+      ['Gratuity',          '4.81% of Basic',                             gratuity,false],
+    ];
+
+    document.getElementById('top-stats').innerHTML = `
+      <div class="hr-stat primary"><div class="hr-stat-val">₹${fmt(ctc)}</div><div class="hr-stat-lbl">Annual CTC</div></div>
+      <div class="hr-stat primary"><div class="hr-stat-val">₹${fmt(ctc/12)}</div><div class="hr-stat-lbl">Monthly CTC</div></div>
+      <div class="hr-stat success"><div class="hr-stat-val">₹${fmt(gross)}</div><div class="hr-stat-lbl">Annual Gross</div></div>
+      <div class="hr-stat success"><div class="hr-stat-val">₹${fmt(gross/12)}</div><div class="hr-stat-lbl">Monthly Gross</div></div>`;
+
+    document.getElementById('monthly-body').innerHTML = components.map(([name,basis,val,isEarning])=>`
+      <tr>
+        <td>${name}${!isEarning?'<br><span style="font-size:11px;color:var(--clr-text-light)">Employer contribution</span>':''}</td>
+        <td style="font-size:12px;color:var(--clr-text-muted)">${basis}</td>
+        <td class="amt">₹${fmt(val/12)}</td>
+        <td class="amt">₹${fmt(val)}</td>
+        <td class="pct">${pct(val,ctc)}</td>
+      </tr>`).join('')
+    + `<tr><td><strong>Total CTC</strong></td><td></td><td class="amt"><strong>₹${fmt(ctc/12)}</strong></td><td class="amt"><strong>₹${fmt(ctc)}</strong></td><td class="pct">100%</td></tr>`;
+
+    document.getElementById('result').style.display='block';
+  }
+</script>
+</body></html>

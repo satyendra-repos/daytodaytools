@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free IP Address Lookup — find geolocation, ISP, timezone, and network details for any IPv4 or IPv6 address. Leave blank to look up your own IP.">
+  <title>IP Address Lookup — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb"><a href="../index.html">Home</a><span class="bc-sep">›</span><a href="../index.html#it-tools">IT &amp; Ops</a><span class="bc-sep">›</span><span>IP Lookup</span></nav>
+  <div class="page-hd"><h1>🌐 IP Address Lookup</h1><p>Find geolocation, ISP, organisation, timezone and network details for any IP address. Leave blank to look up your own IP.</p></div>
+
+  <div class="card">
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <input type="text" id="ip" class="form-control" placeholder="Enter IPv4 or IPv6 (blank = my IP)" style="flex:1;font-family:monospace" autocomplete="off">
+      <button class="btn btn-primary" onclick="lookup()">Look Up IP</button>
+      <button class="btn btn-secondary btn-sm" onclick="myIp()">My IP</button>
+      <button class="btn btn-ghost btn-sm" onclick="clear_()">✕</button>
+    </div>
+    <p style="font-size:12px;color:var(--clr-text-light);margin-top:6px">Ctrl+Enter to look up</p>
+    <div id="status" class="dev-status" style="display:none;margin-top:10px"></div>
+  </div>
+
+  <div id="result" style="display:none">
+    <div class="fin-stats mt-16" id="stats"></div>
+    <div class="card mt-16">
+      <div class="card-title">IP Details</div>
+      <div id="rows"></div>
+    </div>
+    <div class="card mt-16">
+      <div class="card-title">Network &amp; Organisation</div>
+      <div id="net-rows"></div>
+    </div>
+  </div>
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget"><h3>Related Tools</h3><div class="side-links">
+    <a href="dns-lookup.html"><span class="li">🔍</span> DNS Lookup</a>
+    <a href="whois-lookup.html"><span class="li">📋</span> WHOIS Lookup</a>
+    <a href="subnet-calculator.html"><span class="li">🔢</span> Subnet Calc</a>
+    <a href="port-lookup.html"><span class="li">🔌</span> Port Lookup</a>
+  </div></div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  function status(cls,msg){const el=document.getElementById('status');el.className='dev-status '+cls;el.textContent=msg;el.style.display='block';}
+  function row(key,val,hi=false){return `<div class="it-row"><span class="it-key">${key}</span><span class="it-val${hi?' highlight':''}">${val||'—'}</span></div>`;}
+
+  async function lookup(ip=''){
+    const q=ip||(document.getElementById('ip').value.trim());
+    const url=q?`https://ipapi.co/${q}/json/`:'https://ipapi.co/json/';
+    status('info','⏳ Looking up…');
+    try{
+      const r=await fetch(url);
+      if(!r.ok) throw new Error('API error '+r.status);
+      const d=await r.json();
+      if(d.error) throw new Error(d.reason||d.error);
+      document.getElementById('stats').innerHTML=`
+        <div class="fin-stat primary"><div class="fin-stat-val" style="font-size:16px;font-family:monospace">${d.ip}</div><div class="fin-stat-lbl">IP Address</div></div>
+        <div class="fin-stat"><div class="fin-stat-val" style="font-size:16px">${d.country_name||'—'}</div><div class="fin-stat-lbl">Country</div></div>
+        <div class="fin-stat"><div class="fin-stat-val" style="font-size:16px">${d.city||'—'}</div><div class="fin-stat-lbl">City</div></div>
+        <div class="fin-stat"><div class="fin-stat-val" style="font-size:16px">${d.timezone||'—'}</div><div class="fin-stat-lbl">Timezone</div></div>`;
+
+      document.getElementById('rows').innerHTML=[
+        ['IP Address',d.ip,true],['Version',d.version],['Hostname',d.hostname],
+        ['City',d.city],['Region',d.region],['Region Code',d.region_code],
+        ['Country',d.country_name],['Country Code',d.country_code],
+        ['Postal / ZIP',d.postal],['Latitude',d.latitude],['Longitude',d.longitude],
+        ['Timezone',d.timezone],['UTC Offset',d.utc_offset],['Calling Code','+'+d.country_calling_code],
+      ].map(([k,v,h])=>row(k,v,h)).join('');
+
+      document.getElementById('net-rows').innerHTML=[
+        ['ASN',d.asn,true],['Organisation',d.org],['ISP / Network',d.network],
+        ['Currency',d.currency_name+' ('+d.currency+')'],
+        ['Languages',d.languages],
+      ].map(([k,v,h])=>row(k,v,h)).join('');
+
+      document.getElementById('ip').value=d.ip;
+      document.getElementById('result').style.display='block';
+      status('ok','✅ Found: '+d.ip+' — '+d.city+', '+d.country_name);
+    }catch(e){status('err','❌ '+e.message);}
+  }
+
+  function myIp(){document.getElementById('ip').value=''; lookup('');}
+  function clear_(){document.getElementById('ip').value=''; document.getElementById('result').style.display='none'; document.getElementById('status').style.display='none';}
+
+  document.getElementById('ip').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();lookup();}});
+</script>
+</body></html>

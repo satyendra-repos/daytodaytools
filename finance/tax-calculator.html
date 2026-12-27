@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Indian Income Tax Calculator FY 2024-25 — compare New vs Old tax regime, see slab-wise breakdown, surcharge, and cess.">
+  <title>Income Tax Calculator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb"><a href="../index.html">Home</a><span class="bc-sep">›</span><a href="../index.html#finance-tools">Finance</a><span class="bc-sep">›</span><span>Tax Calculator</span></nav>
+  <div class="page-hd"><h1>🧮 Income Tax Calculator</h1><p>Calculate estimated income tax for FY 2024-25 under New and Old regimes with slab-wise breakdown.</p></div>
+
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="form-row" style="margin-bottom:0"><label class="form-label" for="gross-income">Annual Gross Income (₹)</label>
+        <div class="input-addon"><span class="input-addon-text">₹</span><input type="number" id="gross-income" class="form-control" placeholder="e.g. 1200000" oninput="calc()"></div></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Tax Regime</label>
+        <div class="tab-toggle">
+          <button class="tab-toggle-btn active" id="btn-both" onclick="setRegime('both')">Compare Both</button>
+          <button class="tab-toggle-btn" id="btn-new" onclick="setRegime('new')">New Only</button>
+          <button class="tab-toggle-btn" id="btn-old" onclick="setRegime('old')">Old Only</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Old regime deductions -->
+    <details id="old-deductions" style="margin-top:14px">
+      <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--clr-primary)">Old Regime Deductions ▾</summary>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">Section 80C (₹)</label>
+          <input type="number" id="d80c" class="form-control" placeholder="Max ₹1,50,000" value="150000" oninput="calc()"></div>
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">Section 80D — Health (₹)</label>
+          <input type="number" id="d80d" class="form-control" placeholder="Max ₹25,000" value="25000" oninput="calc()"></div>
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">HRA Exemption (₹)</label>
+          <input type="number" id="dhra" class="form-control" placeholder="0" value="0" oninput="calc()"></div>
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">NPS 80CCD(1B) (₹)</label>
+          <input type="number" id="dnps" class="form-control" placeholder="Max ₹50,000" value="50000" oninput="calc()"></div>
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">Home Loan Interest 24b (₹)</label>
+          <input type="number" id="dhl" class="form-control" placeholder="Max ₹2,00,000" value="0" oninput="calc()"></div>
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">Other Deductions (₹)</label>
+          <input type="number" id="dother" class="form-control" placeholder="0" value="0" oninput="calc()"></div>
+      </div>
+    </details>
+  </div>
+
+  <div id="result" style="display:none">
+    <div class="fin-stats mt-16" id="stats"></div>
+    <div id="regime-cards" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px"></div>
+    <div class="card mt-16" id="slab-card">
+      <div class="card-title" id="slab-title">Tax Slab Breakdown</div>
+      <div class="table-scroll"><table class="salary-table">
+        <thead><tr><th>Income Slab</th><th>Rate</th><th class="amt">Taxable Income</th><th class="amt">Tax</th></tr></thead>
+        <tbody id="slab-body"></tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget"><h3>New Regime Slabs (FY 24-25)</h3>
+    <div style="font-family:monospace;font-size:12px;line-height:1.9;color:var(--clr-text-muted)">
+      <div>₹0–3L → 0%</div><div>₹3L–7L → 5%</div><div>₹7L–10L → 10%</div>
+      <div>₹10L–12L → 15%</div><div>₹12L–15L → 20%</div><div>&gt;₹15L → 30%</div>
+      <div style="margin-top:6px">Std deduction: ₹75,000</div>
+    </div>
+  </div>
+  <div class="side-widget"><h3>Related Tools</h3><div class="side-links">
+    <a href="../hr/inhand-salary.html"><span class="li">🤝</span> In-hand Salary</a>
+    <a href="../hr/ctc-calculator.html"><span class="li">📊</span> CTC Calculator</a>
+    <a href="budget-planner.html"><span class="li">📒</span> Budget Planner</a>
+  </div></div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  let regime='both';
+  function setRegime(r){regime=r; ['both','new','old'].forEach(x=>document.getElementById('btn-'+x).classList.toggle('active',x===r)); calc();}
+  function fmt(n){return '₹'+Math.round(n).toLocaleString('en-IN');}
+  function g(id){return parseFloat(document.getElementById(id).value)||0;}
+
+  const NEW_SLABS=[[300000,0],[700000,.05],[1000000,.10],[1200000,.15],[1500000,.20],[Infinity,.30]];
+  const OLD_SLABS=[[250000,0],[500000,.05],[1000000,.20],[Infinity,.30]];
+
+  function taxNew(income){
+    const taxable=Math.max(0,income-75000);
+    if(taxable<=0) return {tax:0,rows:[],taxable};
+    let tax=0, prev=0;
+    const rows=[];
+    for(const[limit,rate]of NEW_SLABS){
+      const slab=Math.min(taxable,limit)-prev;
+      if(slab<=0) break;
+      const slabTax=slab*rate;
+      if(rate>0) rows.push([`₹${(prev/100000).toFixed(1)}L–${limit===Infinity?'above':('₹'+(limit/100000).toFixed(1))+'L'}`,(rate*100)+'%',fmt(slab),fmt(slabTax)]);
+      tax+=slabTax; prev=limit;
+      if(taxable<=limit) break;
+    }
+    // Rebate 87A: if taxable ≤ 7L, full rebate
+    const rebate=taxable<=700000?tax:0;
+    const afterRebate=Math.max(0,tax-rebate);
+    const cess=afterRebate*0.04;
+    return {tax:afterRebate+cess,rows,taxable,rebate,cess};
+  }
+
+  function taxOld(income){
+    const stdDed=50000;
+    const deductions=Math.min(g('d80c'),150000)+Math.min(g('d80d'),25000)+g('dhra')+Math.min(g('dnps'),50000)+Math.min(g('dhl'),200000)+g('dother');
+    const taxable=Math.max(0,income-stdDed-deductions);
+    if(taxable<=0) return {tax:0,rows:[],taxable,deductions};
+    let tax=0, prev=0;
+    const rows=[];
+    for(const[limit,rate]of OLD_SLABS){
+      const slab=Math.min(taxable,limit)-prev;
+      if(slab<=0) break;
+      const slabTax=slab*rate;
+      if(rate>0) rows.push([`₹${(prev/100000).toFixed(1)}L–${limit===Infinity?'above':('₹'+(limit/100000).toFixed(1))+'L'}`,(rate*100)+'%',fmt(slab),fmt(slabTax)]);
+      tax+=slabTax; prev=limit;
+      if(taxable<=limit) break;
+    }
+    const rebate=taxable<=500000?Math.min(tax,12500):0;
+    const afterRebate=Math.max(0,tax-rebate);
+    const cess=afterRebate*0.04;
+    return {tax:afterRebate+cess,rows,taxable,deductions,rebate,cess};
+  }
+
+  function calc(){
+    const income=g('gross-income');
+    if(!income){document.getElementById('result').style.display='none';return;}
+    const newRes=taxNew(income);
+    const oldRes=taxOld(income);
+    const showNew=regime==='both'||regime==='new';
+    const showOld=regime==='both'||regime==='old';
+
+    document.getElementById('stats').innerHTML=`
+      <div class="fin-stat"><div class="fin-stat-val">${fmt(income)}</div><div class="fin-stat-lbl">Annual Gross Income</div></div>
+      ${showNew?`<div class="fin-stat primary"><div class="fin-stat-val">${fmt(newRes.tax)}</div><div class="fin-stat-lbl">Tax (New Regime)</div></div>`:''}
+      ${showOld?`<div class="fin-stat primary"><div class="fin-stat-val">${fmt(oldRes.tax)}</div><div class="fin-stat-lbl">Tax (Old Regime)</div></div>`:''}
+      ${regime==='both'?`<div class="fin-stat success"><div class="fin-stat-val">${fmt(Math.abs(newRes.tax-oldRes.tax))}</div><div class="fin-stat-lbl">Savings with ${newRes.tax<oldRes.tax?'New':'Old'} Regime</div></div>`:''}`);
+
+    const makeCard=(label,res,color)=>`
+      <div class="card" style="border-top:3px solid ${color}">
+        <div style="font-size:14px;font-weight:700;color:${color};margin-bottom:12px">${label}</div>
+        <div class="table-scroll"><table class="salary-table">
+          <tbody>
+            <tr><td>Gross Income</td><td class="amt">${fmt(income)}</td></tr>
+            ${res.deductions?`<tr><td>Total Deductions</td><td class="amt" style="color:var(--clr-success)">-${fmt(res.deductions)}</td></tr>`:''}
+            <tr><td>Standard Deduction</td><td class="amt" style="color:var(--clr-success)">-${fmt(label.includes('New')?75000:50000)}</td></tr>
+            <tr><td>Taxable Income</td><td class="amt">${fmt(res.taxable)}</td></tr>
+            ${res.rebate?`<tr><td>Rebate u/s 87A</td><td class="amt" style="color:var(--clr-success)">-${fmt(res.rebate)}</td></tr>`:''}
+            ${res.cess?`<tr><td>Health &amp; Education Cess (4%)</td><td class="amt">${fmt(res.cess)}</td></tr>`:''}
+          </tbody>
+          <tbody><tr><td><strong>Total Tax Payable</strong></td><td class="amt"><strong>${fmt(res.tax)}</strong></td></tr>
+            <tr><td>Effective Tax Rate</td><td class="amt">${((res.tax/income)*100).toFixed(2)}%</td></tr>
+            <tr><td>Monthly Take-home (est.)</td><td class="amt" style="color:#059669">${fmt((income-res.tax)/12)}</td></tr>
+          </tbody>
+        </table></div>
+      </div>`;
+
+    document.getElementById('regime-cards').style.display=(showNew&&showOld)?'grid':'block';
+    document.getElementById('regime-cards').innerHTML=(showNew?makeCard('🆕 New Regime (FY 2024-25)',newRes,'var(--clr-primary)'):'')+(showOld?makeCard('📋 Old Regime (FY 2024-25)',oldRes,'#f59e0b'):'');
+
+    const activeRes=regime==='old'?oldRes:newRes;
+    document.getElementById('slab-title').textContent=`Tax Slab Breakdown — ${regime==='old'?'Old':'New'} Regime`;
+    document.getElementById('slab-body').innerHTML=activeRes.rows.map(([slab,rate,inc,tax])=>`<tr><td>${slab}</td><td>${rate}</td><td class="amt">${inc}</td><td class="amt">${tax}</td></tr>`).join('');
+    document.getElementById('result').style.display='block';
+  }
+</script>
+</body></html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Job Offer Comparison Calculator — compare up to 3 job offers side-by-side across salary, benefits, growth, and weighted scoring.">
+  <title>Offer Comparison Calculator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb">
+    <a href="../index.html">Home</a><span class="bc-sep">›</span>
+    <a href="../index.html#hr-tools">HR Tools</a><span class="bc-sep">›</span>
+    <span aria-current="page">Offer Comparison</span>
+  </nav>
+  <div class="page-hd">
+    <h1>⚖️ Offer Comparison Calculator</h1>
+    <p>Compare up to 3 job offers side-by-side across salary, benefits, growth, and work-life balance.</p>
+  </div>
+
+  <!-- Offer input cards -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px" id="offer-cards"></div>
+
+  <div class="dev-toolbar mt-16">
+    <button class="btn btn-primary" onclick="compare()">Compare Offers</button>
+    <button class="btn btn-ghost btn-sm" onclick="resetAll()">↺ Reset</button>
+  </div>
+
+  <!-- Comparison result -->
+  <div id="result" style="display:none">
+
+    <!-- Winner banner -->
+    <div class="card mt-16" id="winner-banner" style="text-align:center;padding:24px"></div>
+
+    <!-- Side-by-side table -->
+    <div class="card mt-16">
+      <div class="card-title">Side-by-Side Comparison</div>
+      <div class="offer-wrap">
+        <div class="offer-grid" id="compare-grid"></div>
+      </div>
+    </div>
+
+    <!-- Weighted score breakdown -->
+    <div class="card mt-16">
+      <div class="card-title">Weighted Score Breakdown</div>
+      <div id="score-breakdown"></div>
+    </div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget">
+    <h3>What's scored?</h3>
+    <div style="font-size:13px;color:var(--clr-text-muted);line-height:1.9">
+      <div>💰 Net take-home (40%)</div>
+      <div>📈 Growth potential (20%)</div>
+      <div>🏠 Work-life balance (20%)</div>
+      <div>🎁 Benefits value (20%)</div>
+    </div>
+  </div>
+  <div class="side-widget">
+    <h3>Related Tools</h3>
+    <div class="side-links">
+      <a href="ctc-calculator.html"><span class="li">📊</span> CTC Calculator</a>
+      <a href="inhand-salary.html"><span class="li">🤝</span> In-hand Salary</a>
+      <a href="hike-calculator.html"><span class="li">📈</span> Hike Calculator</a>
+    </div>
+  </div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  function fmt(n){ return '₹'+Math.round(n).toLocaleString('en-IN'); }
+  function approxInhand(ctc){ return (ctc - ctc*0.12*0.4 - 2400 - Math.max(0,(ctc-75000)*0.1)*1.04)/12; }
+
+  const OFFERS = [
+    { name:'Company A', ctc:1200000, variable:120000, location:'metro',    wfh:2, leave:21, growth:4, stability:4, brand:4 },
+    { name:'Company B', ctc:1400000, variable:200000, location:'metro',    wfh:0, leave:18, growth:5, stability:3, brand:5 },
+    { name:'Company C', ctc:1050000, variable:50000,  location:'nonmetro', wfh:5, leave:24, growth:3, stability:5, brand:3 },
+  ];
+
+  function renderCards() {
+    document.getElementById('offer-cards').innerHTML = OFFERS.map((o,i)=>`
+      <div class="card" style="border-top:3px solid ${['var(--clr-primary)','#10b981','#f59e0b'][i]}">
+        <div class="card-title">Offer ${i+1}</div>
+        <div class="form-row"><label class="form-label">Company Name</label>
+          <input type="text" id="o${i}-name" class="form-control" value="${o.name}"></div>
+        <div class="form-row"><label class="form-label">Annual CTC (₹)</label>
+          <div class="input-addon"><span class="input-addon-text">₹</span><input type="number" id="o${i}-ctc" class="form-control" value="${o.ctc}"></div></div>
+        <div class="form-row"><label class="form-label">Variable / Bonus (₹ annual)</label>
+          <div class="input-addon"><span class="input-addon-text">₹</span><input type="number" id="o${i}-var" class="form-control" value="${o.variable}"></div></div>
+        <div class="form-row"><label class="form-label">City Type</label>
+          <div class="tab-toggle"><button class="tab-toggle-btn ${o.location==='metro'?'active':''}" onclick="setCity(${i},'metro',this)">Metro</button><button class="tab-toggle-btn ${o.location!=='metro'?'active':''}" onclick="setCity(${i},'nonmetro',this)">Non-Metro</button></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="form-row" style="margin-bottom:0"><label class="form-label">WFH Days/week</label>
+            <input type="number" id="o${i}-wfh" class="form-control" value="${o.wfh}" min="0" max="5"></div>
+          <div class="form-row" style="margin-bottom:0"><label class="form-label">Annual Leave (days)</label>
+            <input type="number" id="o${i}-leave" class="form-control" value="${o.leave}"></div>
+        </div>
+        <div class="form-row mt-16" style="margin-bottom:0"><label class="form-label">Growth Potential (1–5)</label>
+          <div style="display:flex;gap:4px">${[1,2,3,4,5].map(n=>`<button class="r-btn ${n<=o.growth?'sel':''}" data-o="${i}" data-field="growth" data-val="${n}" onclick="setRating(this)">${n}</button>`).join('')}</div></div>
+        <div class="form-row mt-8" style="margin-bottom:0"><label class="form-label">Company Stability (1–5)</label>
+          <div style="display:flex;gap:4px">${[1,2,3,4,5].map(n=>`<button class="r-btn ${n<=o.stability?'sel':''}" data-o="${i}" data-field="stability" data-val="${n}" onclick="setRating(this)">${n}</button>`).join('')}</div></div>
+        <div class="form-row mt-8" style="margin-bottom:0"><label class="form-label">Brand / Reputation (1–5)</label>
+          <div style="display:flex;gap:4px">${[1,2,3,4,5].map(n=>`<button class="r-btn ${n<=o.brand?'sel':''}" data-o="${i}" data-field="brand" data-val="${n}" onclick="setRating(this)">${n}</button>`).join('')}</div></div>
+      </div>`).join('');
+  }
+
+  function setCity(idx, city, btn) {
+    btn.closest('.tab-toggle').querySelectorAll('.tab-toggle-btn').forEach((b,i)=>b.classList.toggle('active',i===(city==='metro'?0:1)));
+    OFFERS[idx].location = city;
+  }
+
+  function setRating(btn) {
+    const { o, field, val } = btn.dataset;
+    OFFERS[+o][field] = +val;
+    btn.closest('.rating-stars,div').querySelectorAll(`[data-o="${o}"][data-field="${field}"]`).forEach(b=>b.classList.toggle('sel',+b.dataset.val<=+val));
+  }
+
+  function getVal(id){ return parseFloat(document.getElementById(id)?.value)||0; }
+  function getStr(id){ return document.getElementById(id)?.value.trim()||'—'; }
+
+  function compare() {
+    const offers = OFFERS.map((def,i)=>({
+      name:      getStr(`o${i}-name`),
+      ctc:       getVal(`o${i}-ctc`),
+      variable:  getVal(`o${i}-var`),
+      wfh:       getVal(`o${i}-wfh`),
+      leave:     getVal(`o${i}-leave`),
+      growth:    def.growth,
+      stability: def.stability,
+      brand:     def.brand,
+      city:      def.location,
+    })).filter(o=>o.ctc>0);
+
+    if(!offers.length){ alert('Please fill in at least one offer CTC.'); return; }
+
+    // Calculate derived values
+    offers.forEach(o=>{
+      o.fixedCTC = o.ctc - o.variable;
+      o.inhand   = approxInhand(o.fixedCTC) + o.variable/12;
+      o.annInhand= o.inhand*12;
+      // Weighted score (out of 100)
+      const salScore    = 100; // normalised vs max below
+      const wlbScore    = Math.round((o.wfh/5*60) + (o.leave/30*40));
+      const growthScore = o.growth*20;
+      const benScore    = Math.min(100,(o.wfh*10)+(o.leave*2)+(o.brand*5)+(o.stability*5));
+      o.rawScore = { sal:o.inhand, wlb:wlbScore, growth:growthScore, ben:benScore };
+    });
+
+    // Normalise salary
+    const maxInhand = Math.max(...offers.map(o=>o.inhand));
+    offers.forEach(o=>{ o.salScore = Math.round((o.inhand/maxInhand)*100); o.totalScore = Math.round(o.salScore*0.4 + o.rawScore.wlb*0.2 + o.rawScore.growth*0.2 + o.rawScore.ben*0.2); });
+    const winner = offers.reduce((best,o)=>o.totalScore>best.totalScore?o:best, offers[0]);
+
+    // Winner banner
+    document.getElementById('winner-banner').innerHTML = `
+      <div style="font-size:28px;margin-bottom:8px">🏆</div>
+      <div style="font-size:22px;font-weight:800;color:var(--clr-primary)">${winner.name}</div>
+      <div style="font-size:14px;color:var(--clr-text-muted);margin-top:4px">Recommended based on overall weighted score of <strong>${winner.totalScore}/100</strong></div>`;
+
+    // Build comparison grid
+    const colStyle = `grid-template-columns:180px ${offers.map(()=>'1fr').join(' ')}`;
+    const rows = [
+      ['Annual CTC',           offers.map(o=>fmt(o.ctc))],
+      ['Fixed CTC',            offers.map(o=>fmt(o.fixedCTC))],
+      ['Variable / Bonus',     offers.map(o=>fmt(o.variable))],
+      ['Monthly In-hand (est.)',offers.map(o=>fmt(o.inhand))],
+      ['Annual In-hand (est.)',offers.map(o=>fmt(o.annInhand))],
+      ['WFH Days / Week',      offers.map(o=>o.wfh+' days')],
+      ['Annual Leave',         offers.map(o=>o.leave+' days')],
+      ['City',                 offers.map(o=>o.city==='metro'?'Metro':'Non-Metro')],
+      ['Growth Potential',     offers.map(o=>'★'.repeat(o.growth)+'☆'.repeat(5-o.growth))],
+      ['Stability',            offers.map(o=>'★'.repeat(o.stability)+'☆'.repeat(5-o.stability))],
+      ['Brand Reputation',     offers.map(o=>'★'.repeat(o.brand)+'☆'.repeat(5-o.brand))],
+      ['🏆 Total Score (/100)',offers.map(o=>`${o.totalScore}/100`)],
+    ];
+
+    const maxVals = rows.map(([,vals])=>{
+      const nums = vals.map(v=>parseFloat(v.replace(/[₹,★☆]/g,'').trim())).filter(n=>!isNaN(n));
+      return nums.length?Math.max(...nums):null;
+    });
+
+    document.getElementById('compare-grid').style.cssText='';
+    document.getElementById('compare-grid').innerHTML = `
+      <div class="offer-grid-row" style="display:grid;${colStyle}">
+        <div class="og-label" style="background:var(--clr-bg);font-size:12px;border-bottom:1px solid var(--clr-border);padding:12px 14px"></div>
+        ${offers.map(o=>`<div class="og-header-cell" style="background:${o===winner?'linear-gradient(135deg,var(--clr-primary),var(--clr-secondary))':'var(--clr-primary)'}">${o.name}${o===winner?' 🏆':''}</div>`).join('')}
+      </div>
+      ${rows.map(([label, vals], ri)=>{
+        const maxN = maxVals[ri];
+        return `<div class="offer-grid-row" style="display:grid;${colStyle}">
+          <div class="og-label">${label}</div>
+          ${vals.map((v,i)=>{
+            const n = parseFloat(v.replace(/[₹,★☆]/g,'').trim());
+            const isBest = maxN!==null && !isNaN(n) && n===maxN && maxN>0;
+            return `<div class="og-cell${isBest?' best':''}">${v}</div>`;
+          }).join('')}
+        </div>`;
+      }).join('')}`;
+
+    // Score breakdown
+    document.getElementById('score-breakdown').innerHTML = offers.map(o=>`
+      <div style="margin-bottom:14px">
+        <div style="font-size:14px;font-weight:700;margin-bottom:8px">${o.name} — ${o.totalScore}/100</div>
+        ${[['Salary (40%)', o.salScore],['Work-Life Balance (20%)',o.rawScore.wlb],['Growth Potential (20%)',o.rawScore.growth],['Benefits (20%)',o.rawScore.ben]].map(([label,score])=>`
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:5px;font-size:13px">
+            <span style="min-width:170px;color:var(--clr-text-muted)">${label}</span>
+            <div style="flex:1;height:6px;background:var(--clr-border);border-radius:3px;overflow:hidden">
+              <div style="width:${score}%;height:100%;background:var(--clr-primary);border-radius:3px"></div>
+            </div>
+            <span style="font-weight:600;min-width:28px;text-align:right">${score}</span>
+          </div>`).join('')}
+      </div>`).join('<hr style="border:none;border-top:1px solid var(--clr-border);margin:14px 0">');
+
+    document.getElementById('result').style.display='block';
+    document.getElementById('result').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  function resetAll() {
+    document.getElementById('result').style.display='none';
+    OFFERS[0]={name:'Company A',ctc:1200000,variable:120000,location:'metro',wfh:2,leave:21,growth:4,stability:4,brand:4};
+    OFFERS[1]={name:'Company B',ctc:1400000,variable:200000,location:'metro',wfh:0,leave:18,growth:5,stability:3,brand:5};
+    OFFERS[2]={name:'Company C',ctc:1050000,variable:50000, location:'nonmetro',wfh:5,leave:24,growth:3,stability:5,brand:3};
+    renderCards();
+  }
+
+  renderCards();
+</script>
+</body></html>

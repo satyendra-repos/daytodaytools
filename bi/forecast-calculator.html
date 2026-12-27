@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Forecast Calculator — project future revenue using linear trend, moving average, or compound growth rate from your historical data.">
+  <title>Forecast Calculator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb"><a href="../index.html">Home</a><span class="bc-sep">›</span><a href="../index.html#bi-tools">BI &amp; Analytics</a><span class="bc-sep">›</span><span>Forecast Calculator</span></nav>
+  <div class="page-hd"><h1>🔮 Forecast Calculator</h1><p>Enter historical data, choose a forecasting method, and project future values with trend analysis.</p></div>
+
+  <div class="card">
+    <div style="font-size:13px;color:var(--clr-text-muted);margin-bottom:12px">Enter one period per row: <code>Label, Value</code> (e.g. <code>Jan 2024, 85000</code>). Minimum 3 periods recommended.</div>
+    <textarea id="hist-data" class="form-control code-area" rows="7" placeholder="Jan 2024, 80000&#10;Feb 2024, 85000&#10;Mar 2024, 88000&#10;Apr 2024, 92000&#10;May 2024, 95000&#10;Jun 2024, 99000" style="height:160px"></textarea>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:16px">
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Forecast Method</label>
+        <select id="method" class="form-control">
+          <option value="linear">Linear Trend</option>
+          <option value="growth">Avg Growth Rate</option>
+          <option value="ma3">3-Period Moving Avg</option>
+          <option value="ma6">6-Period Moving Avg</option>
+        </select></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Periods to Forecast</label>
+        <input type="number" id="periods" class="form-control" value="6" min="1" max="24"></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Unit Label <span>(optional)</span></label>
+        <input type="text" id="unit" class="form-control" placeholder="e.g. $ revenue"></div>
+    </div>
+    <button class="btn btn-primary mt-16" onclick="forecast()">Generate Forecast</button>
+  </div>
+
+  <div id="result" style="display:none">
+    <div class="fin-stats mt-16" id="stats"></div>
+    <div class="card mt-16">
+      <div class="card-title">Forecast Table</div>
+      <div class="table-scroll">
+        <table class="salary-table"><thead><tr>
+          <th>Period</th><th class="amt">Value</th><th>Type</th><th class="amt">Cumulative</th>
+        </tr></thead><tbody id="forecast-table"></tbody></table>
+      </div>
+    </div>
+  </div>
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget"><h3>When to Use Each Method</h3>
+    <div style="font-size:13px;color:var(--clr-text-muted);line-height:1.8">
+      <strong>Linear Trend</strong> — steady growth patterns<br>
+      <strong>Avg Growth Rate</strong> — consistent % growth<br>
+      <strong>Moving Average</strong> — smooths seasonal noise
+    </div>
+  </div>
+  <div class="side-widget"><h3>Related Tools</h3><div class="side-links">
+    <a href="revenue-growth.html"><span class="li">📈</span> Revenue Growth</a>
+    <a href="kpi-dashboard.html"><span class="li">📊</span> KPI Dashboard</a>
+    <a href="data-comparison.html"><span class="li">↔</span> Data Comparison</a>
+    <a href="pareto-analysis.html"><span class="li">📉</span> Pareto Analysis</a>
+  </div></div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  function forecast() {
+    const lines = document.getElementById('hist-data').value.trim().split('\n').filter(l => l.trim());
+    const data  = lines.map(l => { const p=l.split(','); return {label:p[0]?.trim(), val:parseFloat(p[p.length-1])}; }).filter(d=>d.label&&!isNaN(d.val));
+    if (data.length < 2) { alert('Enter at least 2 periods of data.'); return; }
+    const method  = document.getElementById('method').value;
+    const nPeriods = parseInt(document.getElementById('periods').value)||6;
+    const unit    = document.getElementById('unit').value.trim();
+    const fmt = v => (unit.startsWith('$') ? '$' : '') + v.toLocaleString('en-US',{maximumFractionDigits:2}) + (unit && !unit.startsWith('$') ? ' '+unit : '');
+
+    // Linear regression
+    const n = data.length;
+    const xs = data.map((_,i)=>i);
+    const ys = data.map(d=>d.val);
+    const sumX=xs.reduce((a,b)=>a+b,0), sumY=ys.reduce((a,b)=>a+b,0);
+    const sumXY=xs.reduce((a,x,i)=>a+x*ys[i],0), sumX2=xs.reduce((a,x)=>a+x*x,0);
+    const slope = (n*sumXY - sumX*sumY) / (n*sumX2 - sumX*sumX);
+    const intercept = (sumY - slope*sumX) / n;
+
+    // Growth rates
+    const growths = data.slice(1).map((d,i) => (d.val - data[i].val)/data[i].val);
+    const avgGrowth = growths.reduce((a,b)=>a+b,0)/growths.length;
+    const lastVal = data[data.length-1].val;
+
+    // Generate period labels
+    function nextLabel(last, i) {
+      const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const mMatch = last.match(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{4})$/);
+      if (mMatch) {
+        let m = months.indexOf(mMatch[1]) + i; let y = parseInt(mMatch[2]);
+        while (m >= 12) { m -= 12; y++; }
+        return months[m] + ' ' + y;
+      }
+      const qMatch = last.match(/^Q([1-4])\s+(\d{4})$/);
+      if (qMatch) {
+        let q = parseInt(qMatch[1]) - 1 + i; let y = parseInt(qMatch[2]);
+        while (q >= 4) { q -= 4; y++; }
+        return 'Q' + (q+1) + ' ' + y;
+      }
+      return 'Period ' + (n + i);
+    }
+
+    const forecasted = [];
+    for (let i = 1; i <= nPeriods; i++) {
+      let val;
+      if (method === 'linear') {
+        val = intercept + slope * (n - 1 + i);
+      } else if (method === 'growth') {
+        val = lastVal * Math.pow(1 + avgGrowth, i);
+      } else if (method === 'ma3') {
+        const src = [...data.map(d=>d.val), ...forecasted.map(f=>f.val)];
+        val = src.slice(-3).reduce((a,b)=>a+b,0)/Math.min(3,src.length);
+      } else { // ma6
+        const src = [...data.map(d=>d.val), ...forecasted.map(f=>f.val)];
+        val = src.slice(-6).reduce((a,b)=>a+b,0)/Math.min(6,src.length);
+      }
+      forecasted.push({ label: nextLabel(data[data.length-1].label, i), val: Math.max(0,val) });
+    }
+
+    const totalHist = ys.reduce((a,b)=>a+b,0);
+    const totalForecast = forecasted.reduce((a,f)=>a+f.val,0);
+    const avgHist = totalHist/n;
+    const avgForecast = totalForecast/nPeriods;
+
+    document.getElementById('stats').innerHTML = `
+      <div class="fin-stat primary"><div class="fin-stat-val">${fmt(avgForecast)}</div><div class="fin-stat-lbl">Avg Forecast / Period</div></div>
+      <div class="fin-stat success"><div class="fin-stat-val">${fmt(totalForecast)}</div><div class="fin-stat-lbl">Total Forecasted</div></div>
+      <div class="fin-stat"><div class="fin-stat-val">${((avgForecast-avgHist)/avgHist*100).toFixed(1)}%</div><div class="fin-stat-lbl">vs Historical Avg</div></div>`;
+
+    let cum = 0;
+    document.getElementById('forecast-table').innerHTML = [
+      ...data.map(d => { cum+=d.val; return `<tr><td>${d.label}</td><td class="amt">${fmt(d.val)}</td><td><span style="font-size:11px;background:var(--clr-bg);padding:2px 8px;border-radius:12px;border:1px solid var(--clr-border)">Historical</span></td><td class="amt">${fmt(cum)}</td></tr>`; }),
+      ...forecasted.map(f => { cum+=f.val; return `<tr><td>${f.label}</td><td class="amt" style="color:var(--clr-primary);font-weight:600">${fmt(f.val)}</td><td><span style="font-size:11px;background:rgba(99,102,241,.08);padding:2px 8px;border-radius:12px;border:1px solid rgba(99,102,241,.2);color:var(--clr-primary)">Forecast</span></td><td class="amt">${fmt(cum)}</td></tr>`; }),
+    ].join('');
+
+    document.getElementById('result').style.display = 'block';
+  }
+</script>
+</body></html>

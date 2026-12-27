@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Leave Balance Calculator — track Casual, Sick, Earned and Comp-off leave balances with pro-rata calculation for mid-year joiners.">
+  <title>Leave Balance Calculator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb">
+    <a href="../index.html">Home</a><span class="bc-sep">›</span>
+    <a href="../index.html#hr-tools">HR Tools</a><span class="bc-sep">›</span>
+    <span aria-current="page">Leave Balance Calculator</span>
+  </nav>
+  <div class="page-hd">
+    <h1>🏖️ Leave Balance Calculator</h1>
+    <p>Calculate remaining leave balance for all leave types with pro-rata support for mid-year joiners.</p>
+  </div>
+
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label" for="join-date">Date of Joining (this year)</label>
+        <input type="date" id="join-date" class="form-control" oninput="calc()">
+      </div>
+      <div class="form-row" style="margin-bottom:0">
+        <label class="check-label" style="margin-top:28px">
+          <input type="checkbox" id="prorata" checked onchange="calc()"> Apply pro-rata for mid-year joiners
+        </label>
+      </div>
+    </div>
+
+    <!-- Leave type table -->
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse">
+        <thead>
+          <tr>
+            <th style="text-align:left;padding:8px 10px;font-size:13px;color:var(--clr-text-muted);border-bottom:1px solid var(--clr-border)">Leave Type</th>
+            <th style="text-align:center;padding:8px 10px;font-size:13px;color:var(--clr-text-muted);border-bottom:1px solid var(--clr-border)">Annual<br>Entitlement</th>
+            <th style="text-align:center;padding:8px 10px;font-size:13px;color:var(--clr-text-muted);border-bottom:1px solid var(--clr-border)">Carried<br>Forward</th>
+            <th style="text-align:center;padding:8px 10px;font-size:13px;color:var(--clr-text-muted);border-bottom:1px solid var(--clr-border)">Taken<br>So Far</th>
+            <th style="text-align:center;padding:8px 10px;font-size:13px;color:var(--clr-text-muted);border-bottom:1px solid var(--clr-border);color:var(--clr-primary)">Balance</th>
+          </tr>
+        </thead>
+        <tbody id="leave-body"></tbody>
+      </table>
+    </div>
+    <button class="btn btn-secondary btn-sm mt-16" onclick="addLeaveType()">+ Add Leave Type</button>
+  </div>
+
+  <!-- Summary -->
+  <div class="card mt-16" id="result">
+    <div class="card-title">Leave Summary</div>
+    <div class="hr-stats" id="stats"></div>
+    <div class="table-scroll mt-16">
+      <table class="salary-table">
+        <thead><tr><th>Leave Type</th><th class="amt">Entitlement</th><th class="amt">Pro-rata</th><th class="amt">Carried Fwd</th><th class="amt">Taken</th><th class="amt" style="color:#059669">Balance</th><th class="amt">Status</th></tr></thead>
+        <tbody id="summary-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget">
+    <h3>Pro-rata Rule</h3>
+    <p style="font-size:13px;color:var(--clr-text-muted);line-height:1.7">Pro-rata = Annual × (Remaining months / 12). For a June joiner, they get ~7/12 of annual entitlement.</p>
+  </div>
+  <div class="side-widget">
+    <h3>Related Tools</h3>
+    <div class="side-links">
+      <a href="notice-period.html"><span class="li">📅</span> Notice Period</a>
+      <a href="attrition-calculator.html"><span class="li">📉</span> Attrition Rate</a>
+      <a href="headcount-calculator.html"><span class="li">👥</span> Headcount</a>
+    </div>
+  </div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  const DEFAULT_TYPES = [
+    { name:'Casual Leave (CL)',   entitlement:12, carried:0, taken:0 },
+    { name:'Sick Leave (SL)',     entitlement:12, carried:0, taken:0 },
+    { name:'Earned Leave (EL)',   entitlement:21, carried:5, taken:0 },
+    { name:'Optional Holiday',   entitlement:3,  carried:0, taken:0 },
+    { name:'Comp-off',            entitlement:0,  carried:2, taken:0 },
+  ];
+
+  function numCell(val, min=0){
+    return `<td style="padding:6px 4px;text-align:center"><input type="number" class="form-control" style="text-align:center;padding:7px 6px;font-size:13px;max-width:80px" value="${val}" min="${min}" step="0.5" oninput="calc()"></td>`;
+  }
+
+  function addLeaveType(name='', entitlement=0, carried=0, taken=0) {
+    const tr = document.createElement('tr');
+    tr.style.borderBottom='1px solid var(--clr-border)';
+    tr.innerHTML = `<td style="padding:6px 4px"><input type="text" class="form-control" style="font-size:13px;padding:7px 10px" value="${name}" placeholder="Leave type" oninput="calc()"></td>
+      ${numCell(entitlement)} ${numCell(carried)} ${numCell(taken)}
+      <td style="padding:6px 4px;text-align:center;font-weight:700;font-size:14px;color:var(--clr-primary)" id="balance-preview">—</td>`;
+    document.getElementById('leave-body').appendChild(tr);
+    calc();
+  }
+
+  function calc() {
+    const joinDateStr = document.getElementById('join-date').value;
+    const prorata     = document.getElementById('prorata').checked;
+
+    let proRataFactor = 1;
+    if (prorata && joinDateStr) {
+      const joinDate = new Date(joinDateStr);
+      const year     = joinDate.getFullYear();
+      const startOfYear = new Date(year, 0, 1);
+      const endOfYear   = new Date(year, 11, 31);
+      const totalDays   = (endOfYear - startOfYear) / 86400000 + 1;
+      const remainDays  = (endOfYear - joinDate) / 86400000 + 1;
+      proRataFactor = Math.min(1, remainDays / totalDays);
+    }
+
+    const rows = [...document.getElementById('leave-body').querySelectorAll('tr')];
+    let totEntitle=0, totCarried=0, totTaken=0, totBalance=0;
+    const data = [];
+
+    rows.forEach(tr => {
+      const inputs = tr.querySelectorAll('input');
+      const name    = inputs[0].value.trim() || 'Leave';
+      const entitle = parseFloat(inputs[1].value)||0;
+      const carried = parseFloat(inputs[2].value)||0;
+      const taken   = parseFloat(inputs[3].value)||0;
+      const proE    = +(entitle * proRataFactor).toFixed(1);
+      const balance = +(proE + carried - taken).toFixed(1);
+      const preview = tr.querySelector('[id^="balance"]') || tr.cells[4];
+      if (preview) { preview.textContent = balance; preview.style.color = balance<0?'var(--clr-danger)':balance>0?'var(--clr-success)':'var(--clr-text-muted)'; }
+      data.push({ name, entitle, proE, carried, taken, balance });
+      totEntitle += entitle; totCarried += carried; totTaken += taken; totBalance += balance;
+    });
+
+    document.getElementById('stats').innerHTML = `
+      <div class="hr-stat"><div class="hr-stat-val">${+totEntitle.toFixed(1)}</div><div class="hr-stat-lbl">Total Entitlement</div></div>
+      <div class="hr-stat success"><div class="hr-stat-val">${+totBalance.toFixed(1)}</div><div class="hr-stat-lbl">Total Balance</div></div>
+      <div class="hr-stat"><div class="hr-stat-val">${+totTaken.toFixed(1)}</div><div class="hr-stat-lbl">Total Taken</div></div>
+      <div class="hr-stat"><div class="hr-stat-val">${(proRataFactor*100).toFixed(0)}%</div><div class="hr-stat-lbl">Pro-rata Factor</div></div>`;
+
+    document.getElementById('summary-body').innerHTML = data.map(d => {
+      const st = d.balance < 0 ? '<span style="color:var(--clr-danger)">Overdrawn</span>' : d.balance === 0 ? 'Exhausted' : `<span style="color:#059669">${d.balance} days</span>`;
+      return `<tr><td>${d.name}</td><td class="amt">${d.entitle}</td><td class="amt">${d.proE}</td><td class="amt">${d.carried}</td><td class="amt">${d.taken}</td><td class="amt" style="color:${d.balance<0?'var(--clr-danger)':d.balance>0?'#059669':'var(--clr-text-muted)'}"><strong>${d.balance}</strong></td><td>${st}</td></tr>`;
+    }).join('') + `<tr><td><strong>Total</strong></td><td class="amt"><strong>${+totEntitle.toFixed(1)}</strong></td><td></td><td class="amt"><strong>${+totCarried.toFixed(1)}</strong></td><td class="amt"><strong>${+totTaken.toFixed(1)}</strong></td><td class="amt"><strong>${+totBalance.toFixed(1)}</strong></td><td></td></tr>`;
+  }
+
+  // Set default join date as Jan 1 of current year
+  const y = new Date().getFullYear();
+  document.getElementById('join-date').value = `${y}-01-01`;
+  DEFAULT_TYPES.forEach(t => addLeaveType(t.name, t.entitlement, t.carried, t.taken));
+</script>
+</body></html>

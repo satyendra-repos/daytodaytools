@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free online SQL Formatter — beautify and format SQL queries with keyword case control and configurable indentation.">
+  <title>SQL Formatter — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb">
+    <a href="../index.html">Home</a><span class="bc-sep">›</span>
+    <a href="../index.html#dev-tools">Developer Tools</a><span class="bc-sep">›</span>
+    <span aria-current="page">SQL Formatter</span>
+  </nav>
+  <div class="page-hd">
+    <h1>⊞ SQL Formatter</h1>
+    <p>Format and beautify SQL queries — normalise keyword casing, add clause line breaks, and tidy indentation.</p>
+  </div>
+
+  <div class="card">
+    <div class="dev-toolbar">
+      <label style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px">Keywords:
+        <select id="kwcase" class="form-control" style="width:auto">
+          <option value="upper">UPPERCASE</option>
+          <option value="lower">lowercase</option>
+        </select>
+      </label>
+      <label style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px">Indent:
+        <select id="indent" class="form-control" style="width:auto">
+          <option value="2">2 spaces</option>
+          <option value="4">4 spaces</option>
+        </select>
+      </label>
+      <button class="btn btn-primary btn-sm" onclick="fmt()">Format SQL</button>
+      <button class="btn btn-secondary btn-sm" id="copy-btn" onclick="copyOut()" disabled>📋 Copy</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearAll()">✕ Clear</button>
+    </div>
+    <textarea id="input" class="code-area" rows="10" placeholder="Paste your SQL here…&#10;&#10;Example: select u.id, u.name from users u inner join orders o on u.id=o.user_id where o.status='active' order by u.name limit 10"></textarea>
+    <div id="status" class="dev-status"></div>
+  </div>
+
+  <div class="card mt-16">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <span class="card-title" style="margin:0;border:none;padding:0">Formatted Output</span>
+      <button class="btn btn-ghost btn-sm" id="copy-btn2" onclick="copyOut()" disabled>📋 Copy</button>
+    </div>
+    <div id="output" class="dev-out" style="min-height:200px"><span style="color:#4a5568">Formatted SQL will appear here…</span></div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget">
+    <h3>Related Tools</h3>
+    <div class="side-links">
+      <a href="sql-query-builder.html"><span class="li">⊞</span> SQL Query Builder</a>
+      <a href="json-formatter.html"><span class="li">{ }</span> JSON Formatter</a>
+      <a href="xml-formatter.html"><span class="li">&lt;/&gt;</span> XML Formatter</a>
+    </div>
+  </div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  let last = '';
+
+  /* All SQL keywords sorted longest-first to avoid partial matches */
+  const KWS = ['IS NOT NULL','IS NULL','NOT BETWEEN','NOT LIKE','NOT IN','GROUP BY',
+    'ORDER BY','UNION ALL','LEFT OUTER JOIN','RIGHT OUTER JOIN','FULL OUTER JOIN',
+    'LEFT JOIN','RIGHT JOIN','INNER JOIN','CROSS JOIN','FULL JOIN',
+    'INSERT INTO','DELETE FROM','CREATE TABLE','ALTER TABLE','DROP TABLE',
+    'SELECT','DISTINCT','FROM','WHERE','HAVING','LIMIT','OFFSET','UNION',
+    'EXCEPT','INTERSECT','ON','AND','OR','NOT','IN','AS','VALUES',
+    'UPDATE','SET','DELETE','CASE','WHEN','THEN','ELSE','END',
+    'LIKE','BETWEEN','EXISTS','ASC','DESC','ALL','INTO','BY','JOIN'];
+
+  /* Clause keywords that trigger a new line */
+  const CLAUSES = ['SELECT','FROM','WHERE','GROUP BY','HAVING','ORDER BY','LIMIT','OFFSET',
+    'UNION ALL','UNION','EXCEPT','INTERSECT',
+    'LEFT OUTER JOIN','RIGHT OUTER JOIN','FULL OUTER JOIN',
+    'LEFT JOIN','RIGHT JOIN','INNER JOIN','CROSS JOIN','FULL JOIN','JOIN',
+    'INSERT INTO','VALUES','UPDATE','SET','DELETE FROM',
+    'CREATE TABLE','ALTER TABLE','DROP TABLE'];
+
+  function kw(word, kwcase) {
+    return kwcase === 'upper' ? word.toUpperCase() : word.toLowerCase();
+  }
+
+  function fmt() {
+    const raw = document.getElementById('input').value.trim();
+    if (!raw) { status('err','⚠ Please paste some SQL first.'); return; }
+
+    const kwcase = document.getElementById('kwcase').value;
+    const ind    = ' '.repeat(parseInt(document.getElementById('indent').value));
+    let s = raw.replace(/\s+/g,' ').trim();
+
+    // Apply keyword casing (longest first to avoid partial matches)
+    [...KWS].sort((a,b)=>b.length-a.length).forEach(k => {
+      s = s.replace(new RegExp('\\b'+k.replace(/ /g,'\\s+')+'\\b','gi'), () => kw(k, kwcase));
+    });
+
+    // Insert newlines before clause keywords
+    [...CLAUSES].sort((a,b)=>b.length-a.length).forEach(k => {
+      const word = kw(k, kwcase);
+      s = s.replace(new RegExp('(?<=\\S) +('+word.replace(/ /g,' ').split('').map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join(''))+'\\b','g'),
+        (_,m) => '\n'+m);
+    });
+
+    // Indent AND / OR within WHERE / HAVING
+    const andWord = kw('AND', kwcase), orWord = kw('OR', kwcase);
+    s = s.replace(new RegExp(' +('+andWord+'|'+orWord+') +','g'),
+      (_,m) => '\n'+ind+m+' ');
+
+    // Indent lines that are continuations (not starting with a clause)
+    const clauseStart = new RegExp('^('+CLAUSES.map(c=>kw(c,kwcase).replace(/ /g,' ').split('').map(ch=>ch.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('')).join('|')+')\\b');
+    const lines = s.trim().split('\n').filter(l=>l.trim());
+    const formatted = lines.map((line,i) => {
+      const t = line.trim();
+      if (i===0 || clauseStart.test(t)) return t;
+      return ind + t;
+    }).join('\n');
+
+    setOut(formatted);
+    status('ok',`✅ Formatted — ${formatted.split('\n').length} lines`);
+  }
+
+  function setOut(text) {
+    last = text;
+    document.getElementById('output').textContent = text || '';
+    if (!text) document.getElementById('output').innerHTML = '<span style="color:#4a5568">Formatted SQL will appear here…</span>';
+    ['copy-btn','copy-btn2'].forEach(id => document.getElementById(id).disabled = !text);
+  }
+
+  function status(cls, msg) {
+    const el = document.getElementById('status');
+    el.className = 'dev-status ' + cls; el.textContent = msg;
+  }
+
+  function copyOut() {
+    if (!last) return;
+    navigator.clipboard.writeText(last).then(() => {
+      ['copy-btn','copy-btn2'].forEach(id => { document.getElementById(id).textContent='✅ Copied!'; });
+      setTimeout(() => ['copy-btn','copy-btn2'].forEach(id => { document.getElementById(id).textContent='📋 Copy'; }), 2000);
+    });
+  }
+
+  function clearAll() {
+    document.getElementById('input').value='';
+    setOut('');
+    document.getElementById('status').className='dev-status';document.getElementById('status').textContent='';
+  }
+
+  document.getElementById('input').addEventListener('keydown',e=>{
+    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();fmt();}
+  });
+</script>
+</body></html>

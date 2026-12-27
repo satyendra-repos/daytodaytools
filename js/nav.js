@@ -8,9 +8,9 @@
 (function () {
   'use strict';
 
-  /* Detect whether we are one level deep (tools/ or calculators/) */
+  /* Detect whether we are one level deep (any sub-directory) */
   const path = window.location.pathname.replace(/\\/g, '/');
-  const inSub = /\/(tools|calculators)\//.test(path);
+  const inSub = /\/(tools|calculators|hr|finance|it|dev|bi|pages)\//.test(path);
   const base  = inSub ? '../' : '';
 
   /* ---- Navigation HTML ---------------------------------------- */
@@ -48,6 +48,101 @@
           <ul class="dropdown-menu" role="menu">
             <li role="menuitem"><a href="${base}calculators/emi-calculator.html">🏦&nbsp; EMI Calculator</a></li>
             <li role="menuitem"><a href="${base}calculators/calculator.html">🔢&nbsp; Calculator</a></li>
+          </ul>
+        </li>
+
+        <li class="dropdown navli-dev">
+          <a href="#" onclick="return false;" aria-haspopup="true" aria-expanded="false">
+            Dev Tools <span class="nav-arrow">▾</span>          </a>
+          <ul class="dropdown-menu" role="menu" style="min-width:220px;columns:2;column-gap:0">
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}dev/json-formatter.html">{ }&nbsp; JSON Formatter</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}dev/json-validator.html">✓&nbsp; JSON Validator</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}dev/xml-formatter.html">&lt;/&gt;&nbsp; XML Formatter</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}dev/base64.html">64&nbsp; Base64</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}dev/jwt-decoder.html">🔑&nbsp; JWT Decoder</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}dev/regex-tester.html">✦&nbsp; Regex Tester</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}dev/sql-formatter.html">⊞&nbsp; SQL Formatter</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}dev/sql-query-builder.html">⊞&nbsp; SQL Builder</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}dev/cron-generator.html">⏰&nbsp; Cron Generator</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}dev/uuid-generator.html">⚡&nbsp; UUID Generator</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}dev/password-generator.html">🔒&nbsp; Password Gen</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}dev/api-formatter.html">↔&nbsp; API Formatter</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}dev/html-css-minifier.html">⟨⟩&nbsp; Minifier</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}dev/timestamp-converter.html">🕐&nbsp; Timestamp</a></li>
+          </ul>
+        </li>
+
+        <li class="dropdown navli-hr">
+          <a href="#" onclick="return false;" aria-haspopup="true" aria-expanded="false">
+            HR Tools <span class="nav-arrow">▾</span>
+          </a>
+          <ul class="dropdown-menu" role="menu" style="min-width:220px;columns:2;column-gap:0">
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}hr/salary-calculator.html">💰&nbsp; Salary Calc</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}hr/ctc-calculator.html">📊&nbsp; CTC Calculator</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}hr/inhand-salary.html">🤝&nbsp; In-hand Salary</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}hr/hike-calculator.html">📈&nbsp; Hike Calculator</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}hr/bonus-calculator.html">🎁&nbsp; Bonus Calc</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}hr/notice-period.html">📅&nbsp; Notice Period</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}hr/attrition-calculator.html">📉&nbsp; Attrition</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}hr/headcount-calculator.html">👥&nbsp; Headcount</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}hr/leave-balance.html">🏖️&nbsp; Leave Balance</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}hr/interview-evaluation.html">📋&nbsp; Interview Eval</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}hr/resume-score.html">📄&nbsp; Resume Score</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}hr/offer-comparison.html">⚖️&nbsp; Offer Comparison</a></li>
+          </ul>
+        </li>
+
+        <li class="dropdown navli-finance">
+          <a href="#" onclick="return false;" aria-haspopup="true" aria-expanded="false">
+            Finance <span class="nav-arrow">▾</span>
+          </a>
+          <ul class="dropdown-menu" role="menu" style="min-width:220px;columns:2;column-gap:0">
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}finance/gst-calculator.html">🧾&nbsp; GST Calculator</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}finance/invoice-generator.html">📄&nbsp; Invoice Generator</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}finance/profit-margin.html">📊&nbsp; Profit Margin</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}finance/roi-calculator.html">📈&nbsp; ROI Calculator</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}finance/breakeven-calculator.html">⚖️&nbsp; Break-even</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}finance/loan-emi.html">🏦&nbsp; Loan EMI</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}finance/currency-converter.html">💱&nbsp; Currency</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}finance/depreciation-calculator.html">📉&nbsp; Depreciation</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}finance/budget-planner.html">📒&nbsp; Budget Planner</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}finance/tax-calculator.html">🧮&nbsp; Tax Calculator</a></li>
+          </ul>
+        </li>
+
+        <li class="dropdown navli-it">
+          <a href="#" onclick="return false;" aria-haspopup="true" aria-expanded="false">
+            IT &amp; Ops <span class="nav-arrow">▾</span>
+          </a>
+          <ul class="dropdown-menu" role="menu" style="min-width:220px;columns:2;column-gap:0">
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}it/ip-lookup.html">🌐&nbsp; IP Lookup</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}it/dns-lookup.html">🔍&nbsp; DNS Lookup</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}it/whois-lookup.html">📋&nbsp; WHOIS Lookup</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}it/ssl-checker.html">🔒&nbsp; SSL Checker</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}it/uptime-checker.html">📡&nbsp; Uptime Checker</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}it/http-headers.html">📨&nbsp; HTTP Headers</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}it/password-strength.html">🔐&nbsp; Password Strength</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}it/file-hash.html">🔑&nbsp; File Hash</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}it/subnet-calculator.html">🔢&nbsp; Subnet Calc</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}it/port-lookup.html">🔌&nbsp; Port Lookup</a></li>
+          </ul>
+        </li>
+
+        <li class="dropdown navli-bi">
+          <a href="#" onclick="return false;" aria-haspopup="true" aria-expanded="false">
+            BI &amp; Analytics <span class="nav-arrow">▾</span>
+          </a>
+          <ul class="dropdown-menu" role="menu" style="min-width:220px;columns:2;column-gap:0">
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}bi/kpi-dashboard.html">📊&nbsp; KPI Dashboard</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}bi/revenue-growth.html">📈&nbsp; Revenue Growth</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}bi/sales-conversion.html">🎯&nbsp; Sales Conversion</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}bi/cac-calculator.html">💸&nbsp; CAC Calc</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}bi/clv-calculator.html">💎&nbsp; CLV Calc</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}bi/churn-rate.html">📉&nbsp; Churn Rate</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}bi/forecast-calculator.html">🔮&nbsp; Forecast</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}bi/pareto-analysis.html">📊&nbsp; Pareto Analysis</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}bi/data-comparison.html">↔&nbsp; Data Comparison</a></li>
+            <li role="menuitem" style="break-inside:avoid"><a href="${base}bi/csv-analyzer.html">📋&nbsp; CSV Analyzer</a></li>
           </ul>
         </li>
       </ul>
@@ -88,6 +183,20 @@
       </div>
 
       <div class="footer-col">
+        <h4>Dev Tools</h4>
+        <ul>
+          <li><a href="${base}dev/json-formatter.html">JSON Formatter</a></li>
+          <li><a href="${base}dev/base64.html">Base64</a></li>
+          <li><a href="${base}dev/jwt-decoder.html">JWT Decoder</a></li>
+          <li><a href="${base}dev/regex-tester.html">Regex Tester</a></li>
+          <li><a href="${base}dev/sql-formatter.html">SQL Formatter</a></li>
+          <li><a href="${base}dev/password-generator.html">Password Gen</a></li>
+          <li><a href="${base}dev/uuid-generator.html">UUID Generator</a></li>
+          <li><a href="${base}dev/timestamp-converter.html">Timestamp</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
         <h4>Calculators</h4>
         <ul>
           <li><a href="${base}calculators/emi-calculator.html">EMI Calculator</a></li>
@@ -96,18 +205,79 @@
       </div>
 
       <div class="footer-col">
+        <h4>HR Tools</h4>
+        <ul>
+          <li><a href="${base}hr/salary-calculator.html">Salary Calculator</a></li>
+          <li><a href="${base}hr/ctc-calculator.html">CTC Calculator</a></li>
+          <li><a href="${base}hr/inhand-salary.html">In-hand Salary</a></li>
+          <li><a href="${base}hr/hike-calculator.html">Hike Calculator</a></li>
+          <li><a href="${base}hr/offer-comparison.html">Offer Comparison</a></li>
+          <li><a href="${base}hr/leave-balance.html">Leave Balance</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Finance</h4>
+        <ul>
+          <li><a href="${base}finance/gst-calculator.html">GST Calculator</a></li>
+          <li><a href="${base}finance/invoice-generator.html">Invoice Generator</a></li>
+          <li><a href="${base}finance/profit-margin.html">Profit Margin</a></li>
+          <li><a href="${base}finance/roi-calculator.html">ROI Calculator</a></li>
+          <li><a href="${base}finance/tax-calculator.html">Tax Calculator</a></li>
+          <li><a href="${base}finance/currency-converter.html">Currency Converter</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>IT &amp; Ops</h4>
+        <ul>
+          <li><a href="${base}it/ip-lookup.html">IP Lookup</a></li>
+          <li><a href="${base}it/dns-lookup.html">DNS Lookup</a></li>
+          <li><a href="${base}it/ssl-checker.html">SSL Checker</a></li>
+          <li><a href="${base}it/subnet-calculator.html">Subnet Calc</a></li>
+          <li><a href="${base}it/password-strength.html">Password Strength</a></li>
+          <li><a href="${base}it/port-lookup.html">Port Lookup</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>BI &amp; Analytics</h4>
+        <ul>
+          <li><a href="${base}bi/kpi-dashboard.html">KPI Dashboard</a></li>
+          <li><a href="${base}bi/revenue-growth.html">Revenue Growth</a></li>
+          <li><a href="${base}bi/sales-conversion.html">Sales Conversion</a></li>
+          <li><a href="${base}bi/cac-calculator.html">CAC Calculator</a></li>
+          <li><a href="${base}bi/clv-calculator.html">CLV Calculator</a></li>
+          <li><a href="${base}bi/pareto-analysis.html">Pareto Analysis</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
         <h4>Quick Links</h4>
         <ul>
           <li><a href="${base}index.html">Home</a></li>
-          <li><a href="${base}index.html#tools">All Tools</a></li>
-          <li><a href="${base}index.html#calculators">Calculators</a></li>
+          <li><a href="${base}about.html">About Us</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="${base}privacy-policy.html">Privacy Policy</a></li>
+          <li><a href="${base}terms-of-service.html">Terms of Service</a></li>
+          <li><a href="${base}contact.html">Contact Us</a></li>
         </ul>
       </div>
 
     </div>
     <div class="footer-bottom">
-      <span>© ${year} DayToDay Tools. All rights reserved.</span>
-      <span>Free tools, forever.</span>
+      <span>© ${year} Day To Day Tools. All rights reserved.</span>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+        <a href="${base}about.html" style="color:#64748b;font-size:13px;transition:color .15s">About</a>
+        <a href="${base}contact.html" style="color:#64748b;font-size:13px;transition:color .15s">Contact</a>
+        <a href="${base}privacy-policy.html" style="color:#64748b;font-size:13px;transition:color .15s">Privacy Policy</a>
+        <a href="${base}terms-of-service.html" style="color:#64748b;font-size:13px;transition:color .15s">Terms of Service</a>
+      </div>
     </div>
   </div>
 </footer>`;
@@ -117,10 +287,36 @@
   function markActive() {
     const p = window.location.pathname.replace(/\\/g, '/');
 
+    const FINANCE_PAGES = ['gst-calculator','invoice-generator','profit-margin','roi-calculator',
+      'breakeven-calculator','loan-emi','currency-converter','depreciation-calculator',
+      'budget-planner','tax-calculator'];
+
+    const IT_PAGES = ['ip-lookup','dns-lookup','whois-lookup','ssl-checker','uptime-checker',
+      'http-headers','password-strength','file-hash','subnet-calculator','port-lookup'];
+
+    const HR_PAGES = ['salary-calculator','ctc-calculator','inhand-salary','hike-calculator',
+      'bonus-calculator','notice-period','attrition-calculator','headcount-calculator',
+      'leave-balance','interview-evaluation','resume-score','offer-comparison'];
+
+    const DEV_PAGES = ['json-formatter','json-validator','xml-formatter','base64','jwt-decoder',
+      'regex-tester','sql-formatter','sql-query-builder','cron-generator','uuid-generator',
+      'password-generator','api-formatter','html-css-minifier','timestamp-converter'];
+
+    const FUN_PAGES = ['coin-flip','wheel-spin','random-number','qr-code'];
+
+    const BI_PAGES = ['kpi-dashboard','revenue-growth','sales-conversion','cac-calculator',
+      'clv-calculator','churn-rate','forecast-calculator','pareto-analysis',
+      'data-comparison','csv-analyzer'];
+
     const map = {
       '.navli-home':  ['/index.html', '/daytodaytools/', '/daytodaytools/index.html'],
-      '.navli-tools': ['/tools/'],
+      '.navli-tools': FUN_PAGES.map(t => `/tools/${t}`),
       '.navli-calc':  ['/calculators/'],
+      '.navli-dev':   DEV_PAGES.map(t => `/dev/${t}`),
+      '.navli-hr':      HR_PAGES.map(t  => `/hr/${t}`),
+      '.navli-finance':  FINANCE_PAGES.map(t => `/finance/${t}`),
+      '.navli-it':       IT_PAGES.map(t => `/it/${t}`),
+      '.navli-bi':       BI_PAGES.map(t => `/bi/${t}`),
     };
 
     Object.entries(map).forEach(([sel, patterns]) => {

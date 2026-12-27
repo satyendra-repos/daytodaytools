@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free ROI Calculator — calculate Return on Investment percentage, total return, and annualised CAGR for any investment.">
+  <title>ROI Calculator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb"><a href="../index.html">Home</a><span class="bc-sep">›</span><a href="../index.html#finance-tools">Finance</a><span class="bc-sep">›</span><span>ROI Calculator</span></nav>
+  <div class="page-hd"><h1>📈 ROI Calculator</h1><p>Calculate Return on Investment %, total gain/loss, and annualised CAGR for any investment.</p></div>
+
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="form-row" style="margin-bottom:0"><label class="form-label" for="initial">Initial Investment (₹)</label>
+        <div class="input-addon"><span class="input-addon-text">₹</span><input type="number" id="initial" class="form-control" placeholder="e.g. 100000" oninput="calc()"></div></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label" for="final">Final Value (₹)</label>
+        <div class="input-addon"><span class="input-addon-text">₹</span><input type="number" id="final" class="form-control" placeholder="e.g. 150000" oninput="calc()"></div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Investment Period <span>(for CAGR)</span></label>
+        <div style="display:flex;gap:8px">
+          <input type="number" id="period-val" class="form-control" value="1" min="0.1" step="0.5" oninput="calc()">
+          <select id="period-unit" class="form-control" style="width:auto" onchange="calc()">
+            <option value="years" selected>Years</option>
+            <option value="months">Months</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Additional Costs <span>(optional)</span></label>
+        <div class="input-addon"><span class="input-addon-text">₹</span><input type="number" id="costs" class="form-control" placeholder="0" oninput="calc()"></div></div>
+    </div>
+  </div>
+
+  <div id="result" style="display:none">
+    <div class="fin-stats mt-16" id="stats"></div>
+    <div class="card mt-16">
+      <div class="card-title">Investment Summary</div>
+      <div class="table-scroll">
+        <table class="salary-table"><thead><tr><th>Metric</th><th class="amt">Value</th><th>Notes</th></tr></thead>
+        <tbody id="summary"></tbody></table>
+      </div>
+    </div>
+    <!-- ROI Scale -->
+    <div class="card mt-16">
+      <div class="card-title">ROI Benchmark</div>
+      <div id="benchmark" style="font-size:14px;color:var(--clr-text-muted);line-height:1.8"></div>
+    </div>
+  </div>
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget"><h3>ROI Benchmarks</h3>
+    <div style="font-size:13px;color:var(--clr-text-muted);line-height:1.9">
+      <div>🏦 FD: ~7% per year</div>
+      <div>📊 Nifty 50: ~12-15% CAGR</div>
+      <div>🏠 Real Estate: ~8-12% CAGR</div>
+      <div>💰 Business ROI: >20% ideal</div>
+    </div>
+  </div>
+  <div class="side-widget"><h3>Related Tools</h3><div class="side-links">
+    <a href="profit-margin.html"><span class="li">📊</span> Profit Margin</a>
+    <a href="breakeven-calculator.html"><span class="li">⚖️</span> Break-even Calc</a>
+    <a href="loan-emi.html"><span class="li">🏦</span> Loan EMI</a>
+  </div></div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  function fmtN(n){return '₹'+parseFloat(n.toFixed(2)).toLocaleString('en-IN');}
+  function fmtP(n){return (n>=0?'+':'')+parseFloat(n.toFixed(2))+'%';}
+
+  function calc(){
+    const init=parseFloat(document.getElementById('initial').value)||0;
+    const fin=parseFloat(document.getElementById('final').value)||0;
+    const costs=parseFloat(document.getElementById('costs').value)||0;
+    const pVal=parseFloat(document.getElementById('period-val').value)||1;
+    const pUnit=document.getElementById('period-unit').value;
+    if(!init||!fin){document.getElementById('result').style.display='none';return;}
+
+    const years=pUnit==='months'?pVal/12:pVal;
+    const totalInvest=init+costs;
+    const netReturn=fin-totalInvest;
+    const roi=(netReturn/totalInvest)*100;
+    const cagr=years>0?(Math.pow(fin/totalInvest,1/years)-1)*100:0;
+
+    const isGain=netReturn>=0;
+    document.getElementById('stats').innerHTML=`
+      <div class="fin-stat primary"><div class="fin-stat-val">${fmtP(roi)}</div><div class="fin-stat-lbl">ROI %</div></div>
+      <div class="fin-stat ${isGain?'success':'danger'}"><div class="fin-stat-val">${fmtN(Math.abs(netReturn))}</div><div class="fin-stat-lbl">${isGain?'Net Gain':'Net Loss'}</div></div>
+      ${years>0?`<div class="fin-stat"><div class="fin-stat-val">${fmtP(cagr)}</div><div class="fin-stat-lbl">CAGR / Year</div></div>`:''}
+      <div class="fin-stat"><div class="fin-stat-val">${fmtN(fin)}</div><div class="fin-stat-lbl">Final Value</div></div>`;
+
+    document.getElementById('summary').innerHTML=[
+      ['Initial Investment',fmtN(init),'Amount invested'],
+      ...(costs?[['Additional Costs',fmtN(costs),'Fees, taxes, overheads']]:[]),
+      ['Total Investment',fmtN(totalInvest),'Initial + Costs'],
+      ['Final Value',fmtN(fin),'Return on investment'],
+      ['Net Return',fmtN(netReturn),isGain?'Profit':'Loss'],
+      ['ROI %',fmtP(roi),'(Net Return ÷ Total Investment) × 100'],
+      ...(years>0?[['Period',years.toFixed(2)+' years','Investment duration'],['CAGR',fmtP(cagr)+'/ yr','Compounded Annual Growth Rate']]:[]),
+    ].map(([m,v,n])=>`<tr><td>${m}</td><td class="amt" style="color:${v.includes('-')?'var(--clr-danger)':'var(--clr-primary)'}">${v}</td><td style="font-size:13px;color:var(--clr-text-muted)">${n}</td></tr>`).join('');
+
+    const bm=roi<0?'🔴 Loss-making investment':roi<7?'🟡 Below inflation (consider alternatives)':roi<15?'🟢 Moderate — matches market returns':roi<30?'🟢 Good — above market average':'🏆 Excellent ROI';
+    document.getElementById('benchmark').innerHTML=`<strong>${bm}</strong><br>Your annual CAGR of ${fmtP(cagr)} compares to: Savings account ~4%, FD ~7%, Nifty 50 ~12-15% CAGR.`;
+    document.getElementById('result').style.display='block';
+  }
+</script>
+</body></html>

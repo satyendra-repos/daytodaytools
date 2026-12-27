@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Website Uptime Checker — check if a website is up or down, measure response time, and test availability from your browser.">
+  <title>Website Uptime Checker — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb"><a href="../index.html">Home</a><span class="bc-sep">›</span><a href="../index.html#it-tools">IT &amp; Ops</a><span class="bc-sep">›</span><span>Uptime Checker</span></nav>
+  <div class="page-hd"><h1>📡 Website Uptime Checker</h1><p>Check if a website is reachable from your browser and measure response time. Test multiple URLs at once.</p></div>
+
+  <div class="card">
+    <div class="form-row"><label class="form-label">URLs to Check <span>(one per line)</span></label>
+      <textarea id="urls" class="form-control" rows="5" placeholder="https://google.com&#10;https://github.com&#10;https://stackoverflow.com" style="font-family:monospace;font-size:13px"></textarea>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="btn btn-primary" id="check-btn" onclick="checkAll()">Check Uptime</button>
+      <label class="check-label"><input type="checkbox" id="repeat" onchange="toggleRepeat()"> Auto-refresh every 30s</label>
+      <button class="btn btn-ghost btn-sm" onclick="clearAll()">✕ Clear</button>
+    </div>
+    <div class="policy-notice" style="margin-top:14px;font-size:13px">
+      <strong>Note:</strong> Browser security (CORS) may prevent reading full response details. A successful check indicates the server responded. For detailed monitoring, use a dedicated uptime service.
+    </div>
+    <div id="status" class="dev-status" style="display:none;margin-top:10px"></div>
+  </div>
+
+  <div id="results-wrap" style="display:none" class="card mt-16">
+    <div class="card-title">Results</div>
+    <div class="table-scroll">
+      <table class="salary-table"><thead><tr><th>URL</th><th class="amt">Response Time</th><th>Status</th><th>Details</th></tr></thead>
+      <tbody id="results-body"></tbody></table>
+    </div>
+  </div>
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget"><h3>What this checks</h3>
+    <p style="font-size:13px;color:var(--clr-text-muted);line-height:1.7">Sends a network request to each URL. If the server responds (even with an error code), the site is <strong>reachable</strong>. No response within 10s = likely down.</p>
+  </div>
+  <div class="side-widget"><h3>Related Tools</h3><div class="side-links">
+    <a href="http-headers.html"><span class="li">📨</span> HTTP Headers</a>
+    <a href="ssl-checker.html"><span class="li">🔒</span> SSL Checker</a>
+    <a href="dns-lookup.html"><span class="li">🔍</span> DNS Lookup</a>
+  </div></div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  let repeatTimer=null;
+
+  async function checkOne(url){
+    const start=performance.now();
+    try{
+      await Promise.race([
+        fetch(url,{mode:'no-cors',cache:'no-cache'}),
+        new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),10000))
+      ]);
+      const ms=Math.round(performance.now()-start);
+      const qual=ms<300?'🟢':ms<800?'🟡':'🟠';
+      return {url,status:'up',ms,icon:'✅',statusText:'<span class="status-up">UP</span>',detail:`${qual} ${ms} ms`};
+    }catch(e){
+      const ms=Math.round(performance.now()-start);
+      if(e.message==='timeout') return {url,status:'timeout',ms,icon:'⏱',statusText:'<span class="status-warn">TIMEOUT</span>',detail:'No response in 10s'};
+      return {url,status:'down',ms,icon:'❌',statusText:'<span class="status-down">DOWN</span>',detail:e.message};
+    }
+  }
+
+  async function checkAll(){
+    const lines=document.getElementById('urls').value.split('\n').map(l=>l.trim()).filter(Boolean);
+    if(!lines.length){document.getElementById('status').className='dev-status err';document.getElementById('status').textContent='⚠ Please enter at least one URL.';document.getElementById('status').style.display='block';return;}
+
+    const urls=lines.map(l=>l.startsWith('http')?l:'https://'+l);
+    document.getElementById('check-btn').disabled=true;
+    document.getElementById('check-btn').textContent='Checking…';
+    document.getElementById('status').className='dev-status info';
+    document.getElementById('status').textContent=`⏳ Checking ${urls.length} URL${urls.length>1?'s':''}…`;
+    document.getElementById('status').style.display='block';
+
+    // Show table with pending rows first
+    document.getElementById('results-body').innerHTML=urls.map(u=>`<tr id="row-${btoa(u).replace(/=/g,'')}"><td style="font-family:monospace;font-size:12px">${u}</td><td class="amt">—</td><td>⏳ Checking…</td><td>—</td></tr>`).join('');
+    document.getElementById('results-wrap').style.display='block';
+
+    const results=await Promise.all(urls.map(checkOne));
+
+    results.forEach(r=>{
+      const id='row-'+btoa(r.url).replace(/=/g,'');
+      const row=document.getElementById(id);
+      if(row) row.innerHTML=`<td style="font-family:monospace;font-size:12px">${r.url}</td><td class="amt" style="font-family:monospace">${r.ms>0?r.ms+'ms':'—'}</td><td>${r.statusText}</td><td style="font-size:13px;color:var(--clr-text-muted)">${r.detail}</td>`;
+    });
+
+    const up=results.filter(r=>r.status==='up').length;
+    document.getElementById('status').className='dev-status ok';
+    document.getElementById('status').textContent=`✅ Done — ${up}/${results.length} sites reachable`;
+    document.getElementById('check-btn').disabled=false;
+    document.getElementById('check-btn').textContent='Check Uptime';
+  }
+
+  function toggleRepeat(){
+    if(document.getElementById('repeat').checked){repeatTimer=setInterval(checkAll,30000);}
+    else{clearInterval(repeatTimer);}
+  }
+
+  function clearAll(){
+    document.getElementById('urls').value='';
+    document.getElementById('results-wrap').style.display='none';
+    document.getElementById('status').style.display='none';
+    clearInterval(repeatTimer);
+    document.getElementById('repeat').checked=false;
+  }
+</script>
+</body></html>

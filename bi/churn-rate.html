@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Churn Rate Calculator — calculate customer churn, revenue churn, net revenue retention, and annualised churn from monthly figures.">
+  <title>Churn Rate Calculator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb"><a href="../index.html">Home</a><span class="bc-sep">›</span><a href="../index.html#bi-tools">BI &amp; Analytics</a><span class="bc-sep">›</span><span>Churn Rate</span></nav>
+  <div class="page-hd"><h1>📉 Churn Rate Calculator</h1><p>Calculate customer churn, revenue churn, net revenue retention, and annualised churn rate.</p></div>
+
+  <div class="card">
+    <div class="dev-tabs">
+      <button class="dev-tab active" onclick="switchTab('cust',this)">Customer Churn</button>
+      <button class="dev-tab" onclick="switchTab('rev',this)">Revenue Churn (MRR)</button>
+    </div>
+
+    <!-- Customer Churn -->
+    <div id="pane-cust">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">Customers at Start</label>
+          <input type="number" id="cc-start" class="form-control" placeholder="e.g. 500" oninput="calcCust()"></div>
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">New Customers Added</label>
+          <input type="number" id="cc-new" class="form-control" placeholder="e.g. 50" oninput="calcCust()"></div>
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">Customers at End</label>
+          <input type="number" id="cc-end" class="form-control" placeholder="e.g. 480" oninput="calcCust()"></div>
+      </div>
+      <div class="form-row mt-16" style="margin-bottom:0"><label class="form-label">Period</label>
+        <select id="cc-period" class="form-control" onchange="calcCust()">
+          <option value="month">Monthly</option>
+          <option value="quarter">Quarterly</option>
+          <option value="year">Annual</option>
+        </select></div>
+    </div>
+
+    <!-- Revenue Churn -->
+    <div id="pane-rev" style="display:none">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">MRR at Start of Month</label>
+          <div class="input-addon"><span class="input-addon-text">$</span><input type="number" id="rc-start" class="form-control" placeholder="e.g. 100000" oninput="calcRev()"></div></div>
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">MRR Lost (Cancellations)</label>
+          <div class="input-addon"><span class="input-addon-text">$</span><input type="number" id="rc-lost" class="form-control" placeholder="e.g. 3000" oninput="calcRev()"></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">MRR Downgraded <span>(optional)</span></label>
+          <div class="input-addon"><span class="input-addon-text">$</span><input type="number" id="rc-down" class="form-control" placeholder="e.g. 1000" oninput="calcRev()"></div></div>
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">MRR Expansion <span>(upsell)</span></label>
+          <div class="input-addon"><span class="input-addon-text">$</span><input type="number" id="rc-exp" class="form-control" placeholder="e.g. 5000" oninput="calcRev()"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="result" style="display:none">
+    <div class="fin-stats mt-16" id="stats"></div>
+    <div class="card mt-16">
+      <div class="card-title">Breakdown</div>
+      <div class="table-scroll">
+        <table class="salary-table"><thead><tr><th>Metric</th><th class="amt">Value</th><th>Notes</th></tr></thead>
+        <tbody id="breakdown"></tbody></table>
+      </div>
+    </div>
+  </div>
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget"><h3>Churn Benchmarks</h3>
+    <div style="font-size:13px;color:var(--clr-text-muted);line-height:2">
+      <div>🟢 SaaS Best-in-class: &lt;1% / mo</div>
+      <div>🟢 Good: 1–2% / month</div>
+      <div>🟡 Average: 2–5% / month</div>
+      <div>🔴 High: &gt;5% / month</div>
+    </div>
+  </div>
+  <div class="side-widget"><h3>Related Tools</h3><div class="side-links">
+    <a href="clv-calculator.html"><span class="li">💎</span> CLV Calculator</a>
+    <a href="cac-calculator.html"><span class="li">💸</span> CAC Calculator</a>
+    <a href="revenue-growth.html"><span class="li">📈</span> Revenue Growth</a>
+    <a href="forecast-calculator.html"><span class="li">🔮</span> Forecast</a>
+  </div></div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  function switchTab(tab, btn) {
+    ['cust','rev'].forEach(t => document.getElementById('pane-'+t).style.display=t===tab?'block':'none');
+    btn.closest('.dev-tabs').querySelectorAll('.dev-tab').forEach((b,i)=>b.classList.toggle('active',['cust','rev'][i]===tab));
+    document.getElementById('result').style.display='none';
+  }
+  function fmtP(n){return n.toFixed(2)+'%';}
+  function f(n){return '$'+n.toLocaleString('en-US',{maximumFractionDigits:2});}
+
+  function showResult(stats,rows){
+    document.getElementById('stats').innerHTML=stats;
+    document.getElementById('breakdown').innerHTML=rows.map(([m,v,n])=>
+      `<tr><td>${m}</td><td class="amt">${v}</td><td style="font-size:13px;color:var(--clr-text-muted)">${n}</td></tr>`).join('');
+    document.getElementById('result').style.display='block';
+  }
+
+  function calcCust(){
+    const start  = parseFloat(document.getElementById('cc-start').value)||0;
+    const added  = parseFloat(document.getElementById('cc-new').value)||0;
+    const end    = parseFloat(document.getElementById('cc-end').value)||0;
+    const period = document.getElementById('cc-period').value;
+    if(!start||!end){document.getElementById('result').style.display='none';return;}
+    const churned = start + added - end;
+    const churnRate = (churned/start)*100;
+    const retention = 100 - churnRate;
+    const annualChurn = period==='month' ? (1-Math.pow(1-churnRate/100,12))*100
+                       : period==='quarter' ? (1-Math.pow(1-churnRate/100,4))*100 : churnRate;
+    const pLabel = period==='month'?'Monthly':period==='quarter'?'Quarterly':'Annual';
+    showResult(
+      `<div class="fin-stat ${churnRate<2?'success':churnRate<5?'':'danger'}"><div class="fin-stat-val">${fmtP(churnRate)}</div><div class="fin-stat-lbl">${pLabel} Churn</div></div>
+       <div class="fin-stat success"><div class="fin-stat-val">${fmtP(retention)}</div><div class="fin-stat-lbl">Retention Rate</div></div>
+       <div class="fin-stat"><div class="fin-stat-val">${churned.toLocaleString()}</div><div class="fin-stat-lbl">Churned</div></div>
+       ${period!=='year'?`<div class="fin-stat danger"><div class="fin-stat-val">${fmtP(annualChurn)}</div><div class="fin-stat-lbl">Annual Churn</div></div>`:''}`,
+      [
+        ['Customers at Start',start.toLocaleString(),'Beginning of period'],
+        ['New Customers',added.toLocaleString(),'Acquired this period'],
+        ['Customers at End',end.toLocaleString(),'End of period'],
+        ['Churned Customers',churned.toLocaleString(),'Start + New − End'],
+        [pLabel+' Churn Rate',fmtP(churnRate),'Churned ÷ Start × 100'],
+        [pLabel+' Retention',fmtP(retention),'100 − Churn Rate'],
+        ...(period!=='year'?[['Annualised Churn',fmtP(annualChurn),'Compounded from '+pLabel.toLowerCase()+' rate']]:[]),
+        ['Avg Customer Lifespan',(100/churnRate).toFixed(1)+' '+period+'s','1 ÷ Churn Rate'],
+      ]);
+  }
+
+  function calcRev(){
+    const start = parseFloat(document.getElementById('rc-start').value)||0;
+    const lost  = parseFloat(document.getElementById('rc-lost').value)||0;
+    const down  = parseFloat(document.getElementById('rc-down').value)||0;
+    const exp   = parseFloat(document.getElementById('rc-exp').value)||0;
+    if(!start||!lost){document.getElementById('result').style.display='none';return;}
+    const grossChurn = ((lost+down)/start)*100;
+    const netChurn   = ((lost+down-exp)/start)*100;
+    const nrr = ((start-lost-down+exp)/start)*100;
+    const endMrr = start - lost - down + exp;
+    showResult(
+      `<div class="fin-stat ${grossChurn<2?'success':grossChurn<5?'':'danger'}"><div class="fin-stat-val">${fmtP(grossChurn)}</div><div class="fin-stat-lbl">Gross MRR Churn</div></div>
+       <div class="fin-stat ${netChurn<=0?'success':'danger'}"><div class="fin-stat-val">${(netChurn>=0?'+':'')+fmtP(netChurn)}</div><div class="fin-stat-lbl">Net MRR Churn</div></div>
+       <div class="fin-stat ${nrr>=100?'success':'danger'}"><div class="fin-stat-val">${fmtP(nrr)}</div><div class="fin-stat-lbl">Net Revenue Retention</div></div>
+       <div class="fin-stat"><div class="fin-stat-val">${f(endMrr)}</div><div class="fin-stat-lbl">End-of-Month MRR</div></div>`,
+      [
+        ['MRR at Start',f(start),'Beginning of month'],
+        ['MRR Lost (Cancels)',f(lost),'Cancelled subscriptions'],
+        ...(down?[['MRR Downgraded',f(down),'Plan downgrades']]:[]),
+        ...(exp?[['MRR Expansion',f(exp),'Upsells & upgrades']]:[]),
+        ['Gross MRR Churned',f(lost+down),'Lost + Downgraded'],
+        ['Gross Churn Rate',fmtP(grossChurn),'Gross Churned ÷ Start MRR'],
+        ['Net MRR Churned',f(lost+down-exp),'Gross Churned − Expansion'],
+        ['Net Churn Rate',fmtP(netChurn),'Net Churned ÷ Start MRR'],
+        ['Net Revenue Retention',fmtP(nrr),nrr>=100?'Expansion exceeds churn 🏆':'Churn exceeds expansion'],
+        ['End-of-Month MRR',f(endMrr),'After all movements'],
+      ]);
+  }
+</script>
+</body></html>

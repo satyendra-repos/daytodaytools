@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free KPI Dashboard Generator — add your KPIs with targets, instantly see achievement rates, RAG status, and a shareable dashboard view.">
+  <title>KPI Dashboard Generator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb"><a href="../index.html">Home</a><span class="bc-sep">›</span><a href="../index.html#bi-tools">BI &amp; Analytics</a><span class="bc-sep">›</span><span>KPI Dashboard</span></nav>
+  <div class="page-hd"><h1>📊 KPI Dashboard Generator</h1><p>Add your KPIs with targets to instantly visualise achievement rates and RAG status.</p></div>
+
+  <div class="card">
+    <div class="card-title">Add KPI</div>
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px;align-items:end">
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">KPI Name</label>
+        <input type="text" id="kpi-name" class="form-control" placeholder="e.g. Monthly Revenue"></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Actual</label>
+        <input type="number" id="kpi-actual" class="form-control" placeholder="e.g. 85000"></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Target</label>
+        <input type="number" id="kpi-target" class="form-control" placeholder="e.g. 100000"></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Unit</label>
+        <select id="kpi-unit" class="form-control">
+          <option value="">—</option><option value="%">%</option>
+          <option value="$">$</option><option value="₹">₹</option>
+          <option value="k">k</option><option value="M">M</option>
+          <option value="hrs">hrs</option><option value="days">days</option>
+        </select></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">&nbsp;</label>
+        <button class="btn btn-primary" onclick="addKPI()">+ Add</button></div>
+    </div>
+  </div>
+
+  <div id="dashboard" style="display:none">
+    <div class="fin-stats mt-16" id="summary-stats"></div>
+
+    <div id="kpi-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin:20px 0"></div>
+
+    <div class="card mt-16">
+      <div class="card-title" style="display:flex;justify-content:space-between;align-items:center">
+        KPI Detail Table
+        <button class="btn btn-sm" onclick="clearAll()" style="background:var(--clr-danger);color:#fff;border-color:var(--clr-danger)">Clear All</button>
+      </div>
+      <div class="table-scroll">
+        <table class="salary-table"><thead><tr>
+          <th>KPI</th><th class="amt">Actual</th><th class="amt">Target</th>
+          <th class="amt">Achievement</th><th>Status</th><th style="width:32px"></th>
+        </tr></thead>
+        <tbody id="kpi-table"></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <div id="empty-state" style="text-align:center;padding:48px 0;color:var(--clr-text-muted)">
+    <div style="font-size:48px;margin-bottom:12px">📊</div>
+    <div style="font-size:16px;font-weight:600;margin-bottom:6px">No KPIs yet</div>
+    <div style="font-size:14px">Add your first KPI above to generate a dashboard.</div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget"><h3>RAG Status Guide</h3>
+    <div style="font-size:13px;color:var(--clr-text-muted);line-height:2">
+      <div>🟢 <strong>On Track</strong> — ≥ 90% of target</div>
+      <div>🟡 <strong>At Risk</strong> — 70–89% of target</div>
+      <div>🔴 <strong>Off Track</strong> — &lt; 70% of target</div>
+    </div>
+  </div>
+  <div class="side-widget"><h3>Related Tools</h3><div class="side-links">
+    <a href="revenue-growth.html"><span class="li">📈</span> Revenue Growth</a>
+    <a href="sales-conversion.html"><span class="li">🎯</span> Sales Conversion</a>
+    <a href="forecast-calculator.html"><span class="li">🔮</span> Forecast Calculator</a>
+    <a href="pareto-analysis.html"><span class="li">📉</span> Pareto Analysis</a>
+  </div></div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  const kpis = [];
+
+  function addKPI() {
+    const name   = document.getElementById('kpi-name').value.trim();
+    const actual = parseFloat(document.getElementById('kpi-actual').value);
+    const target = parseFloat(document.getElementById('kpi-target').value);
+    const unit   = document.getElementById('kpi-unit').value;
+    if (!name || isNaN(actual) || isNaN(target) || target === 0) return;
+    kpis.push({ name, actual, target, unit });
+    document.getElementById('kpi-name').value = '';
+    document.getElementById('kpi-actual').value = '';
+    document.getElementById('kpi-target').value = '';
+    render();
+  }
+
+  function removeKPI(i) { kpis.splice(i, 1); render(); }
+
+  function clearAll() { kpis.length = 0; render(); }
+
+  function fmt(v, unit) {
+    const s = unit === '$' || unit === '₹' ? unit : '';
+    const e = unit && unit !== '$' && unit !== '₹' ? ' ' + unit : '';
+    return s + v.toLocaleString('en-US', { maximumFractionDigits: 2 }) + e;
+  }
+
+  function rag(pct) {
+    if (pct >= 90) return { cls: 'kpi-green', label: '🟢 On Track',  color: '#059669' };
+    if (pct >= 70) return { cls: 'kpi-amber', label: '🟡 At Risk',   color: '#d97706' };
+    return              { cls: 'kpi-red',   label: '🔴 Off Track', color: 'var(--clr-danger)' };
+  }
+
+  function render() {
+    const empty = document.getElementById('empty-state');
+    const dash  = document.getElementById('dashboard');
+    if (!kpis.length) { empty.style.display = 'block'; dash.style.display = 'none'; return; }
+    empty.style.display = 'none'; dash.style.display = 'block';
+
+    const pcts = kpis.map(k => Math.min((k.actual / k.target) * 100, 200));
+    const onTrack = pcts.filter(p => p >= 90).length;
+    const atRisk  = pcts.filter(p => p >= 70 && p < 90).length;
+    const offTrack = pcts.filter(p => p < 70).length;
+    const avgAch = pcts.reduce((a,b) => a + b, 0) / pcts.length;
+
+    document.getElementById('summary-stats').innerHTML = `
+      <div class="fin-stat primary"><div class="fin-stat-val">${kpis.length}</div><div class="fin-stat-lbl">Total KPIs</div></div>
+      <div class="fin-stat success"><div class="fin-stat-val">${onTrack}</div><div class="fin-stat-lbl">On Track</div></div>
+      <div class="fin-stat" style="border-color:rgba(217,119,6,.3);background:rgba(217,119,6,.08)"><div class="fin-stat-val" style="color:#d97706">${atRisk}</div><div class="fin-stat-lbl">At Risk</div></div>
+      <div class="fin-stat danger"><div class="fin-stat-val">${offTrack}</div><div class="fin-stat-lbl">Off Track</div></div>
+      <div class="fin-stat"><div class="fin-stat-val">${avgAch.toFixed(1)}%</div><div class="fin-stat-lbl">Avg Achievement</div></div>`;
+
+    document.getElementById('kpi-grid').innerHTML = kpis.map((k, i) => {
+      const pct = Math.min((k.actual / k.target) * 100, 200);
+      const r = rag(pct);
+      const barW = Math.min(pct, 100);
+      return `<div class="card" style="padding:16px;border-left:4px solid ${r.color}">
+        <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--clr-text-muted);margin-bottom:6px">${k.name}</div>
+        <div style="font-size:26px;font-weight:800;color:${r.color};line-height:1">${fmt(k.actual, k.unit)}</div>
+        <div style="font-size:12px;color:var(--clr-text-muted);margin-top:4px">Target: ${fmt(k.target, k.unit)}</div>
+        <div style="background:var(--clr-border);border-radius:4px;height:6px;margin:10px 0 6px">
+          <div style="width:${barW}%;height:100%;background:${r.color};border-radius:4px;transition:width .4s"></div></div>
+        <div style="font-size:13px;font-weight:600;color:${r.color}">${pct.toFixed(1)}% — ${r.label}</div>
+      </div>`;
+    }).join('');
+
+    document.getElementById('kpi-table').innerHTML = kpis.map((k, i) => {
+      const pct = Math.min((k.actual / k.target) * 100, 200);
+      const r = rag(pct);
+      return `<tr>
+        <td>${k.name}</td>
+        <td class="amt">${fmt(k.actual, k.unit)}</td>
+        <td class="amt">${fmt(k.target, k.unit)}</td>
+        <td class="amt" style="color:${r.color};font-weight:700">${pct.toFixed(1)}%</td>
+        <td>${r.label}</td>
+        <td><button onclick="removeKPI(${i})" style="border:none;background:none;cursor:pointer;color:var(--clr-danger);font-size:16px" title="Remove">✕</button></td>
+      </tr>`;
+    }).join('');
+  }
+
+  document.getElementById('kpi-name').addEventListener('keydown', e => { if (e.key === 'Enter') addKPI(); });
+  render();
+</script>
+</body></html>

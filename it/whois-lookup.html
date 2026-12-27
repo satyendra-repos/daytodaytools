@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free WHOIS Lookup — check domain registration details, registrar, expiry date, and nameservers using the RDAP protocol.">
+  <title>WHOIS Lookup — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb"><a href="../index.html">Home</a><span class="bc-sep">›</span><a href="../index.html#it-tools">IT &amp; Ops</a><span class="bc-sep">›</span><span>WHOIS Lookup</span></nav>
+  <div class="page-hd"><h1>📋 WHOIS Lookup</h1><p>Check domain registration details, registrar, expiry date, nameservers and status using the RDAP protocol.</p></div>
+
+  <div class="card">
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <input type="text" id="domain" class="form-control" placeholder="e.g. google.com" style="flex:1;font-family:monospace" autocomplete="off">
+      <button class="btn btn-primary" onclick="lookup()">WHOIS Lookup</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearAll()">✕</button>
+    </div>
+    <p style="font-size:12px;color:var(--clr-text-light);margin-top:6px">Uses RDAP (Registration Data Access Protocol) — the modern replacement for WHOIS.</p>
+    <div id="status" class="dev-status" style="display:none;margin-top:10px"></div>
+  </div>
+
+  <div id="result" style="display:none">
+    <div class="fin-stats mt-16" id="stats"></div>
+    <div class="card mt-16"><div class="card-title">Registration Details</div><div id="reg-rows"></div></div>
+    <div class="card mt-16"><div class="card-title">Nameservers</div><div id="ns-rows"></div></div>
+    <div class="card mt-16"><div class="card-title">Domain Status</div><div id="status-rows"></div></div>
+  </div>
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget"><h3>RDAP vs WHOIS</h3>
+    <p style="font-size:13px;color:var(--clr-text-muted);line-height:1.7">RDAP returns structured JSON data, supports authentication, and is the official successor to WHOIS mandated by ICANN.</p>
+  </div>
+  <div class="side-widget"><h3>Related Tools</h3><div class="side-links">
+    <a href="dns-lookup.html"><span class="li">🔍</span> DNS Lookup</a>
+    <a href="ssl-checker.html"><span class="li">🔒</span> SSL Checker</a>
+    <a href="ip-lookup.html"><span class="li">🌐</span> IP Lookup</a>
+  </div></div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  function status(cls,msg){const el=document.getElementById('status');el.className='dev-status '+cls;el.textContent=msg;el.style.display='block';}
+  function row(key,val){return `<div class="it-row"><span class="it-key">${key}</span><span class="it-val">${val||'—'}</span></div>`;}
+
+  function fmtDate(d){if(!d)return'—';try{const dt=new Date(d);const diff=dt-Date.now();const days=Math.round(diff/86400000);return dt.toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'})+(diff>0?` <span style="color:${days<30?'var(--clr-danger)':days<90?'#d97706':'#059669'}">(${days} days left)</span>`:'<span style="color:var(--clr-danger)"> (Expired)</span>')}catch{return d;}}
+
+  async function lookup(){
+    const domain=document.getElementById('domain').value.trim().toLowerCase().replace(/^https?:\/\//,'').split('/')[0];
+    if(!domain){status('err','⚠ Please enter a domain name.');return;}
+    document.getElementById('domain').value=domain;
+    status('info','⏳ Querying RDAP…');
+    try{
+      // Try RDAP.ORG universal endpoint
+      const r=await fetch(`https://rdap.org/domain/${encodeURIComponent(domain)}`);
+      if(!r.ok) throw new Error('Domain not found or RDAP not supported ('+r.status+')');
+      const d=await r.json();
+
+      // Extract registrar from entities
+      let registrar='—', registrant='—', adminEmail='—';
+      (d.entities||[]).forEach(e=>{
+        if((e.roles||[]).includes('registrar')) registrar=(e.vcardArray?.[1]?.find(v=>v[0]==='fn')?.[3]||'—');
+        if((e.roles||[]).includes('registrant')) registrant=(e.vcardArray?.[1]?.find(v=>v[0]==='fn')?.[3]||'—');
+        (e.entities||[]).forEach(sub=>{
+          if((sub.roles||[]).includes('abuse')){
+            const em=sub.vcardArray?.[1]?.find(v=>v[0]==='email');
+            if(em) adminEmail=em[3];
+          }
+        });
+      });
+
+      // Events
+      const events={};
+      (d.events||[]).forEach(e=>{events[e.eventAction]=e.eventDate;});
+
+      // Nameservers
+      const ns=(d.nameservers||[]).map(n=>n.ldhName||n.unicodeName||'').filter(Boolean);
+
+      // Status
+      const statuses=d.status||[];
+
+      // Determine expiry status
+      const expDate=events['expiration'];
+      const daysLeft=expDate?Math.round((new Date(expDate)-Date.now())/86400000):null;
+
+      document.getElementById('stats').innerHTML=`
+        <div class="fin-stat primary"><div class="fin-stat-val" style="font-size:14px;font-family:monospace">${(d.ldhName||domain).toLowerCase()}</div><div class="fin-stat-lbl">Domain</div></div>
+        <div class="fin-stat ${daysLeft!=null&&daysLeft<30?'danger':daysLeft!=null&&daysLeft<90?'':'success'}"><div class="fin-stat-val">${daysLeft!=null?daysLeft+' days':'—'}</div><div class="fin-stat-lbl">Until Expiry</div></div>
+        <div class="fin-stat"><div class="fin-stat-val" style="font-size:14px">${registrar}</div><div class="fin-stat-lbl">Registrar</div></div>`;
+
+      document.getElementById('reg-rows').innerHTML=[
+        ['Domain Name',(d.ldhName||domain).toLowerCase()],
+        ['Handle / Registry ID',d.handle],
+        ['Registrar',registrar],
+        ['Registrant',registrant],
+        ['Registered',events['registration']?new Date(events['registration']).toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'}):'—'],
+        ['Last Updated',events['last changed']?new Date(events['last changed']).toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'}):'—'],
+        ['Expiry',expDate?fmtDate(expDate):'—'],
+      ].map(([k,v])=>row(k,v)).join('');
+
+      document.getElementById('ns-rows').innerHTML=ns.length
+        ?ns.map(n=>row('Nameserver',n.toLowerCase())).join('')
+        :row('Nameservers','None found');
+
+      document.getElementById('status-rows').innerHTML=statuses.length
+        ?statuses.map(s=>row('Status',`<span style="font-family:monospace;font-size:12px">${s}</span>`)).join('')
+        :row('Status','No status codes returned');
+
+      document.getElementById('result').style.display='block';
+      status('ok','✅ WHOIS data found for '+domain);
+    }catch(e){
+      status('err','❌ '+e.message+'. Try using an external WHOIS tool for restricted TLDs.');
+    }
+  }
+
+  function clearAll(){document.getElementById('domain').value='';document.getElementById('result').style.display='none';document.getElementById('status').style.display='none';}
+  document.getElementById('domain').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lookup();}});
+</script>
+</body></html>

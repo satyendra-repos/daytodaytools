@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Business Budget Planner — plan income and expense categories, track variance, and see savings rate and budget health instantly.">
+  <title>Budget Planner — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb"><a href="../index.html">Home</a><span class="bc-sep">›</span><a href="../index.html#finance-tools">Finance</a><span class="bc-sep">›</span><span>Budget Planner</span></nav>
+  <div class="page-hd"><h1>📒 Budget Planner</h1><p>Plan income sources and expense categories. See savings rate, net cash flow, and budget health in real time.</p></div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <!-- Income -->
+    <div class="card">
+      <div class="card-title" style="color:#059669">💰 Income</div>
+      <div id="income-list"></div>
+      <button class="btn btn-secondary btn-sm mt-8" onclick="addRow('income')">+ Add Income</button>
+    </div>
+    <!-- Expenses -->
+    <div class="card">
+      <div class="card-title" style="color:var(--clr-danger)">💸 Expenses</div>
+      <div id="expense-list"></div>
+      <button class="btn btn-secondary btn-sm mt-8" onclick="addRow('expense')">+ Add Expense</button>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="card mt-16">
+    <div class="card-title">Budget Summary</div>
+    <div class="fin-stats" id="summary-stats"></div>
+    <div class="table-scroll mt-16">
+      <table class="salary-table">
+        <thead><tr><th>Category</th><th class="amt">Monthly</th><th class="amt">Annual</th><th>% of Income</th></tr></thead>
+        <tbody id="summary-table"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Budget health bar -->
+  <div class="card mt-16" id="health-card">
+    <div class="card-title">Budget Health</div>
+    <div id="health-content"></div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget"><h3>50/30/20 Rule</h3>
+    <div style="font-size:13px;color:var(--clr-text-muted);line-height:1.9">
+      <div>🏠 <strong>50%</strong> — Needs (rent, food, utilities)</div>
+      <div>🎉 <strong>30%</strong> — Wants (dining, entertainment)</div>
+      <div>💰 <strong>20%</strong> — Savings &amp; investments</div>
+    </div>
+  </div>
+  <div class="side-widget"><h3>Related Tools</h3><div class="side-links">
+    <a href="breakeven-calculator.html"><span class="li">⚖️</span> Break-even Calc</a>
+    <a href="roi-calculator.html"><span class="li">📈</span> ROI Calculator</a>
+    <a href="tax-calculator.html"><span class="li">🧮</span> Tax Calculator</a>
+  </div></div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  function fmt(n){return '₹'+Math.round(n).toLocaleString('en-IN');}
+  const RM=`<button class="budget-remove" onclick="this.closest('.qb-row').remove();calcBudget()">×</button>`;
+
+  const DEFAULT_INCOME=[['Salary/Business Revenue',80000],['Other Income',5000]];
+  const DEFAULT_EXPENSE=[['Housing / Rent',20000],['Food & Groceries',8000],['Transport',5000],['Healthcare',2000],['Education',3000],['Entertainment',3000],['Investments / Savings',15000],['Other',5000]];
+
+  function addRow(type, name='', monthly=''){
+    const div=document.createElement('div'); div.className='qb-row';
+    div.innerHTML=`<input type="text" class="form-control" style="flex:2;font-size:13px" value="${name}" placeholder="Category" oninput="calcBudget()">
+      <div class="input-addon" style="flex:1"><span class="input-addon-text">₹</span>
+        <input type="number" class="form-control" value="${monthly}" placeholder="Monthly ₹" oninput="calcBudget()">
+      </div>${RM}`;
+    document.getElementById(type+'-list').appendChild(div);
+    calcBudget();
+  }
+
+  function getRows(type){
+    return [...document.getElementById(type+'-list').querySelectorAll('.qb-row')].map(r=>{
+      const inputs=r.querySelectorAll('input');
+      return {name:inputs[0].value.trim()||'Item',monthly:parseFloat(inputs[1].value)||0};
+    }).filter(r=>r.monthly>0);
+  }
+
+  function calcBudget(){
+    const income=getRows('income');
+    const expense=getRows('expense');
+    const totalInc=income.reduce((s,r)=>s+r.monthly,0);
+    const totalExp=expense.reduce((s,r)=>s+r.monthly,0);
+    const net=totalInc-totalExp;
+    const savRate=totalInc>0?(net/totalInc)*100:0;
+
+    document.getElementById('summary-stats').innerHTML=`
+      <div class="fin-stat success"><div class="fin-stat-val">${fmt(totalInc)}</div><div class="fin-stat-lbl">Total Income / Month</div></div>
+      <div class="fin-stat danger"><div class="fin-stat-val">${fmt(totalExp)}</div><div class="fin-stat-lbl">Total Expenses / Month</div></div>
+      <div class="fin-stat ${net>=0?'success':'danger'}"><div class="fin-stat-val">${fmt(Math.abs(net))}</div><div class="fin-stat-lbl">${net>=0?'Net Savings':'Deficit'} / Month</div></div>
+      <div class="fin-stat ${savRate>=20?'success':savRate>=10?'':'danger'}"><div class="fin-stat-val">${savRate.toFixed(1)}%</div><div class="fin-stat-lbl">Savings Rate</div></div>`;
+
+    const rows=[
+      ...income.map(r=>[r.name,r.monthly,'income']),
+      ...expense.map(r=>[r.name,r.monthly,'expense']),
+      ['Net Cash Flow',net,'net'],
+    ];
+    document.getElementById('summary-table').innerHTML=rows.map(([name,monthly,type])=>`
+      <tr>
+        <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${type==='income'?'#10b981':type==='expense'?'var(--clr-danger)':'var(--clr-primary)'};margin-right:8px"></span>${name}</td>
+        <td class="amt" style="color:${type==='income'?'#059669':type==='expense'?'var(--clr-danger)':monthly>=0?'var(--clr-primary)':'var(--clr-danger)'}">${monthly>=0?'':'-'}${fmt(Math.abs(monthly))}</td>
+        <td class="amt">${fmt(Math.abs(monthly)*12)}</td>
+        <td style="font-size:13px;color:var(--clr-text-muted)">${totalInc>0?((Math.abs(monthly)/totalInc)*100).toFixed(1)+'%':'—'}</td>
+      </tr>`).join('');
+
+    // Health
+    const expRatio=totalInc>0?(totalExp/totalInc)*100:100;
+    const rating=expRatio<50?'🌟 Excellent':expRatio<70?'🟢 Good':expRatio<85?'🟡 Fair':expRatio<100?'🟠 Tight':'🔴 Over-budget';
+    document.getElementById('health-content').innerHTML=`
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px;font-weight:600">
+        <span>Expense Ratio</span><span>${expRatio.toFixed(1)}% — ${rating}</span>
+      </div>
+      <div class="pw-bar"><div class="pw-fill" style="width:${Math.min(100,expRatio)}%;background:${expRatio<50?'#10b981':expRatio<70?'#3b82f6':expRatio<85?'#f59e0b':expRatio<100?'#f97316':'#ef4444'}"></div></div>
+      <div style="font-size:13px;color:var(--clr-text-muted);margin-top:8px">Target: Keep expenses below 80% of income. Save at least 20%. Annual surplus: ${fmt(net*12)}</div>`;
+  }
+
+  DEFAULT_INCOME.forEach(([n,v])=>addRow('income',n,v));
+  DEFAULT_EXPENSE.forEach(([n,v])=>addRow('expense',n,v));
+</script>
+</body></html>

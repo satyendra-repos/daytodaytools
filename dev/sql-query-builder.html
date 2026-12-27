@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free visual SQL Query Builder — build SELECT, INSERT, UPDATE, and DELETE queries using an intuitive form without writing raw SQL.">
+  <title>SQL Query Builder — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb">
+    <a href="../index.html">Home</a><span class="bc-sep">›</span>
+    <a href="../index.html#dev-tools">Developer Tools</a><span class="bc-sep">›</span>
+    <span aria-current="page">SQL Query Builder</span>
+  </nav>
+  <div class="page-hd">
+    <h1>⊞ SQL Query Builder</h1>
+    <p>Build SQL queries visually — fill in the form and get clean, formatted SQL output instantly.</p>
+  </div>
+
+  <!-- Builder form -->
+  <div class="card">
+    <!-- Action -->
+    <div class="form-row">
+      <label class="form-label">Query Type</label>
+      <div class="tab-toggle" style="max-width:360px" role="group">
+        <button class="tab-toggle-btn active" onclick="setAction('SELECT')">SELECT</button>
+        <button class="tab-toggle-btn" onclick="setAction('INSERT')">INSERT</button>
+        <button class="tab-toggle-btn" onclick="setAction('UPDATE')">UPDATE</button>
+        <button class="tab-toggle-btn" onclick="setAction('DELETE')">DELETE</button>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="form-row">
+      <label class="form-label" for="qb-table">Table Name <span style="color:var(--clr-danger)">*</span></label>
+      <input type="text" id="qb-table" class="form-control" placeholder="users" oninput="build()">
+    </div>
+
+    <!-- SELECT columns -->
+    <div id="sec-cols" class="form-row">
+      <label class="form-label">Columns <span style="font-weight:400;color:var(--clr-text-muted)">(leave empty for *)</span></label>
+      <div id="cols-list"></div>
+      <button class="btn btn-secondary btn-sm mt-8" onclick="addCol()">+ Add Column</button>
+    </div>
+
+    <!-- JOINs (SELECT only) -->
+    <div id="sec-joins" class="form-row">
+      <label class="form-label">JOINs</label>
+      <div id="joins-list"></div>
+      <button class="btn btn-secondary btn-sm mt-8" onclick="addJoin()">+ Add JOIN</button>
+    </div>
+
+    <!-- WHERE conditions -->
+    <div id="sec-where" class="form-row">
+      <label class="form-label">WHERE Conditions</label>
+      <div id="where-list"></div>
+      <button class="btn btn-secondary btn-sm mt-8" onclick="addWhere()">+ Add Condition</button>
+    </div>
+
+    <!-- SET values (UPDATE only) -->
+    <div id="sec-set" class="form-row" style="display:none">
+      <label class="form-label">SET Values</label>
+      <div id="set-list"></div>
+      <button class="btn btn-secondary btn-sm mt-8" onclick="addSet()">+ Add SET</button>
+    </div>
+
+    <!-- INSERT values -->
+    <div id="sec-insert" class="form-row" style="display:none">
+      <label class="form-label">Column → Value pairs</label>
+      <div id="insert-list"></div>
+      <button class="btn btn-secondary btn-sm mt-8" onclick="addInsert()">+ Add Field</button>
+    </div>
+
+    <!-- GROUP BY / ORDER BY / LIMIT (SELECT only) -->
+    <div id="sec-agg">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="form-row" style="margin-bottom:0">
+          <label class="form-label" for="qb-groupby">GROUP BY</label>
+          <input type="text" id="qb-groupby" class="form-control" placeholder="column1, column2" oninput="build()">
+        </div>
+        <div class="form-row" style="margin-bottom:0">
+          <label class="form-label" for="qb-having">HAVING</label>
+          <input type="text" id="qb-having" class="form-control" placeholder="COUNT(*) > 5" oninput="build()">
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:16px">
+        <div class="form-row" style="margin-bottom:0">
+          <label class="form-label" for="qb-orderby">ORDER BY</label>
+          <input type="text" id="qb-orderby" class="form-control" placeholder="name ASC" oninput="build()">
+        </div>
+        <div class="form-row" style="margin-bottom:0">
+          <label class="form-label" for="qb-limit">LIMIT</label>
+          <input type="number" id="qb-limit" class="form-control" placeholder="100" oninput="build()">
+        </div>
+        <div class="form-row" style="margin-bottom:0">
+          <label class="form-label" for="qb-offset">OFFSET</label>
+          <input type="number" id="qb-offset" class="form-control" placeholder="0" oninput="build()">
+        </div>
+      </div>
+    </div>
+
+    <!-- Options -->
+    <div class="form-row" style="margin-top:16px">
+      <label class="check-label">
+        <input type="checkbox" id="qb-distinct" onchange="build()"> DISTINCT (SELECT only)
+      </label>
+    </div>
+
+    <div class="dev-toolbar" style="margin-top:8px">
+      <button class="btn btn-primary btn-sm" onclick="build()">Build Query</button>
+      <button class="btn btn-secondary btn-sm" id="copy-btn" onclick="copySQL()" disabled>📋 Copy SQL</button>
+      <button class="btn btn-ghost btn-sm" onclick="resetAll()">↺ Reset</button>
+    </div>
+  </div>
+
+  <!-- Generated SQL -->
+  <div class="card mt-16">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <span class="card-title" style="margin:0;border:none;padding:0">Generated SQL</span>
+      <button class="btn btn-ghost btn-sm" id="copy-btn2" onclick="copySQL()" disabled>📋 Copy</button>
+    </div>
+    <div id="sql-output" class="dev-out" style="min-height:160px"><span style="color:#4a5568">Fill in the form above to generate SQL…</span></div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget">
+    <h3>Related Tools</h3>
+    <div class="side-links">
+      <a href="sql-formatter.html"><span class="li">⊞</span> SQL Formatter</a>
+      <a href="json-formatter.html"><span class="li">{ }</span> JSON Formatter</a>
+      <a href="regex-tester.html"><span class="li">✦</span> Regex Tester</a>
+    </div>
+  </div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  let action = 'SELECT', lastSQL = '';
+
+  /* ---- Section visibility ---- */
+  function setAction(a) {
+    action = a;
+    document.querySelectorAll('.tab-toggle-btn').forEach((btn,i) => {
+      btn.classList.toggle('active', ['SELECT','INSERT','UPDATE','DELETE'][i] === a);
+    });
+    document.getElementById('sec-cols').style.display    = a === 'SELECT' ? '' : 'none';
+    document.getElementById('sec-joins').style.display   = a === 'SELECT' ? '' : 'none';
+    document.getElementById('sec-agg').style.display     = a === 'SELECT' ? '' : 'none';
+    document.getElementById('sec-set').style.display     = a === 'UPDATE' ? '' : 'none';
+    document.getElementById('sec-insert').style.display  = a === 'INSERT' ? '' : 'none';
+    build();
+  }
+
+  /* ---- Dynamic row builders ---- */
+  function addRow(containerId, html) {
+    const div = document.createElement('div'); div.className = 'qb-row'; div.innerHTML = html;
+    document.getElementById(containerId).appendChild(div); build();
+  }
+
+  function removeRow(btn) { btn.closest('.qb-row').remove(); build(); }
+
+  const RM = `<button class="qb-remove" onclick="removeRow(this)" title="Remove">×</button>`;
+
+  function addCol() {
+    addRow('cols-list',
+      `<input type="text" class="form-control" style="flex:1;font-family:monospace" placeholder="column_name or alias.column" oninput="build()">
+       <input type="text" class="form-control" style="max-width:120px" placeholder="AS alias (opt.)" oninput="build()"> ${RM}`);
+  }
+
+  function addJoin() {
+    addRow('joins-list',
+      `<select class="form-control" style="width:auto" onchange="build()">
+         <option>INNER JOIN</option><option>LEFT JOIN</option><option>RIGHT JOIN</option><option>CROSS JOIN</option>
+       </select>
+       <input type="text" class="form-control" style="flex:1;font-family:monospace" placeholder="table_name" oninput="build()">
+       <span style="font-size:13px;font-weight:600;padding:0 4px">ON</span>
+       <input type="text" class="form-control" style="flex:2;font-family:monospace" placeholder="a.id = b.a_id" oninput="build()"> ${RM}`);
+  }
+
+  function addWhere() {
+    addRow('where-list',
+      `<select class="form-control" style="width:auto" onchange="build()">
+         <option value="">—</option><option>AND</option><option>OR</option>
+       </select>
+       <input type="text" class="form-control" style="flex:1;font-family:monospace" placeholder="column" oninput="build()">
+       <select class="form-control" style="width:auto" onchange="build()">
+         <option>=</option><option>!=</option><option>&lt;</option><option>&gt;</option>
+         <option>&lt;=</option><option>&gt;=</option><option>LIKE</option>
+         <option>IN</option><option>NOT IN</option><option>IS NULL</option><option>IS NOT NULL</option>
+         <option>BETWEEN</option>
+       </select>
+       <input type="text" class="form-control" style="flex:2;font-family:monospace" placeholder="value or (a,b)" oninput="build()"> ${RM}`);
+  }
+
+  function addSet() {
+    addRow('set-list',
+      `<input type="text" class="form-control" style="flex:1;font-family:monospace" placeholder="column" oninput="build()">
+       <span style="font-size:13px;font-weight:600;padding:0 4px">=</span>
+       <input type="text" class="form-control" style="flex:2;font-family:monospace" placeholder="value" oninput="build()"> ${RM}`);
+  }
+
+  function addInsert() {
+    addRow('insert-list',
+      `<input type="text" class="form-control" style="flex:1;font-family:monospace" placeholder="column" oninput="build()">
+       <span style="font-size:13px;font-weight:600;padding:0 4px">=</span>
+       <input type="text" class="form-control" style="flex:2;font-family:monospace" placeholder="value" oninput="build()"> ${RM}`);
+  }
+
+  /* ---- Build SQL ---- */
+  function vals(container) {
+    return [...document.getElementById(container).querySelectorAll('.qb-row')];
+  }
+
+  function inp(el, nth) { return el.querySelectorAll('input')[nth]?.value.trim() || ''; }
+  function sel(el, nth) { return el.querySelectorAll('select')[nth]?.value || ''; }
+
+  function build() {
+    const table = document.getElementById('qb-table').value.trim();
+    if (!table && action !== 'SELECT') { setOut(''); return; }
+
+    let parts = [];
+
+    if (action === 'SELECT') {
+      const distinct  = document.getElementById('qb-distinct').checked ? ' DISTINCT' : '';
+      const colRows   = vals('cols-list');
+      const colStr    = colRows.length
+        ? colRows.map(r => { const c=inp(r,0), a=inp(r,1); return a?`${c} AS ${a}`:c; }).filter(Boolean).join(',\n       ')
+        : '*';
+      parts.push(`SELECT${distinct}\n  ${colStr}`);
+      if (table) parts.push(`FROM ${table}`);
+
+      vals('joins-list').forEach(r => {
+        const jt=sel(r,0), jTable=inp(r,0), jOn=inp(r,1);
+        if (jTable) parts.push(`${jt} ${jTable}${jOn?' ON '+jOn:''}`);
+      });
+
+      const wheres = vals('where-list').map((r,i) => {
+        const conj=sel(r,0), col=inp(r,0), op=sel(r,1), val=inp(r,1);
+        if (!col) return null;
+        const valStr = ['IS NULL','IS NOT NULL'].includes(op) ? '' : ` ${val}`;
+        return (i>0 && conj ? conj+' ':i>0?'AND ':'') + col+' '+op+valStr;
+      }).filter(Boolean);
+      if (wheres.length) parts.push('WHERE '+wheres.join('\n      '));
+
+      const gb=document.getElementById('qb-groupby').value.trim();
+      const hv=document.getElementById('qb-having').value.trim();
+      const ob=document.getElementById('qb-orderby').value.trim();
+      const lm=document.getElementById('qb-limit').value.trim();
+      const of=document.getElementById('qb-offset').value.trim();
+      if (gb) parts.push('GROUP BY '+gb);
+      if (hv) parts.push('HAVING '+hv);
+      if (ob) parts.push('ORDER BY '+ob);
+      if (lm) parts.push('LIMIT '+lm+(of?' OFFSET '+of:''));
+
+    } else if (action === 'INSERT') {
+      const rows = vals('insert-list').map(r=>({col:inp(r,0),val:inp(r,1)})).filter(r=>r.col);
+      if (!rows.length) { setOut(''); return; }
+      parts.push(`INSERT INTO ${table}`);
+      parts.push(`  (${rows.map(r=>r.col).join(', ')})`);
+      parts.push(`VALUES`);
+      parts.push(`  (${rows.map(r=>r.val||'NULL').join(', ')})`);
+
+    } else if (action === 'UPDATE') {
+      parts.push(`UPDATE ${table}`);
+      const setRows = vals('set-list').map(r=>`${inp(r,0)} = ${inp(r,1)||'NULL'}`).filter(s=>s.split(' = ')[0]);
+      if (setRows.length) parts.push('SET '+setRows.join(',\n    '));
+      const wheres2 = vals('where-list').map((r,i)=>{
+        const conj=sel(r,0),col=inp(r,0),op=sel(r,1),val=inp(r,1);
+        if(!col) return null;
+        const vs=['IS NULL','IS NOT NULL'].includes(op)?'':` ${val}`;
+        return (i>0&&conj?conj+' ':i>0?'AND ':'')+col+' '+op+vs;
+      }).filter(Boolean);
+      if (wheres2.length) parts.push('WHERE '+wheres2.join('\n      '));
+
+    } else if (action === 'DELETE') {
+      parts.push(`DELETE FROM ${table}`);
+      const wheres3 = vals('where-list').map((r,i)=>{
+        const conj=sel(r,0),col=inp(r,0),op=sel(r,1),val=inp(r,1);
+        if(!col) return null;
+        const vs=['IS NULL','IS NOT NULL'].includes(op)?'':` ${val}`;
+        return (i>0&&conj?conj+' ':i>0?'AND ':'')+col+' '+op+vs;
+      }).filter(Boolean);
+      if (wheres3.length) parts.push('WHERE '+wheres3.join('\n      '));
+    }
+
+    const sql = parts.join('\n') + ';';
+    setOut(sql);
+  }
+
+  function setOut(text) {
+    lastSQL = text;
+    document.getElementById('sql-output').textContent = text || '';
+    if (!text) document.getElementById('sql-output').innerHTML='<span style="color:#4a5568">Fill in the form above to generate SQL…</span>';
+    ['copy-btn','copy-btn2'].forEach(id=>document.getElementById(id).disabled=!text);
+  }
+
+  function copySQL() {
+    if (!lastSQL) return;
+    navigator.clipboard.writeText(lastSQL).then(()=>{
+      ['copy-btn','copy-btn2'].forEach(id=>{document.getElementById(id).textContent='✅ Copied!';});
+      setTimeout(()=>['copy-btn','copy-btn2'].forEach(id=>{document.getElementById(id).textContent='📋 Copy';}),2000);
+    });
+  }
+
+  function resetAll() {
+    document.getElementById('qb-table').value='';
+    ['cols-list','joins-list','where-list','set-list','insert-list'].forEach(id=>{document.getElementById(id).innerHTML='';});
+    ['qb-groupby','qb-having','qb-orderby','qb-limit','qb-offset'].forEach(id=>{document.getElementById(id).value='';});
+    document.getElementById('qb-distinct').checked=false;
+    setOut('');
+  }
+
+  /* Init with one column row */
+  addCol(); build();
+</script>
+</body></html>

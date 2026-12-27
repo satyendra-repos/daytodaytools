@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free HTTP Header Checker — inspect HTTP response headers, check security headers, and generate equivalent cURL commands for any URL.">
+  <title>HTTP Header Checker — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb"><a href="../index.html">Home</a><span class="bc-sep">›</span><a href="../index.html#it-tools">IT &amp; Ops</a><span class="bc-sep">›</span><span>HTTP Headers</span></nav>
+  <div class="page-hd"><h1>📨 HTTP Header Checker</h1><p>Inspect HTTP response headers, audit security headers, and generate equivalent cURL commands.</p></div>
+
+  <div class="card">
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <select id="method" class="form-control" style="width:auto"><option>GET</option><option>HEAD</option><option>POST</option></select>
+      <input type="text" id="url" class="form-control" placeholder="https://example.com" style="flex:1;font-family:monospace" autocomplete="off">
+      <button class="btn btn-primary" onclick="check()">Check Headers</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearAll()">✕</button>
+    </div>
+    <p style="font-size:12px;color:var(--clr-text-light);margin-top:6px">Uses a CORS proxy. Best for checking your own servers or CORS-enabled APIs.</p>
+    <div id="status" class="dev-status" style="display:none;margin-top:10px"></div>
+  </div>
+
+  <div id="result" style="display:none">
+    <!-- Response info -->
+    <div class="fin-stats mt-16" id="stats"></div>
+    <!-- Security header audit -->
+    <div class="card mt-16"><div class="card-title">Security Header Audit</div><div id="sec-audit"></div></div>
+    <!-- All headers -->
+    <div class="card mt-16">
+      <div class="card-title">Response Headers</div>
+      <div id="header-rows"></div>
+    </div>
+    <!-- cURL command -->
+    <div class="card mt-16">
+      <div class="card-title">cURL Command</div>
+      <div id="curl-cmd" class="dev-out" style="font-size:12px;min-height:40px"></div>
+      <button class="btn btn-secondary btn-sm mt-8" onclick="copyCurl()">📋 Copy cURL</button>
+    </div>
+  </div>
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget"><h3>Security Headers</h3>
+    <div style="font-size:13px;color:var(--clr-text-muted);line-height:1.9">
+      <div>HSTS — Enforce HTTPS</div>
+      <div>CSP — Content Security Policy</div>
+      <div>X-Frame-Options — Clickjacking</div>
+      <div>X-Content-Type — MIME sniffing</div>
+      <div>Referrer-Policy</div>
+    </div>
+  </div>
+  <div class="side-widget"><h3>Related Tools</h3><div class="side-links">
+    <a href="uptime-checker.html"><span class="li">📡</span> Uptime Checker</a>
+    <a href="ssl-checker.html"><span class="li">🔒</span> SSL Checker</a>
+    <a href="dns-lookup.html"><span class="li">🔍</span> DNS Lookup</a>
+  </div></div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  const SEC_HEADERS=[
+    {name:'strict-transport-security',label:'HSTS',desc:'Forces HTTPS connections',important:true},
+    {name:'content-security-policy',label:'CSP',desc:'Controls resource loading',important:true},
+    {name:'x-frame-options',label:'X-Frame-Options',desc:'Prevents clickjacking',important:true},
+    {name:'x-content-type-options',label:'X-Content-Type-Options',desc:'Prevents MIME sniffing',important:true},
+    {name:'referrer-policy',label:'Referrer-Policy',desc:'Controls referrer info',important:false},
+    {name:'permissions-policy',label:'Permissions-Policy',desc:'Controls browser features',important:false},
+    {name:'cross-origin-opener-policy',label:'COOP',desc:'Isolates browsing context',important:false},
+    {name:'cross-origin-embedder-policy',label:'COEP',desc:'Prevents embedding attacks',important:false},
+  ];
+
+  function statusEl(cls,msg){const el=document.getElementById('status');el.className='dev-status '+cls;el.textContent=msg;el.style.display='block';}
+  function row(key,val,note=''){return `<div class="it-row"><span class="it-key" style="font-family:monospace;font-size:12px">${key}</span><span class="it-val">${val||'—'}${note?`<span style="font-size:11px;color:var(--clr-text-light);margin-left:8px">${note}</span>`:''}</span></div>`;}
+
+  async function check(){
+    let url=document.getElementById('url').value.trim();
+    if(!url){statusEl('err','⚠ Please enter a URL.');return;}
+    if(!url.startsWith('http'))url='https://'+url;
+    document.getElementById('url').value=url;
+    const method=document.getElementById('method').value;
+    statusEl('info','⏳ Fetching headers via CORS proxy…');
+    document.getElementById('result').style.display='none';
+
+    // Try direct fetch first (works for CORS-enabled URLs)
+    const start=performance.now();
+    try{
+      let headers={};
+      let status=0;
+      try{
+        const r=await Promise.race([
+          fetch(url,{method,mode:'cors',cache:'no-cache'}),
+          new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),10000))
+        ]);
+        status=r.status;
+        r.headers.forEach((v,k)=>{headers[k]=v;});
+      }catch{
+        // Try via proxy
+        const proxyR=await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(url)}`);
+        if(proxyR.ok){
+          const pd=await proxyR.json();
+          status=pd.status?.http_code||200;
+          // allorigins doesn't expose all headers, we just know the site responded
+          headers={'x-proxied-via':'allorigins.win (limited headers)'};
+        } else throw new Error('Could not fetch headers. CORS is blocking the request.');
+      }
+
+      const ms=Math.round(performance.now()-start);
+      const statusColor=status>=200&&status<300?'success':status>=300&&status<400?'':'danger';
+
+      document.getElementById('stats').innerHTML=`
+        <div class="fin-stat primary"><div class="fin-stat-val">${status||'—'}</div><div class="fin-stat-lbl">HTTP Status</div></div>
+        <div class="fin-stat"><div class="fin-stat-val">${ms}ms</div><div class="fin-stat-lbl">Response Time</div></div>
+        <div class="fin-stat"><div class="fin-stat-val">${Object.keys(headers).length}</div><div class="fin-stat-lbl">Headers</div></div>
+        <div class="fin-stat ${statusColor}"><div class="fin-stat-val" style="font-size:12px">${headers['server']||headers['x-powered-by']||'—'}</div><div class="fin-stat-lbl">Server</div></div>`;
+
+      // Security audit
+      document.getElementById('sec-audit').innerHTML=SEC_HEADERS.map(h=>{
+        const val=headers[h.name];
+        return `<div class="it-row">
+          <span class="it-key" style="font-family:monospace;font-size:12px">${h.label}${h.important?'<span style="color:var(--clr-danger)">*</span>':''}</span>
+          <span class="it-val">
+            ${val?`<span style="color:#059669">✅ Present</span> <code style="font-size:11px;color:var(--clr-text-muted)">${val.substring(0,80)}${val.length>80?'…':''}</code>`:`<span style="color:${h.important?'var(--clr-danger)':'#d97706'}">${h.important?'❌ Missing':'⚠ Not set'}</span>`}
+            <span style="font-size:11px;color:var(--clr-text-light);margin-left:6px">${h.desc}</span>
+          </span></div>`;
+      }).join('');
+
+      // All headers
+      document.getElementById('header-rows').innerHTML=Object.entries(headers).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>row(k,`<code style="font-size:12px">${v}</code>`)).join('');
+
+      // cURL
+      const curlCmd=`curl -I -v --max-time 10 "${url}"${method!=='GET'?` -X ${method}`:''}`;
+      document.getElementById('curl-cmd').textContent=curlCmd;
+
+      document.getElementById('result').style.display='block';
+      statusEl('ok',`✅ ${status} — ${ms}ms — ${Object.keys(headers).length} headers`);
+    }catch(e){statusEl('err','❌ '+e.message);}
+  }
+
+  function copyCurl(){navigator.clipboard.writeText(document.getElementById('curl-cmd').textContent);}
+  function clearAll(){document.getElementById('url').value='';document.getElementById('result').style.display='none';document.getElementById('status').style.display='none';}
+  document.getElementById('url').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check();}});
+</script>
+</body></html>

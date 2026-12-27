@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Invoice Generator — create professional GST invoices online. Add items, auto-calculate taxes, and print or save as PDF.">
+  <title>Invoice Generator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb"><a href="../index.html">Home</a><span class="bc-sep">›</span><a href="../index.html#finance-tools">Finance</a><span class="bc-sep">›</span><span>Invoice Generator</span></nav>
+  <div class="page-hd"><h1>📄 Invoice Generator</h1><p>Create professional GST invoices. Fill in the form and click Generate — then print or save as PDF.</p></div>
+
+  <!-- Form -->
+  <div class="card">
+    <div class="card-title">Invoice Details</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Invoice Number</label><input type="text" id="inv-num" class="form-control" value="INV-001"></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Invoice Date</label><input type="date" id="inv-date" class="form-control"></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Due Date</label><input type="date" id="due-date" class="form-control"></div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+    <div class="card">
+      <div class="card-title" style="color:var(--clr-primary)">From (Your Business)</div>
+      <div class="form-row"><label class="form-label">Business Name</label><input type="text" id="from-name" class="form-control" placeholder="Your Business Name"></div>
+      <div class="form-row"><label class="form-label">Address</label><textarea id="from-addr" class="form-control" rows="3" placeholder="123 Business Rd, City, State - 123456"></textarea></div>
+      <div class="form-row"><label class="form-label">GSTIN (optional)</label><input type="text" id="from-gst" class="form-control" placeholder="22AAAAA0000A1Z5"></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Email / Phone</label><input type="text" id="from-contact" class="form-control" placeholder="email@company.com | +91 98765 43210"></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:#059669">Bill To (Client)</div>
+      <div class="form-row"><label class="form-label">Client Name</label><input type="text" id="to-name" class="form-control" placeholder="Client Business / Person Name"></div>
+      <div class="form-row"><label class="form-label">Address</label><textarea id="to-addr" class="form-control" rows="3" placeholder="456 Client Ave, City, State - 654321"></textarea></div>
+      <div class="form-row"><label class="form-label">GSTIN (optional)</label><input type="text" id="to-gst" class="form-control" placeholder="22BBBBB1111B2Z6"></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Email / Phone</label><input type="text" id="to-contact" class="form-control" placeholder="client@example.com"></div>
+    </div>
+  </div>
+
+  <!-- Items -->
+  <div class="card mt-16">
+    <div class="card-title">Line Items</div>
+    <div id="items-wrap" style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;min-width:680px">
+        <thead><tr>
+          <th style="text-align:left;padding:8px 6px;font-size:12px;color:var(--clr-text-muted);border-bottom:1px solid var(--clr-border)">Description</th>
+          <th style="text-align:center;padding:8px 6px;font-size:12px;color:var(--clr-text-muted);border-bottom:1px solid var(--clr-border);width:70px">Qty</th>
+          <th style="text-align:center;padding:8px 6px;font-size:12px;color:var(--clr-text-muted);border-bottom:1px solid var(--clr-border);width:120px">Rate (₹)</th>
+          <th style="text-align:center;padding:8px 6px;font-size:12px;color:var(--clr-text-muted);border-bottom:1px solid var(--clr-border);width:80px">GST %</th>
+          <th style="text-align:right;padding:8px 6px;font-size:12px;color:var(--clr-text-muted);border-bottom:1px solid var(--clr-border);width:120px">Amount (₹)</th>
+          <th style="width:36px;border-bottom:1px solid var(--clr-border)"></th>
+        </tr></thead>
+        <tbody id="item-rows"></tbody>
+      </table>
+    </div>
+    <button class="btn btn-secondary btn-sm mt-12" onclick="addItemRow()">+ Add Item</button>
+  </div>
+
+  <!-- Extra fields -->
+  <div class="card mt-16">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Bank Name</label><input type="text" id="bank-name" class="form-control" placeholder="Bank Name"></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Account Number</label><input type="text" id="bank-acc" class="form-control" placeholder="XXXXXXXXXXXX"></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">IFSC Code</label><input type="text" id="bank-ifsc" class="form-control" placeholder="SBIN0001234"></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">UPI ID (optional)</label><input type="text" id="upi" class="form-control" placeholder="business@upi"></div>
+    </div>
+    <div class="form-row mt-16" style="margin-bottom:0"><label class="form-label">Terms &amp; Conditions / Notes</label>
+      <textarea id="terms" class="form-control" rows="2" placeholder="e.g. Payment due within 30 days. This is a computer-generated invoice."></textarea></div>
+  </div>
+
+  <div class="dev-toolbar mt-16">
+    <button class="btn btn-primary btn-lg" onclick="generateInvoice()">📄 Generate Invoice</button>
+    <button class="btn btn-ghost btn-sm" onclick="resetForm()">↺ Reset</button>
+  </div>
+
+  <!-- Generated invoice -->
+  <div id="invoice-output" style="display:none;margin-top:24px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+      <span style="font-size:16px;font-weight:700;color:var(--clr-text)">Your Invoice</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary btn-sm" onclick="window.print()">🖨 Print / Save PDF</button>
+        <button class="btn btn-secondary btn-sm" onclick="copyInvoiceText()">📋 Copy Text</button>
+      </div>
+    </div>
+    <div class="invoice-wrap" id="invoice-html"></div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget"><h3>Tips</h3>
+    <ul style="font-size:13px;color:var(--clr-text-muted);line-height:1.9;padding-left:16px">
+      <li>Use Ctrl+P / ⌘P to print or save as PDF</li>
+      <li>GSTIN format: 22AAAAA0000A1Z5</li>
+      <li>Keep invoice numbers sequential</li>
+      <li>Mention HSN/SAC codes for GST compliance</li>
+    </ul>
+  </div>
+  <div class="side-widget"><h3>Related Tools</h3><div class="side-links">
+    <a href="gst-calculator.html"><span class="li">🧾</span> GST Calculator</a>
+    <a href="profit-margin.html"><span class="li">📊</span> Profit Margin</a>
+    <a href="tax-calculator.html"><span class="li">🧮</span> Tax Calculator</a>
+  </div></div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  function fmt(n){return parseFloat(n.toFixed(2)).toLocaleString('en-IN');}
+  function g(id){return document.getElementById(id).value.trim();}
+
+  function addItemRow(desc='',qty=1,rate='',gstRate=18){
+    const tr=document.createElement('tr');
+    tr.style.borderBottom='1px solid var(--clr-border)';
+    tr.innerHTML=`<td style="padding:5px 4px"><input type="text" class="form-control" style="font-size:13px;padding:7px 10px" value="${desc}" placeholder="Service/Product description" oninput="calcItems()"></td>
+      <td style="padding:5px 4px"><input type="number" class="form-control" style="font-size:13px;padding:7px 8px;text-align:center" value="${qty}" min="1" step="0.1" oninput="calcItems()"></td>
+      <td style="padding:5px 4px"><input type="number" class="form-control" style="font-size:13px;padding:7px 8px;text-align:right" value="${rate}" placeholder="0.00" oninput="calcItems()"></td>
+      <td style="padding:5px 4px"><select class="form-control" style="font-size:13px;padding:7px 6px" onchange="calcItems()">
+        <option value="0">0%</option><option value="5">5%</option><option value="12">12%</option>
+        <option value="18" ${gstRate===18?'selected':''}>18%</option><option value="28">28%</option>
+      </select></td>
+      <td style="padding:5px 4px;text-align:right;font-weight:600;font-family:monospace;font-size:13px;color:var(--clr-primary)" class="amt-cell">₹0.00</td>
+      <td style="padding:5px 4px"><button class="dept-remove" onclick="this.closest('tr').remove();calcItems()">×</button></td>`;
+    document.getElementById('item-rows').appendChild(tr);
+    calcItems();
+  }
+
+  function calcItems(){
+    let subtotal=0, totalGST=0;
+    document.getElementById('item-rows').querySelectorAll('tr').forEach(tr=>{
+      const inputs=tr.querySelectorAll('input');
+      const qty=parseFloat(inputs[1].value)||0;
+      const rate=parseFloat(inputs[2].value)||0;
+      const gstRate=parseFloat(tr.querySelector('select').value)||0;
+      const amount=qty*rate;
+      const gst=amount*gstRate/100;
+      tr.querySelector('.amt-cell').textContent='₹'+fmt(amount+gst);
+      subtotal+=amount; totalGST+=gst;
+    });
+    return {subtotal,totalGST};
+  }
+
+  function generateInvoice(){
+    const {subtotal,totalGST}=calcItems();
+    const total=subtotal+totalGST;
+    const fromName=g('from-name')||'Your Business';
+    const toName=g('to-name')||'Client Name';
+    const invNum=g('inv-num');
+    const invDate=document.getElementById('inv-date').value?new Date(document.getElementById('inv-date').value).toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'}):new Date().toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'});
+    const dueDate=document.getElementById('due-date').value?new Date(document.getElementById('due-date').value).toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'}):'';
+
+    const itemRows=[...document.getElementById('item-rows').querySelectorAll('tr')].map(tr=>{
+      const inputs=tr.querySelectorAll('input');
+      const qty=parseFloat(inputs[1].value)||0;
+      const rate=parseFloat(inputs[2].value)||0;
+      const gstRate=parseFloat(tr.querySelector('select').value)||0;
+      const amount=qty*rate;
+      const gst=amount*gstRate/100;
+      return {desc:inputs[0].value.trim()||'—',qty,rate,gstRate,amount,total:amount+gst};
+    }).filter(r=>r.qty>0||r.rate>0);
+
+    const bankName=g('bank-name'); const bankAcc=g('bank-acc'); const bankIfsc=g('bank-ifsc'); const upi=g('upi');
+    const terms=g('terms');
+
+    const html=`
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;flex-wrap:wrap;gap:16px">
+        <div>
+          <div class="invoice-co-name">${fromName}</div>
+          <div class="invoice-details">${(g('from-addr')||'').replace(/\n/g,'<br>')}${g('from-gst')?'<br>GSTIN: '+g('from-gst'):''}${g('from-contact')?'<br>'+g('from-contact'):''}
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:28px;font-weight:900;color:var(--clr-primary)">INVOICE</div>
+          <div style="font-size:14px;color:var(--clr-text-muted);margin-top:4px"><strong>Invoice #:</strong> ${invNum}</div>
+          <div style="font-size:14px;color:var(--clr-text-muted)"><strong>Date:</strong> ${invDate}</div>
+          ${dueDate?`<div style="font-size:14px;color:var(--clr-text-muted)"><strong>Due Date:</strong> ${dueDate}</div>`:''}
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-bottom:24px">
+        <div>
+          <div class="invoice-party"><h4>Bill From</h4>
+            <p>${fromName}<br>${(g('from-addr')||'').replace(/\n/g,'<br>')}${g('from-gst')?'<br>GSTIN: '+g('from-gst'):''}</p>
+          </div>
+        </div>
+        <div>
+          <div class="invoice-party"><h4>Bill To</h4>
+            <p>${toName}<br>${(g('to-addr')||'').replace(/\n/g,'<br>')}${g('to-gst')?'<br>GSTIN: '+g('to-gst'):''}${g('to-contact')?'<br>'+g('to-contact'):''}
+            </p>
+          </div>
+        </div>
+      </div>
+      <table class="inv-table">
+        <thead><tr><th style="width:40%">Description</th><th class="r">Qty</th><th class="r">Rate (₹)</th><th class="r">GST</th><th class="r">Amount (₹)</th></tr></thead>
+        <tbody>${itemRows.map(r=>`<tr>
+          <td>${r.desc}</td>
+          <td class="r">${r.qty}</td>
+          <td class="r">${fmt(r.rate)}</td>
+          <td class="r">${r.gstRate}%</td>
+          <td class="r">₹${fmt(r.total)}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px">
+        <div style="width:300px">
+          <div class="inv-total-row"><span>Subtotal</span><span>₹${fmt(subtotal)}</span></div>
+          <div class="inv-total-row"><span>GST</span><span>₹${fmt(totalGST)}</span></div>
+          <div class="inv-total-row grand"><span>Total</span><span>₹${fmt(total)}</span></div>
+        </div>
+      </div>
+      ${(bankName||bankAcc)?`<div style="margin-top:28px;padding-top:16px;border-top:1px solid var(--clr-border)">
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--clr-primary);margin-bottom:8px">Payment Details</div>
+        <div style="font-size:13px;color:var(--clr-text-muted);line-height:1.9">
+          ${bankName?`Bank: ${bankName}<br>`:''}${bankAcc?`Account: ${bankAcc}<br>`:''}${bankIfsc?`IFSC: ${bankIfsc}<br>`:''}${upi?`UPI: ${upi}`:''}
+        </div></div>`:''}
+      ${terms?`<div style="margin-top:16px;font-size:12px;color:var(--clr-text-muted);border-top:1px solid var(--clr-border);padding-top:12px"><strong>Terms:</strong> ${terms}</div>`:''}
+      <div style="margin-top:24px;text-align:center;font-size:11px;color:var(--clr-text-light)">Thank you for your business! · Generated by Day To Day Tools</div>`;
+
+    document.getElementById('invoice-html').innerHTML=html;
+    document.getElementById('invoice-output').style.display='block';
+    document.getElementById('invoice-output').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  function resetForm(){document.getElementById('invoice-output').style.display='none'; document.getElementById('item-rows').innerHTML=''; addItemRow(); addItemRow();}
+  function copyInvoiceText(){navigator.clipboard.writeText(document.getElementById('invoice-html').innerText);}
+
+  // Set default dates
+  const today=new Date();
+  document.getElementById('inv-date').value=today.toISOString().slice(0,10);
+  const due=new Date(today); due.setDate(due.getDate()+30);
+  document.getElementById('due-date').value=due.toISOString().slice(0,10);
+
+  addItemRow('Professional Services',1,'',18);
+  addItemRow('',1,'',18);
+</script>
+</body></html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Depreciation Calculator — calculate asset depreciation using Straight Line, Written Down Value (WDV), or Double Declining Balance methods.">
+  <title>Depreciation Calculator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb"><a href="../index.html">Home</a><span class="bc-sep">›</span><a href="../index.html#finance-tools">Finance</a><span class="bc-sep">›</span><span>Depreciation Calculator</span></nav>
+  <div class="page-hd"><h1>📉 Depreciation Calculator</h1><p>Calculate asset depreciation using Straight Line (SLM), Written Down Value (WDV), or Double Declining Balance methods.</p></div>
+
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="form-row" style="margin-bottom:0"><label class="form-label" for="asset-cost">Asset Cost (₹)</label>
+        <div class="input-addon"><span class="input-addon-text">₹</span><input type="number" id="asset-cost" class="form-control" placeholder="e.g. 1000000" oninput="calc()"></div></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label" for="salvage">Salvage / Residual Value (₹)</label>
+        <div class="input-addon"><span class="input-addon-text">₹</span><input type="number" id="salvage" class="form-control" placeholder="e.g. 100000" value="0" oninput="calc()"></div></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label" for="life">Useful Life (Years)</label>
+        <input type="number" id="life" class="form-control" placeholder="e.g. 5" oninput="calc()"></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label" for="method">Depreciation Method</label>
+        <select id="method" class="form-control" onchange="calc()">
+          <option value="slm">Straight Line Method (SLM)</option>
+          <option value="wdv">Written Down Value / WDV (Diminishing Balance)</option>
+          <option value="ddb">Double Declining Balance (DDB)</option>
+        </select>
+      </div>
+    </div>
+    <!-- WDV rate override -->
+    <div id="wdv-rate-row" style="display:none;margin-top:14px">
+      <label class="form-label" for="wdv-rate">WDV Rate <span>(auto-computed or override)</span></label>
+      <div class="input-addon-r input-addon" style="max-width:200px">
+        <input type="number" id="wdv-rate" class="form-control" placeholder="auto" step="0.1" oninput="calc()">
+        <span class="input-addon-text">%</span></div>
+    </div>
+  </div>
+
+  <div id="result" style="display:none">
+    <div class="fin-stats mt-16" id="stats"></div>
+    <div class="card mt-16">
+      <div class="card-title">Depreciation Schedule</div>
+      <div class="table-scroll">
+        <table class="salary-table">
+          <thead><tr><th>Year</th><th class="amt">Opening Value</th><th class="amt">Depreciation</th><th class="amt">Accum. Dep.</th><th class="amt">Book Value</th><th>Remaining %</th></tr></thead>
+          <tbody id="dep-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget"><h3>Methods Explained</h3>
+    <div style="font-size:13px;color:var(--clr-text-muted);line-height:1.8">
+      <p><strong>SLM:</strong> Equal amount each year. Simple, predictable.</p>
+      <p><strong>WDV:</strong> Fixed % on book value. Higher early, lower later.</p>
+      <p><strong>DDB:</strong> Double the SLM rate on book value.</p>
+    </div>
+  </div>
+  <div class="side-widget"><h3>Related Tools</h3><div class="side-links">
+    <a href="roi-calculator.html"><span class="li">📈</span> ROI Calculator</a>
+    <a href="loan-emi.html"><span class="li">🏦</span> Loan EMI</a>
+    <a href="tax-calculator.html"><span class="li">🧮</span> Tax Calculator</a>
+  </div></div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  function fmt(n){return '₹'+Math.round(n).toLocaleString('en-IN');}
+  function fmtP(n){return parseFloat(n.toFixed(2))+'%';}
+
+  function calc(){
+    const cost=parseFloat(document.getElementById('asset-cost').value)||0;
+    const salvage=parseFloat(document.getElementById('salvage').value)||0;
+    const life=parseInt(document.getElementById('life').value)||0;
+    const method=document.getElementById('method').value;
+    const wdvRateInput=parseFloat(document.getElementById('wdv-rate').value)||0;
+    document.getElementById('wdv-rate-row').style.display=method==='wdv'?'block':'none';
+    if(!cost||!life){document.getElementById('result').style.display='none';return;}
+
+    let depRate;
+    if(method==='slm') depRate=(cost-salvage)/life;
+    else if(method==='wdv'){
+      depRate=wdvRateInput?wdvRateInput/100:(1-Math.pow(salvage/cost,1/life));
+      if(isNaN(depRate)||depRate<=0) depRate=0.2; // fallback 20%
+    }
+    else if(method==='ddb') depRate=2/life;
+
+    let bv=cost, totalDep=0;
+    const rows=[];
+    for(let y=1;y<=life;y++){
+      let dep;
+      if(method==='slm') dep=Math.min((cost-salvage)/life,bv-salvage);
+      else if(method==='wdv') dep=Math.max(0,bv*depRate);
+      else { dep=Math.max(0,bv*depRate); if(bv-dep<salvage) dep=bv-salvage; }
+      dep=Math.max(0,dep);
+      const opening=bv; bv=Math.max(salvage,bv-dep); totalDep+=dep;
+      rows.push({y,opening,dep,totalDep,bv,pct:(bv/cost)*100});
+    }
+
+    document.getElementById('stats').innerHTML=`
+      <div class="fin-stat"><div class="fin-stat-val">${fmt(cost)}</div><div class="fin-stat-lbl">Asset Cost</div></div>
+      <div class="fin-stat primary"><div class="fin-stat-val">${fmt(rows[0].dep)}</div><div class="fin-stat-lbl">Year 1 Depreciation</div></div>
+      <div class="fin-stat"><div class="fin-stat-val">${fmt(salvage)}</div><div class="fin-stat-lbl">Salvage Value</div></div>
+      <div class="fin-stat success"><div class="fin-stat-val">${method==='slm'?fmtP((cost-salvage)/cost/life*100)+'/yr':method==='wdv'?fmtP(depRate*100)+'/yr':fmtP(200/life)+'% /yr'}</div><div class="fin-stat-lbl">Dep. Rate</div></div>`;
+
+    const maxDep=rows[0].dep;
+    document.getElementById('dep-table').innerHTML=rows.map(r=>`<tr>
+      <td>Year ${r.y}</td>
+      <td class="amt">${fmt(r.opening)}</td>
+      <td class="amt"><span style="display:inline-flex;align-items:center;gap:6px"><span class="dep-chart-bar" style="width:${Math.round(r.dep/maxDep*60)}px"></span>${fmt(r.dep)}</span></td>
+      <td class="amt" style="color:var(--clr-danger)">${fmt(r.totalDep)}</td>
+      <td class="amt">${fmt(r.bv)}</td>
+      <td style="font-size:12px;color:var(--clr-text-muted)">${r.pct.toFixed(1)}%</td>
+    </tr>`).join('');
+    document.getElementById('result').style.display='block';
+  }
+</script>
+</body></html>

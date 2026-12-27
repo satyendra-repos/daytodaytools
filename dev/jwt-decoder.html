@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free online JWT Decoder — decode and inspect JSON Web Token header, payload, and signature. Check expiry instantly.">
+  <title>JWT Decoder — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb">
+    <a href="../index.html">Home</a><span class="bc-sep">›</span>
+    <a href="../index.html#dev-tools">Developer Tools</a><span class="bc-sep">›</span>
+    <span aria-current="page">JWT Decoder</span>
+  </nav>
+  <div class="page-hd">
+    <h1>🔑 JWT Decoder</h1>
+    <p>Decode and inspect JWT (JSON Web Token) headers and payloads. Check expiry, issued-at, algorithm, and all claims.</p>
+  </div>
+
+  <div class="card">
+    <div class="form-row">
+      <label class="form-label" for="jwt-input">JWT Token</label>
+      <textarea id="jwt-input" class="code-area" rows="4" placeholder="Paste your JWT here…&#10;&#10;eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"></textarea>
+    </div>
+    <div class="dev-toolbar">
+      <button class="btn btn-primary btn-sm" onclick="decode()">Decode JWT</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearAll()">✕ Clear</button>
+    </div>
+    <div id="status" class="dev-status"></div>
+  </div>
+
+  <!-- Decoded sections -->
+  <div id="decoded" style="display:none">
+    <!-- Expiry banner -->
+    <div id="expiry-banner" class="dev-status mt-16" style="font-size:15px;font-weight:600"></div>
+
+    <!-- Header -->
+    <div class="card mt-16">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#818cf8">HEADER · Algorithm &amp; Type</span>
+        <button class="btn btn-ghost btn-sm" onclick="copySec('hdr')">📋 Copy</button>
+      </div>
+      <div id="hdr" class="dev-out"></div>
+    </div>
+
+    <!-- Payload -->
+    <div class="card mt-16">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#34d399">PAYLOAD · Claims</span>
+        <button class="btn btn-ghost btn-sm" onclick="copySec('pld')">📋 Copy</button>
+      </div>
+      <div id="pld" class="dev-out"></div>
+    </div>
+
+    <!-- Signature -->
+    <div class="card mt-16">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#fb7185">SIGNATURE · (verify on your server)</span>
+        <button class="btn btn-ghost btn-sm" onclick="copySec('sig')">📋 Copy</button>
+      </div>
+      <div id="sig" class="dev-out" style="word-break:break-all"></div>
+    </div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget">
+    <h3>Note</h3>
+    <p style="font-size:13px;color:var(--clr-text-muted);line-height:1.7">JWT signature verification requires your secret key — this tool only <strong>decodes</strong> the token (Base64url). Never share secrets in a browser tool.</p>
+  </div>
+  <div class="side-widget">
+    <h3>Related Tools</h3>
+    <div class="side-links">
+      <a href="base64.html"><span class="li">64</span> Base64 Encode/Decode</a>
+      <a href="json-formatter.html"><span class="li">{ }</span> JSON Formatter</a>
+      <a href="regex-tester.html"><span class="li">✦</span> Regex Tester</a>
+    </div>
+  </div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  function b64urlDecode(str) {
+    str = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (str.length % 4) str += '=';
+    return decodeURIComponent(escape(atob(str)));
+  }
+
+  function decode() {
+    const token = document.getElementById('jwt-input').value.trim();
+    if (!token) { status('err','⚠ Please paste a JWT token.'); return; }
+
+    const parts = token.split('.');
+    if (parts.length !== 3) { status('err','❌ Invalid JWT format — expected 3 dot-separated parts, got ' + parts.length + '.'); return; }
+
+    let header, payload;
+    try { header  = JSON.parse(b64urlDecode(parts[0])); } catch(e) { status('err','❌ Could not decode header: ' + e.message); return; }
+    try { payload = JSON.parse(b64urlDecode(parts[1])); } catch(e) { status('err','❌ Could not decode payload: ' + e.message); return; }
+
+    document.getElementById('hdr').textContent = JSON.stringify(header,  null, 2);
+    document.getElementById('pld').textContent = JSON.stringify(payload, null, 2);
+    document.getElementById('sig').textContent = parts[2];
+    document.getElementById('decoded').style.display = 'block';
+
+    // Expiry check
+    const bannerEl = document.getElementById('expiry-banner');
+    if (payload.exp) {
+      const expDate = new Date(payload.exp * 1000);
+      const isExp   = expDate < new Date();
+      bannerEl.className = 'dev-status ' + (isExp ? 'err' : 'ok');
+      bannerEl.textContent = isExp
+        ? `⛔ Token EXPIRED — ${expDate.toLocaleString()}`
+        : `✅ Token VALID — Expires: ${expDate.toLocaleString()}`;
+      bannerEl.style.display = 'block';
+    } else {
+      bannerEl.className = 'dev-status info';
+      bannerEl.textContent = 'ℹ No expiry (exp) claim — token does not expire.';
+      bannerEl.style.display = 'block';
+    }
+
+    status('ok', `✅ Decoded — alg: ${header.alg || '?'}, typ: ${header.typ || '?'}`);
+  }
+
+  function copySec(id) {
+    navigator.clipboard.writeText(document.getElementById(id).textContent);
+  }
+
+  function status(cls, msg) {
+    const el = document.getElementById('status');
+    el.className = 'dev-status ' + cls; el.textContent = msg;
+  }
+
+  function clearAll() {
+    document.getElementById('jwt-input').value = '';
+    document.getElementById('decoded').style.display = 'none';
+    document.getElementById('status').className = 'dev-status'; document.getElementById('status').textContent = '';
+  }
+
+  document.getElementById('jwt-input').addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); decode(); }
+  });
+</script>
+</body></html>

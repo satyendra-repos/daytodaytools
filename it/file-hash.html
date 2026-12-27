@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free File Hash Generator — calculate SHA-1, SHA-256, SHA-384, and SHA-512 hashes for files or text. 100% client-side, files never leave your browser.">
+  <title>File Hash Generator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb"><a href="../index.html">Home</a><span class="bc-sep">›</span><a href="../index.html#it-tools">IT &amp; Ops</a><span class="bc-sep">›</span><span>File Hash</span></nav>
+  <div class="page-hd"><h1>🔑 File Hash Generator</h1><p>Generate SHA-1, SHA-256, SHA-384, and SHA-512 hashes for any file or text. Everything runs in your browser — files never leave your device.</p></div>
+
+  <div class="card">
+    <div class="dev-tabs">
+      <button class="dev-tab active" onclick="switchMode('file',this)">File Upload</button>
+      <button class="dev-tab" onclick="switchMode('text',this)">Text / String</button>
+    </div>
+
+    <!-- File -->
+    <div id="pane-file">
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label" for="file-input">Select File</label>
+        <input type="file" id="file-input" class="form-control" onchange="hashFile()" style="font-size:14px">
+      </div>
+      <p style="font-size:12px;color:var(--clr-text-light);margin-top:6px">🛡 Files are processed entirely in your browser. Nothing is uploaded.</p>
+    </div>
+
+    <!-- Text -->
+    <div id="pane-text" style="display:none">
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label" for="text-input">Text / String</label>
+        <textarea id="text-input" class="code-area" rows="6" placeholder="Enter text or paste a string to hash…" oninput="hashText()"></textarea>
+      </div>
+      <div class="form-row mt-8" style="margin-bottom:0">
+        <label class="form-label">Encoding</label>
+        <div class="tab-toggle" style="max-width:220px">
+          <button class="tab-toggle-btn active" id="enc-utf8" onclick="setEnc('utf8')">UTF-8</button>
+          <button class="tab-toggle-btn" id="enc-hex" onclick="setEnc('hex')">Hex Input</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="status" class="dev-status" style="display:none;margin-top:12px"></div>
+  </div>
+
+  <!-- Hash outputs -->
+  <div id="hash-results" style="display:none" class="card mt-16">
+    <div class="card-title" id="hash-title">Hash Values</div>
+    <div id="file-info" style="font-size:13px;color:var(--clr-text-muted);margin-bottom:12px"></div>
+    <div id="hash-list"></div>
+    <!-- Verify -->
+    <div class="form-row mt-16" style="margin-bottom:0">
+      <label class="form-label" for="verify">Verify Hash <span>(paste expected hash to compare)</span></label>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="verify" class="form-control" style="font-family:monospace;font-size:13px" placeholder="Paste expected hash here…" oninput="verifyHash()">
+        <div id="verify-result" style="display:flex;align-items:center;white-space:nowrap;font-weight:700;font-size:14px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget"><h3>Hash Algorithms</h3>
+    <div style="font-size:13px;color:var(--clr-text-muted);line-height:1.9">
+      <div><strong>SHA-256</strong> — Most common, 64 hex chars</div>
+      <div><strong>SHA-512</strong> — Stronger, 128 hex chars</div>
+      <div><strong>SHA-1</strong> — Legacy, 40 hex chars (deprecated)</div>
+      <div><strong>SHA-384</strong> — TLS certificate hashing</div>
+    </div>
+  </div>
+  <div class="side-widget"><h3>Related Tools</h3><div class="side-links">
+    <a href="password-strength.html"><span class="li">🔐</span> Password Strength</a>
+    <a href="../dev/base64.html"><span class="li">64</span> Base64 Encode</a>
+    <a href="../dev/uuid-generator.html"><span class="li">⚡</span> UUID Generator</a>
+  </div></div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  let mode='file', encoding='utf8', currentHashes={};
+
+  function switchMode(m,btn){mode=m;['file','text'].forEach((x,i)=>{document.getElementById('pane-'+x).style.display=x===m?'block':'none';btn.closest('.dev-tabs').querySelectorAll('.dev-tab')[i].classList.toggle('active',x===m);});clearResults();}
+  function setEnc(e){encoding=e;['utf8','hex'].forEach(x=>document.getElementById('enc-'+x).classList.toggle('active',x===e));if(document.getElementById('text-input').value)hashText();}
+  function status(cls,msg){const el=document.getElementById('status');el.className='dev-status '+cls;el.textContent=msg;el.style.display='block';}
+
+  async function digest(algo, data){
+    const buf=await crypto.subtle.digest(algo,data);
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+
+  async function hashBuffer(buffer, label=''){
+    status('info','⏳ Computing hashes…');
+    const algos=[['SHA-1','SHA-1'],['SHA-256','SHA-256'],['SHA-384','SHA-384'],['SHA-512','SHA-512']];
+    try{
+      const hashes=await Promise.all(algos.map(([name,algo])=>digest(algo,buffer).then(h=>({name,hash:h}))));
+      currentHashes={};
+      hashes.forEach(h=>{currentHashes[h.name]=h.hash;});
+      document.getElementById('hash-list').innerHTML=hashes.map(h=>`
+        <div class="hash-output">
+          <span class="hash-label">${h.name}</span>
+          <span class="hash-val">${h.hash}</span>
+          <button onclick="navigator.clipboard.writeText('${h.hash}')" style="background:none;border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.65);border-radius:5px;padding:3px 8px;font-size:11px;cursor:pointer;white-space:nowrap;font-family:var(--font)">Copy</button>
+        </div>`).join('');
+      document.getElementById('file-info').textContent=label;
+      document.getElementById('hash-results').style.display='block';
+      status('ok','✅ Hashes computed successfully');
+    }catch(e){status('err','❌ '+e.message);}
+  }
+
+  function hashFile(){
+    const file=document.getElementById('file-input').files[0];
+    if(!file) return;
+    document.getElementById('hash-title').textContent='Hash Values — '+file.name;
+    const reader=new FileReader();
+    reader.onload=e=>hashBuffer(e.target.result,`File: ${file.name} · ${(file.size/1024).toFixed(1)} KB · ${file.type||'unknown type'}`);
+    reader.readAsArrayBuffer(file);
+  }
+
+  function hashText(){
+    const text=document.getElementById('text-input').value;
+    if(!text){clearResults();return;}
+    document.getElementById('hash-title').textContent='Hash Values — text input';
+    let buffer;
+    if(encoding==='hex'){
+      const clean=text.replace(/\s/g,'');
+      const bytes=new Uint8Array(clean.match(/.{1,2}/g)?.map(b=>parseInt(b,16))||[]);
+      buffer=bytes.buffer;
+    } else {
+      buffer=new TextEncoder().encode(text).buffer;
+    }
+    hashBuffer(buffer,`Text: "${text.substring(0,60)}${text.length>60?'…':''}" · ${new Blob([text]).size} bytes`);
+  }
+
+  function verifyHash(){
+    const input=document.getElementById('verify').value.trim().toLowerCase();
+    const el=document.getElementById('verify-result');
+    if(!input){el.innerHTML='';return;}
+    const match=Object.values(currentHashes).some(h=>h===input);
+    el.innerHTML=match?'<span style="color:#059669">✅ Match</span>':'<span style="color:var(--clr-danger)">❌ No match</span>';
+  }
+
+  function clearResults(){document.getElementById('hash-results').style.display='none';document.getElementById('status').style.display='none';currentHashes={};}
+</script>
+</body></html>

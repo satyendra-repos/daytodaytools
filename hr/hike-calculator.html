@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Hike Percentage Calculator — calculate new salary from hike percentage, or find the percentage from old and new salary. Annual and monthly comparison.">
+  <title>Hike Percentage Calculator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb">
+    <a href="../index.html">Home</a><span class="bc-sep">›</span>
+    <a href="../index.html#hr-tools">HR Tools</a><span class="bc-sep">›</span>
+    <span aria-current="page">Hike Calculator</span>
+  </nav>
+  <div class="page-hd">
+    <h1>📈 Hike Percentage Calculator</h1>
+    <p>Find your new salary from a given hike percentage, or calculate the exact percentage from two salary figures.</p>
+  </div>
+
+  <!-- Mode tabs -->
+  <div class="card">
+    <div class="dev-tabs">
+      <button class="dev-tab active" id="tab-a" onclick="setMode('pct')">Salary + Hike % → New Salary</button>
+      <button class="dev-tab" id="tab-b" onclick="setMode('reverse')">Old &amp; New Salary → Hike %</button>
+    </div>
+
+    <!-- Mode A: given hike% -->
+    <div id="pane-pct">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="form-row" style="margin-bottom:0">
+          <label class="form-label" for="old-sal">Current Annual CTC (₹)</label>
+          <div class="input-addon"><span class="input-addon-text">₹</span>
+            <input type="number" id="old-sal" class="form-control" placeholder="e.g. 1000000" oninput="calcPct()">
+          </div>
+        </div>
+        <div class="form-row" style="margin-bottom:0">
+          <label class="form-label" for="hike-pct">Hike Percentage (%)</label>
+          <div class="input-addon-r input-addon">
+            <input type="number" id="hike-pct" class="form-control" placeholder="e.g. 20" step="0.1" oninput="calcPct()">
+            <span class="input-addon-text">%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mode B: reverse -->
+    <div id="pane-reverse" style="display:none">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="form-row" style="margin-bottom:0">
+          <label class="form-label" for="old-sal2">Old Annual CTC (₹)</label>
+          <div class="input-addon"><span class="input-addon-text">₹</span>
+            <input type="number" id="old-sal2" class="form-control" placeholder="e.g. 1000000" oninput="calcReverse()">
+          </div>
+        </div>
+        <div class="form-row" style="margin-bottom:0">
+          <label class="form-label" for="new-sal">New Annual CTC (₹)</label>
+          <div class="input-addon"><span class="input-addon-text">₹</span>
+            <input type="number" id="new-sal" class="form-control" placeholder="e.g. 1200000" oninput="calcReverse()">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="result" style="display:none">
+    <div class="hr-stats mt-16" id="stats"></div>
+
+    <div class="card mt-16">
+      <div class="card-title">Comparison</div>
+      <div class="table-scroll">
+        <table class="salary-table">
+          <thead><tr><th>Period</th><th class="amt">Current</th><th class="amt">After Hike</th><th class="amt">Increase</th></tr></thead>
+          <tbody id="compare-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget">
+    <h3>Hike Formula</h3>
+    <div style="font-family:monospace;background:var(--clr-bg);padding:12px;border-radius:var(--radius);font-size:13px;color:var(--clr-text-muted);line-height:2">
+      <div>New = Old × (1 + H/100)</div>
+      <div>H% = (New−Old)/Old × 100</div>
+    </div>
+  </div>
+  <div class="side-widget">
+    <h3>Related Tools</h3>
+    <div class="side-links">
+      <a href="salary-calculator.html"><span class="li">💰</span> Salary Calculator</a>
+      <a href="ctc-calculator.html"><span class="li">📊</span> CTC Calculator</a>
+      <a href="offer-comparison.html"><span class="li">⚖️</span> Offer Comparison</a>
+      <a href="bonus-calculator.html"><span class="li">🎁</span> Bonus Calculator</a>
+    </div>
+  </div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  let mode='pct';
+  function setMode(m){ mode=m; ['pct','reverse'].forEach((x,i)=>{document.getElementById('tab-'+(i===0?'a':'b')).classList.toggle('active',x===m); document.getElementById('pane-'+x).style.display=x===m?'block':'none';}); document.getElementById('result').style.display='none'; }
+  function fmt(n){ return Math.round(n).toLocaleString('en-IN'); }
+  function diff(a,b){ const d=b-a; return (d>=0?'+':'')+fmt(d); }
+
+  function showResult(oldA, newA) {
+    const h = ((newA-oldA)/oldA*100);
+    document.getElementById('stats').innerHTML = `
+      <div class="hr-stat"><div class="hr-stat-val">₹${fmt(oldA)}</div><div class="hr-stat-lbl">Current CTC</div></div>
+      <div class="hr-stat primary"><div class="hr-stat-val">₹${fmt(newA)}</div><div class="hr-stat-lbl">New CTC</div></div>
+      <div class="hr-stat success"><div class="hr-stat-val">${h.toFixed(2)}%</div><div class="hr-stat-lbl">Hike %</div></div>
+      <div class="hr-stat success"><div class="hr-stat-val">₹${fmt(newA-oldA)}</div><div class="hr-stat-lbl">Annual Increase</div></div>`;
+
+    const periods = [['Annual',1],['Monthly',12],['Weekly',52],['Daily',260]];
+    document.getElementById('compare-body').innerHTML = periods.map(([label,div])=>`
+      <tr>
+        <td>${label}</td>
+        <td class="amt">₹${fmt(oldA/div)}</td>
+        <td class="amt">₹${fmt(newA/div)}</td>
+        <td class="amt" style="color:var(--clr-success)">${diff(oldA/div,newA/div)}</td>
+      </tr>`).join('');
+
+    document.getElementById('result').style.display='block';
+  }
+
+  function calcPct() {
+    const old = parseFloat(document.getElementById('old-sal').value)||0;
+    const h   = parseFloat(document.getElementById('hike-pct').value)||0;
+    if (!old||!h){ document.getElementById('result').style.display='none'; return; }
+    showResult(old, old*(1+h/100));
+  }
+
+  function calcReverse() {
+    const old = parseFloat(document.getElementById('old-sal2').value)||0;
+    const nw  = parseFloat(document.getElementById('new-sal').value)||0;
+    if (!old||!nw||nw<=old){ document.getElementById('result').style.display='none'; return; }
+    showResult(old, nw);
+  }
+</script>
+</body></html>

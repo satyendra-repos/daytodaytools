@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Employee Attrition Calculator — calculate monthly and annual attrition rate, with retention rate and industry benchmarks.">
+  <title>Employee Attrition Calculator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb">
+    <a href="../index.html">Home</a><span class="bc-sep">›</span>
+    <a href="../index.html#hr-tools">HR Tools</a><span class="bc-sep">›</span>
+    <span aria-current="page">Attrition Calculator</span>
+  </nav>
+  <div class="page-hd">
+    <h1>📉 Employee Attrition Calculator</h1>
+    <p>Calculate monthly or annual employee attrition rate with retention rate and cost estimates.</p>
+  </div>
+
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label" for="hc-open">Headcount at Start of Period</label>
+        <input type="number" id="hc-open" class="form-control" placeholder="e.g. 200" oninput="calc()">
+      </div>
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label" for="hc-close">Headcount at End of Period</label>
+        <input type="number" id="hc-close" class="form-control" placeholder="e.g. 190" oninput="calc()">
+      </div>
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label" for="emp-left">Employees Who Left</label>
+        <input type="number" id="emp-left" class="form-control" placeholder="e.g. 20" oninput="calc()">
+      </div>
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label" for="period">Period</label>
+        <select id="period" class="form-control" onchange="calc()">
+          <option value="monthly">Monthly</option>
+          <option value="quarterly">Quarterly</option>
+          <option value="annual" selected>Annual</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row mt-16" style="margin-bottom:0">
+      <label class="form-label" for="avg-salary">Average Annual CTC per Employee (₹) <span>(for cost estimate)</span></label>
+      <div class="input-addon"><span class="input-addon-text">₹</span>
+        <input type="number" id="avg-salary" class="form-control" placeholder="e.g. 800000" oninput="calc()">
+      </div>
+    </div>
+  </div>
+
+  <div id="result" style="display:none">
+    <div class="hr-stats mt-16" id="stats"></div>
+
+    <div class="card mt-16">
+      <div class="card-title">Attrition Analysis</div>
+      <div class="table-scroll">
+        <table class="salary-table">
+          <thead><tr><th>Metric</th><th class="amt">Value</th><th>Benchmark</th></tr></thead>
+          <tbody id="analysis-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card mt-16" id="cost-card" style="display:none">
+      <div class="card-title">Attrition Cost Estimate</div>
+      <div class="hr-stats" id="cost-stats"></div>
+      <p style="font-size:12px;color:var(--clr-text-muted);margin-top:8px">Replacement cost estimated at 50–200% of annual salary (includes recruiting, onboarding, lost productivity). Industry average: ~100%.</p>
+    </div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget">
+    <h3>Attrition Formula</h3>
+    <div style="font-family:monospace;background:var(--clr-bg);padding:12px;border-radius:var(--radius);font-size:12px;color:var(--clr-text-muted);line-height:2">
+      <div>Avg HC = (Opening + Closing) / 2</div>
+      <div>Attrition = (Left / Avg HC) × 100</div>
+      <div>Retention = 100 − Attrition</div>
+    </div>
+  </div>
+  <div class="side-widget">
+    <h3>Industry Benchmarks</h3>
+    <div style="font-size:13px;color:var(--clr-text-muted);line-height:1.9">
+      <div>🟢 &lt;10% — Low (healthy)</div>
+      <div>🟡 10–20% — Moderate</div>
+      <div>🔴 &gt;20% — High (concern)</div>
+      <div style="margin-top:6px;font-size:12px">IT / BPO sector: 15–25%</div>
+    </div>
+  </div>
+  <div class="side-widget">
+    <h3>Related Tools</h3>
+    <div class="side-links">
+      <a href="headcount-calculator.html"><span class="li">👥</span> Headcount Calculator</a>
+      <a href="leave-balance.html"><span class="li">🏖️</span> Leave Balance</a>
+    </div>
+  </div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  function calc() {
+    const open = parseFloat(document.getElementById('hc-open').value)||0;
+    const close = parseFloat(document.getElementById('hc-close').value)||0;
+    const left  = parseFloat(document.getElementById('emp-left').value)||0;
+    const period = document.getElementById('period').value;
+    const avgSal = parseFloat(document.getElementById('avg-salary').value)||0;
+    if(!open||!left){ document.getElementById('result').style.display='none'; return; }
+
+    const avgHC   = (open+(close||open))/2;
+    const attrPct = (left/avgHC)*100;
+    const retPct  = 100-attrPct;
+    const annAttr = period==='monthly' ? attrPct*12 : period==='quarterly' ? attrPct*4 : attrPct;
+
+    const benchmark = attrPct<10 ? '🟢 Low — healthy' : attrPct<20 ? '🟡 Moderate — monitor' : '🔴 High — action needed';
+
+    document.getElementById('stats').innerHTML = `
+      <div class="hr-stat primary"><div class="hr-stat-val">${attrPct.toFixed(1)}%</div><div class="hr-stat-lbl">${period.charAt(0).toUpperCase()+period.slice(1)} Attrition</div></div>
+      <div class="hr-stat success"><div class="hr-stat-val">${retPct.toFixed(1)}%</div><div class="hr-stat-lbl">Retention Rate</div></div>
+      <div class="hr-stat"><div class="hr-stat-val">${Math.round(avgHC)}</div><div class="hr-stat-lbl">Avg Headcount</div></div>
+      <div class="hr-stat"><div class="hr-stat-val">${left}</div><div class="hr-stat-lbl">Employees Left</div></div>`;
+
+    document.getElementById('analysis-body').innerHTML = [
+      [period.charAt(0).toUpperCase()+period.slice(1)+' Attrition Rate', attrPct.toFixed(2)+'%', benchmark],
+      ['Annualised Attrition Rate', annAttr.toFixed(2)+'%', '<10% = healthy'],
+      ['Retention Rate', retPct.toFixed(2)+'%', '>90% = healthy'],
+      ['Average Headcount', Math.round(avgHC), '—'],
+      ['Net HC Change', (close-open), close>open?'Growth':'Decline'],
+    ].map(([m,v,b])=>`<tr><td>${m}</td><td class="amt">${v}</td><td style="font-size:13px;color:var(--clr-text-muted)">${b}</td></tr>`).join('');
+
+    if(avgSal>0 && left>0) {
+      const costPerEmp = avgSal * 1.0; // 100% of annual salary
+      const totalCost  = costPerEmp * left;
+      document.getElementById('cost-card').style.display='block';
+      document.getElementById('cost-stats').innerHTML = `
+        <div class="hr-stat"><div class="hr-stat-val">${left}</div><div class="hr-stat-lbl">Employees Left</div></div>
+        <div class="hr-stat"><div class="hr-stat-val">₹${Math.round(costPerEmp).toLocaleString('en-IN')}</div><div class="hr-stat-lbl">Cost per Exit (~100%)</div></div>
+        <div class="hr-stat primary"><div class="hr-stat-val">₹${(totalCost/100000).toFixed(1)}L</div><div class="hr-stat-lbl">Total Est. Cost</div></div>`;
+    } else { document.getElementById('cost-card').style.display='none'; }
+    document.getElementById('result').style.display='block';
+  }
+</script>
+</body></html>

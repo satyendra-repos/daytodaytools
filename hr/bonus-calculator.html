@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Bonus Calculator — calculate performance, festival, and joining bonuses from CTC or salary. Includes TDS estimate.">
+  <title>Bonus Calculator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb">
+    <a href="../index.html">Home</a><span class="bc-sep">›</span>
+    <a href="../index.html#hr-tools">HR Tools</a><span class="bc-sep">›</span>
+    <span aria-current="page">Bonus Calculator</span>
+  </nav>
+  <div class="page-hd">
+    <h1>🎁 Bonus Calculator</h1>
+    <p>Calculate performance, festival, and other bonuses. Includes TDS and net payout estimates.</p>
+  </div>
+
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label" for="annual-ctc">Annual CTC (₹)</label>
+        <div class="input-addon"><span class="input-addon-text">₹</span>
+          <input type="number" id="annual-ctc" class="form-control" placeholder="e.g. 1200000" oninput="calc()">
+        </div>
+      </div>
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label" for="tds-rate">Applicable TDS Rate (%)</label>
+        <div class="input-addon-r input-addon">
+          <input type="number" id="tds-rate" class="form-control" value="10" min="0" max="30" step="1" oninput="calc()">
+          <span class="input-addon-text">%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bonus entries -->
+  <div class="card mt-16">
+    <div class="card-title">Bonus Items</div>
+    <div id="bonus-list">
+      <!-- Default rows added by JS -->
+    </div>
+    <button class="btn btn-secondary btn-sm mt-8" onclick="addRow()">+ Add Bonus</button>
+  </div>
+
+  <!-- Results -->
+  <div class="card mt-16" id="result" style="display:none">
+    <div class="card-title">Bonus Summary</div>
+    <div class="hr-stats" id="stats"></div>
+    <div class="table-scroll mt-16">
+      <table class="salary-table">
+        <thead><tr><th>Bonus Type</th><th class="amt">Gross (₹)</th><th class="amt">TDS (₹)</th><th class="amt">Net Payout (₹)</th></tr></thead>
+        <tbody id="result-body"></tbody>
+      </table>
+    </div>
+    <p style="font-size:12px;color:var(--clr-text-muted);margin-top:8px">* TDS is deducted at source. Actual tax liability depends on total annual income. Consult a CA for precise tax computation.</p>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget">
+    <h3>Related Tools</h3>
+    <div class="side-links">
+      <a href="salary-calculator.html"><span class="li">💰</span> Salary Calculator</a>
+      <a href="hike-calculator.html"><span class="li">📈</span> Hike Calculator</a>
+      <a href="ctc-calculator.html"><span class="li">📊</span> CTC Calculator</a>
+      <a href="offer-comparison.html"><span class="li">⚖️</span> Offer Comparison</a>
+    </div>
+  </div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  function fmt(n){ return Math.round(n).toLocaleString('en-IN'); }
+  const RM = `<button class="qb-remove" onclick="removeRow(this)">×</button>`;
+
+  const DEFAULT_BONUSES = [
+    { name:'Performance Bonus', type:'pct-ctc', value:15 },
+    { name:'Festival Bonus',    type:'pct-basic', value:8.33 },
+  ];
+
+  function addRow(name='', type='pct-ctc', value='') {
+    const div = document.createElement('div');
+    div.className = 'qb-row';
+    div.innerHTML = `
+      <input type="text" class="form-control" style="flex:2" placeholder="Bonus name" value="${name}" oninput="calc()">
+      <select class="form-control" style="width:auto" onchange="calc()">
+        <option value="pct-ctc"  ${type==='pct-ctc'?'selected':''}>% of Annual CTC</option>
+        <option value="pct-basic"${type==='pct-basic'?'selected':''}>% of Basic (annual)</option>
+        <option value="months"   ${type==='months'?'selected':''}>No. of Months salary</option>
+        <option value="fixed"    ${type==='fixed'?'selected':''}>Fixed Amount (₹)</option>
+      </select>
+      <input type="number" class="form-control" style="max-width:120px" placeholder="Value" value="${value}" step="0.01" oninput="calc()"> ${RM}`;
+    document.getElementById('bonus-list').appendChild(div);
+    calc();
+  }
+
+  function removeRow(btn){ btn.closest('.qb-row').remove(); calc(); }
+
+  function calc() {
+    const ctc = parseFloat(document.getElementById('annual-ctc').value)||0;
+    const tdsRate = (parseFloat(document.getElementById('tds-rate').value)||10)/100;
+    const basic = ctc * 0.40;
+
+    const rows = [...document.getElementById('bonus-list').querySelectorAll('.qb-row')];
+    const results = rows.map(row => {
+      const inputs = row.querySelectorAll('input, select');
+      const name = inputs[0].value.trim() || 'Bonus';
+      const type = inputs[1].value;
+      const val  = parseFloat(inputs[2].value)||0;
+      let gross = 0;
+      if (type==='pct-ctc')   gross = ctc * val/100;
+      if (type==='pct-basic') gross = basic * val/100;
+      if (type==='months')    gross = (ctc/12) * val;
+      if (type==='fixed')     gross = val;
+      const tds = gross * tdsRate;
+      return { name, gross, tds, net: gross-tds };
+    }).filter(r => r.gross > 0);
+
+    if (!results.length || !ctc){ document.getElementById('result').style.display='none'; return; }
+
+    const totalGross = results.reduce((s,r)=>s+r.gross,0);
+    const totalTDS   = results.reduce((s,r)=>s+r.tds,0);
+    const totalNet   = results.reduce((s,r)=>s+r.net,0);
+
+    document.getElementById('stats').innerHTML = `
+      <div class="hr-stat"><div class="hr-stat-val">₹${fmt(totalGross)}</div><div class="hr-stat-lbl">Total Gross Bonus</div></div>
+      <div class="hr-stat"><div class="hr-stat-val">₹${fmt(totalTDS)}</div><div class="hr-stat-lbl">Total TDS</div></div>
+      <div class="hr-stat primary"><div class="hr-stat-val">₹${fmt(totalNet)}</div><div class="hr-stat-lbl">Total Net Payout</div></div>
+      <div class="hr-stat success"><div class="hr-stat-val">₹${fmt(totalNet/12)}</div><div class="hr-stat-lbl">Monthly Avg Net</div></div>`;
+
+    document.getElementById('result-body').innerHTML = results.map(r=>
+      `<tr><td>${r.name}</td><td class="amt">₹${fmt(r.gross)}</td><td class="amt deduct">₹${fmt(r.tds)}</td><td class="amt">₹${fmt(r.net)}</td></tr>`
+    ).join('') + `<tr><td><strong>Total</strong></td><td class="amt"><strong>₹${fmt(totalGross)}</strong></td><td class="amt deduct"><strong>₹${fmt(totalTDS)}</strong></td><td class="amt"><strong>₹${fmt(totalNet)}</strong></td></tr>`;
+
+    document.getElementById('result').style.display='block';
+  }
+
+  DEFAULT_BONUSES.forEach(b => addRow(b.name, b.type, b.value));
+</script>
+</body></html>

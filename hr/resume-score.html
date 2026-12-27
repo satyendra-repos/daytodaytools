@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Resume Score Checker — paste your resume text to get an instant score, section-by-section feedback, and actionable improvement tips.">
+  <title>Resume Score Checker — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb">
+    <a href="../index.html">Home</a><span class="bc-sep">›</span>
+    <a href="../index.html#hr-tools">HR Tools</a><span class="bc-sep">›</span>
+    <span aria-current="page">Resume Score Checker</span>
+  </nav>
+  <div class="page-hd">
+    <h1>📄 Resume Score Checker</h1>
+    <p>Paste your resume text to get an instant score and actionable feedback for each section.</p>
+  </div>
+
+  <div class="card">
+    <div class="form-row">
+      <label class="form-label" for="resume-text">Paste Resume Text</label>
+      <textarea id="resume-text" class="code-area" rows="16" style="font-size:13px" placeholder="Paste the full text of your resume here…&#10;&#10;Include all sections: contact info, summary, experience, education, skills, achievements, etc."></textarea>
+      <div style="display:flex;justify-content:space-between;margin-top:5px">
+        <span style="font-size:12px;color:var(--clr-text-light)" id="word-count">0 words</span>
+        <span style="font-size:12px;color:var(--clr-text-light)">Ctrl+Enter to check</span>
+      </div>
+    </div>
+
+    <div class="form-row" style="margin-bottom:0">
+      <label class="form-label" for="target-keywords">Target Job Keywords <span>(comma-separated, optional)</span></label>
+      <input type="text" id="target-keywords" class="form-control" placeholder="e.g. Python, AWS, Agile, Team Lead, REST API">
+    </div>
+
+    <div class="dev-toolbar" style="margin-top:14px">
+      <button class="btn btn-primary" onclick="check()">Check Resume</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearAll()">✕ Clear</button>
+    </div>
+  </div>
+
+  <!-- Score & results -->
+  <div id="result" style="display:none">
+
+    <!-- Headline score -->
+    <div class="card mt-16" style="text-align:center;padding:28px">
+      <div id="score-circle" style="display:inline-flex;align-items:center;justify-content:center;width:120px;height:120px;border-radius:50%;border:6px solid var(--clr-primary);font-size:42px;font-weight:900;color:var(--clr-primary);margin-bottom:12px">0</div>
+      <div id="score-label" style="font-size:18px;font-weight:700;color:var(--clr-text)"></div>
+      <div id="score-sub" style="font-size:13px;color:var(--clr-text-muted);margin-top:4px"></div>
+    </div>
+
+    <!-- Section breakdown -->
+    <div class="card mt-16">
+      <div class="card-title">Section-by-Section Analysis</div>
+      <div id="sections"></div>
+    </div>
+
+    <!-- Keyword analysis -->
+    <div class="card mt-16" id="kw-card" style="display:none">
+      <div class="card-title">Keyword Match</div>
+      <div id="kw-results"></div>
+    </div>
+
+    <!-- Action items -->
+    <div class="card mt-16" id="actions-card">
+      <div class="card-title">Top Improvement Tips</div>
+      <ul id="action-list" style="list-style:none;padding:0;display:flex;flex-direction:column;gap:8px"></ul>
+    </div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget">
+    <h3>What's checked?</h3>
+    <ul style="font-size:13px;color:var(--clr-text-muted);display:flex;flex-direction:column;gap:4px;line-height:1.6;list-style:none;padding:0">
+      <li>✉️ Contact information</li>
+      <li>📝 Professional summary</li>
+      <li>💼 Work experience</li>
+      <li>🎓 Education</li>
+      <li>⚡ Skills section</li>
+      <li>🏆 Achievements/metrics</li>
+      <li>🔑 Keywords match</li>
+      <li>📏 Length &amp; readability</li>
+    </ul>
+  </div>
+  <div class="side-widget">
+    <h3>Related Tools</h3>
+    <div class="side-links">
+      <a href="interview-evaluation.html"><span class="li">📋</span> Interview Evaluation</a>
+      <a href="offer-comparison.html"><span class="li">⚖️</span> Offer Comparison</a>
+    </div>
+  </div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  document.getElementById('resume-text').addEventListener('input', function() {
+    const words = this.value.trim().split(/\s+/).filter(Boolean).length;
+    document.getElementById('word-count').textContent = words + ' words';
+  });
+
+  const CHECKS = [
+    { key:'contact',   label:'Contact Information',  weight:15, tip:'Add your email, phone number, LinkedIn URL, and city.' },
+    { key:'summary',   label:'Professional Summary',  weight:10, tip:'Add a 2-4 line professional summary at the top of your resume.' },
+    { key:'experience',label:'Work Experience',       weight:25, tip:'Include company names, job titles, dates, and bullet points of responsibilities.' },
+    { key:'education', label:'Education',             weight:10, tip:'Add your degree, institution, and graduation year.' },
+    { key:'skills',    label:'Skills Section',        weight:15, tip:'Add a dedicated skills/technologies section.' },
+    { key:'metrics',   label:'Quantified Achievements',weight:15,tip:'Add numbers: "Increased revenue by 20%", "Managed team of 10", etc.' },
+    { key:'length',    label:'Appropriate Length',    weight:5,  tip:'Keep resume to 1-2 pages (500-800 words for most roles).' },
+    { key:'action',    label:'Action Verbs',          weight:5,  tip:'Start bullet points with strong action verbs (Led, Built, Drove, Optimised…).' },
+  ];
+
+  const PATTERNS = {
+    contact:    [/@\w+\.\w+/i, /\d{10}|\+\d[\s\d-]{9,}/,/linkedin/i],
+    summary:    [/summary|objective|profile|about me/i],
+    experience: [/experience|worked at|employment|company|position/i,/jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|\d{4}/i],
+    education:  [/education|university|college|degree|b\.tech|mba|bsc|msc|bachelor|master/i],
+    skills:     [/skills|technologies|tools|languages|frameworks/i],
+    metrics:    [/\d+\s*%|\d+\s*(years?|months?|users?|clients?|teams?|lakhs?|crores?|k\b)|increased|reduced|improved|delivered/i],
+    action:     [/\b(led|built|managed|designed|developed|implemented|launched|drove|created|optimised|coordinated|mentored|achieved|reduced|increased)/i],
+  };
+
+  function scoreSection(text, key) {
+    if (key==='length') {
+      const wc = text.trim().split(/\s+/).filter(Boolean).length;
+      return wc>=300&&wc<=900 ? 100 : wc<100||wc>1500 ? 20 : wc<300 ? 50 : 70;
+    }
+    const pats = PATTERNS[key];
+    if (!pats) return 0;
+    const matches = pats.filter(p=>p.test(text)).length;
+    return Math.min(100, Math.round((matches/pats.length)*100));
+  }
+
+  function check() {
+    const text = document.getElementById('resume-text').value;
+    if (!text.trim()){ alert('Please paste your resume text first.'); return; }
+
+    const keywords = document.getElementById('target-keywords').value.split(',').map(k=>k.trim().toLowerCase()).filter(Boolean);
+
+    let totalScore=0, totalWeight=0;
+    const sectResults = CHECKS.map(c => {
+      const pct = scoreSection(text, c.key);
+      totalScore  += pct * c.weight;
+      totalWeight += c.weight * 100;
+      return { ...c, pct };
+    });
+    const finalScore = Math.round(totalScore/totalWeight*100);
+
+    // Score circle
+    const col = finalScore>=80?'#10b981':finalScore>=60?'var(--clr-primary)':finalScore>=40?'#f59e0b':'#ef4444';
+    document.getElementById('score-circle').textContent = finalScore;
+    document.getElementById('score-circle').style.borderColor = col;
+    document.getElementById('score-circle').style.color = col;
+    const lbl = finalScore>=80?'Excellent Resume!':finalScore>=65?'Good Resume':finalScore>=50?'Average Resume':finalScore>=35?'Needs Improvement':'Weak Resume';
+    document.getElementById('score-label').textContent = lbl;
+    document.getElementById('score-sub').textContent = `Based on ${text.trim().split(/\s+/).filter(Boolean).length} words, ${CHECKS.length} criteria.`;
+
+    // Section bars
+    document.getElementById('sections').innerHTML = sectResults.map(s=>`
+      <div class="score-section">
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px">
+          <span>${s.label} <span style="font-size:11px;font-weight:400;color:var(--clr-text-muted)">(weight: ${s.weight}pts)</span></span>
+          <span style="color:${s.pct>=70?'#059669':s.pct>=40?'var(--clr-primary)':'var(--clr-danger)'}">${s.pct}%</span>
+        </div>
+        <div class="score-bar-wrap"><div class="score-bar-fill" style="width:${s.pct}%;background:${s.pct>=70?'#10b981':s.pct>=40?'var(--clr-primary)':'#ef4444'}"></div></div>
+      </div>`).join('');
+
+    // Keywords
+    if (keywords.length) {
+      document.getElementById('kw-card').style.display='block';
+      const matched = keywords.filter(k=>text.toLowerCase().includes(k));
+      const missed  = keywords.filter(k=>!text.toLowerCase().includes(k));
+      document.getElementById('kw-results').innerHTML = `
+        <div style="margin-bottom:10px"><strong>Matched (${matched.length}/${keywords.length}):</strong> ${matched.map(k=>`<span style="background:rgba(16,185,129,.15);color:#059669;padding:2px 8px;border-radius:12px;font-size:12px;font-weight:600;margin:2px">${k}</span>`).join(' ')||'None'}</div>
+        <div><strong>Missing:</strong> ${missed.map(k=>`<span style="background:rgba(239,68,68,.1);color:var(--clr-danger);padding:2px 8px;border-radius:12px;font-size:12px;font-weight:600;margin:2px">${k}</span>`).join(' ')||'All keywords present ✅'}</div>`;
+    } else { document.getElementById('kw-card').style.display='none'; }
+
+    // Action tips
+    const tips = sectResults.filter(s=>s.pct<70).sort((a,b)=>a.pct-b.pct).slice(0,5);
+    document.getElementById('action-list').innerHTML = tips.map(t=>
+      `<li style="padding:10px 14px;background:var(--clr-bg);border-radius:var(--radius);border-left:3px solid var(--clr-primary);font-size:14px">
+        <strong>${t.label}:</strong> ${t.tip}
+      </li>`).join('') || '<li style="color:var(--clr-success);font-size:14px;padding:10px 0">🎉 Your resume covers all key sections well!</li>';
+
+    document.getElementById('result').style.display='block';
+    document.getElementById('result').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  function clearAll() {
+    document.getElementById('resume-text').value='';
+    document.getElementById('target-keywords').value='';
+    document.getElementById('word-count').textContent='0 words';
+    document.getElementById('result').style.display='none';
+  }
+
+  document.getElementById('resume-text').addEventListener('keydown', e=>{
+    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();check();}
+  });
+</script>
+</body></html>

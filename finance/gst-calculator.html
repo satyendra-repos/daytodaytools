@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free GST Calculator — add or remove GST from any amount. Shows CGST/SGST breakdown for intra-state and IGST for inter-state transactions.">
+  <title>GST Calculator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb"><a href="../index.html">Home</a><span class="bc-sep">›</span><a href="../index.html#finance-tools">Finance</a><span class="bc-sep">›</span><span>GST Calculator</span></nav>
+  <div class="page-hd"><h1>🧾 GST Calculator</h1><p>Add or remove GST from any amount. Shows CGST + SGST (intra-state) or IGST (inter-state) breakdown.</p></div>
+
+  <div class="card">
+    <!-- Mode -->
+    <div class="form-row">
+      <label class="form-label">Mode</label>
+      <div class="tab-toggle" style="max-width:360px">
+        <button class="tab-toggle-btn active" onclick="setMode('add',this)">Add GST to Amount</button>
+        <button class="tab-toggle-btn" onclick="setMode('remove',this)">Remove GST from Amount</button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;flex-wrap:wrap">
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label" for="amount" id="amt-label">Original Amount (₹)</label>
+        <div class="input-addon"><span class="input-addon-text">₹</span>
+          <input type="number" id="amount" class="form-control" placeholder="e.g. 10000" oninput="calc()">
+        </div>
+      </div>
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label" for="gst-rate">GST Rate</label>
+        <select id="gst-rate" class="form-control" onchange="calc()">
+          <option value="0">0%</option><option value="0.1">0.1%</option><option value="0.25">0.25%</option>
+          <option value="1.5">1.5%</option><option value="3">3%</option><option value="5">5%</option>
+          <option value="6">6%</option><option value="7.5">7.5%</option><option value="12">12%</option>
+          <option value="18" selected>18%</option><option value="28">28%</option>
+        </select>
+      </div>
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label">Transaction Type</label>
+        <div class="tab-toggle">
+          <button class="tab-toggle-btn active" id="btn-intra" onclick="setTxn('intra')">Intra-state</button>
+          <button class="tab-toggle-btn" id="btn-inter" onclick="setTxn('inter')">Inter-state</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="result" style="display:none">
+    <div class="fin-stats mt-16" id="stats"></div>
+    <div class="card mt-16">
+      <div class="card-title">GST Breakdown</div>
+      <div id="bands"></div>
+    </div>
+  </div>
+
+  <!-- Bulk calculator -->
+  <div class="card mt-16">
+    <div class="card-title">Multiple Items GST Calculator</div>
+    <div id="items-list"></div>
+    <div class="dev-toolbar" style="margin-top:8px">
+      <button class="btn btn-secondary btn-sm" onclick="addItem()">+ Add Item</button>
+      <button class="btn btn-primary btn-sm" onclick="calcItems()">Calculate Total</button>
+    </div>
+    <div id="items-result" style="display:none;margin-top:12px"></div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget">
+    <h3>GST Rates (India)</h3>
+    <div style="font-size:13px;color:var(--clr-text-muted);line-height:1.9">
+      <div><strong>0%</strong> — Essential goods, fresh produce</div>
+      <div><strong>5%</strong> — Basic commodities</div>
+      <div><strong>12%</strong> — Processed food, computers</div>
+      <div><strong>18%</strong> — Most services, electronics</div>
+      <div><strong>28%</strong> — Luxury goods, automobiles</div>
+    </div>
+  </div>
+  <div class="side-widget"><h3>Related Tools</h3><div class="side-links">
+    <a href="invoice-generator.html"><span class="li">🧾</span> Invoice Generator</a>
+    <a href="profit-margin.html"><span class="li">📊</span> Profit Margin</a>
+    <a href="../calculators/emi-calculator.html"><span class="li">🏦</span> EMI Calculator</a>
+  </div></div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  let mode='add', txn='intra';
+  function setMode(m,btn){mode=m; btn.closest('.tab-toggle').querySelectorAll('.tab-toggle-btn').forEach((b,i)=>b.classList.toggle('active',(m==='add'?0:1)===i)); document.getElementById('amt-label').textContent=m==='add'?'Original Amount (₹)':'GST-inclusive Amount (₹)'; calc();}
+  function setTxn(t){txn=t; ['intra','inter'].forEach(x=>document.getElementById('btn-'+x).classList.toggle('active',x===t)); calc();}
+  function fmt(n){return '₹'+Math.round(n*100)/100.toFixed?Number(n.toFixed(2)).toLocaleString('en-IN'):n.toLocaleString('en-IN');}
+  function fmtN(n){return '₹'+parseFloat(n.toFixed(2)).toLocaleString('en-IN');}
+
+  function calc(){
+    const amount=parseFloat(document.getElementById('amount').value)||0;
+    const rate=parseFloat(document.getElementById('gst-rate').value)||0;
+    if(!amount){document.getElementById('result').style.display='none';return;}
+
+    let base,gst,total;
+    if(mode==='add'){ base=amount; gst=base*rate/100; total=base+gst; }
+    else { total=amount; base=amount/(1+rate/100); gst=total-base; }
+
+    const halfGST=gst/2;
+    document.getElementById('stats').innerHTML=`
+      <div class="fin-stat"><div class="fin-stat-val">${fmtN(base)}</div><div class="fin-stat-lbl">Base Amount</div></div>
+      <div class="fin-stat primary"><div class="fin-stat-val">${fmtN(gst)}</div><div class="fin-stat-lbl">GST (${rate}%)</div></div>
+      <div class="fin-stat success"><div class="fin-stat-val">${fmtN(total)}</div><div class="fin-stat-lbl">Total Amount</div></div>`;
+
+    let bands=`<div class="gst-band base"><span>Base (Pre-GST)</span><span class="amount">${fmtN(base)}</span></div>`;
+    if(txn==='intra'){
+      bands+=`<div class="gst-band tax"><span>CGST @ ${rate/2}%</span><span class="amount">${fmtN(halfGST)}</span></div>`;
+      bands+=`<div class="gst-band tax"><span>SGST @ ${rate/2}%</span><span class="amount">${fmtN(halfGST)}</span></div>`;
+    } else {
+      bands+=`<div class="gst-band tax"><span>IGST @ ${rate}%</span><span class="amount">${fmtN(gst)}</span></div>`;
+    }
+    bands+=`<div class="gst-band total"><span>Total (Inclusive of GST)</span><span class="amount">${fmtN(total)}</span></div>`;
+    document.getElementById('bands').innerHTML=bands;
+    document.getElementById('result').style.display='block';
+  }
+
+  // Bulk
+  function addItem(){
+    const div=document.createElement('div'); div.className='qb-row';
+    div.innerHTML=`<input type="text" class="form-control" style="flex:2" placeholder="Item description" oninput="calcItems()">
+      <div class="input-addon" style="flex:1"><span class="input-addon-text">₹</span><input type="number" class="form-control" placeholder="Amount" oninput="calcItems()"></div>
+      <select class="form-control" style="width:auto" onchange="calcItems()">
+        <option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option>
+      </select>
+      <button class="qb-remove" onclick="this.closest('.qb-row').remove();calcItems()">×</button>`;
+    document.getElementById('items-list').appendChild(div);
+  }
+
+  function calcItems(){
+    const rows=[...document.getElementById('items-list').querySelectorAll('.qb-row')];
+    if(!rows.length){document.getElementById('items-result').style.display='none';return;}
+    let totalBase=0,totalGST=0;
+    rows.forEach(r=>{
+      const inputs=r.querySelectorAll('input');
+      const amt=parseFloat(inputs[1].value)||0;
+      const rt=parseFloat(r.querySelector('select').value)||0;
+      totalBase+=amt; totalGST+=amt*rt/100;
+    });
+    document.getElementById('items-result').innerHTML=`
+      <div class="fin-stats">
+        <div class="fin-stat"><div class="fin-stat-val">${fmtN(totalBase)}</div><div class="fin-stat-lbl">Total Base</div></div>
+        <div class="fin-stat primary"><div class="fin-stat-val">${fmtN(totalGST)}</div><div class="fin-stat-lbl">Total GST</div></div>
+        <div class="fin-stat success"><div class="fin-stat-val">${fmtN(totalBase+totalGST)}</div><div class="fin-stat-lbl">Grand Total</div></div>
+      </div>`;
+    document.getElementById('items-result').style.display='block';
+  }
+
+  addItem();
+</script>
+</body></html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free DNS Lookup Tool — check A, AAAA, MX, NS, TXT, CNAME, SOA, and more DNS records for any domain using Google DNS-over-HTTPS.">
+  <title>DNS Lookup — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb"><a href="../index.html">Home</a><span class="bc-sep">›</span><a href="../index.html#it-tools">IT &amp; Ops</a><span class="bc-sep">›</span><span>DNS Lookup</span></nav>
+  <div class="page-hd"><h1>🔍 DNS Lookup</h1><p>Query any DNS record type for any domain using Google's DNS-over-HTTPS. No installation required.</p></div>
+
+  <div class="card">
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <input type="text" id="domain" class="form-control" placeholder="e.g. example.com" style="flex:1;font-family:monospace" autocomplete="off">
+      <select id="type" class="form-control" style="width:auto">
+        <option value="A">A — IPv4</option>
+        <option value="AAAA">AAAA — IPv6</option>
+        <option value="MX">MX — Mail</option>
+        <option value="NS">NS — Nameservers</option>
+        <option value="TXT">TXT — Text</option>
+        <option value="CNAME">CNAME — Alias</option>
+        <option value="SOA">SOA — Authority</option>
+        <option value="PTR">PTR — Reverse</option>
+        <option value="CAA">CAA — Auth</option>
+        <option value="SRV">SRV — Service</option>
+      </select>
+      <button class="btn btn-primary" onclick="lookup()">Look Up DNS</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearAll()">✕</button>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+      <span style="font-size:12px;color:var(--clr-text-muted);margin-right:4px">Quick:</span>
+      <button class="btn btn-secondary btn-sm" onclick="quickLook('A')">A</button>
+      <button class="btn btn-secondary btn-sm" onclick="quickLook('MX')">MX</button>
+      <button class="btn btn-secondary btn-sm" onclick="quickLook('NS')">NS</button>
+      <button class="btn btn-secondary btn-sm" onclick="quickLook('TXT')">TXT</button>
+      <button class="btn btn-secondary btn-sm" onclick="quickAll()">All Records</button>
+    </div>
+    <div id="status" class="dev-status" style="display:none;margin-top:10px"></div>
+  </div>
+
+  <div id="result" style="display:none" class="mt-16"></div>
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget"><h3>DNS Record Types</h3>
+    <div style="font-size:13px;color:var(--clr-text-muted);line-height:1.9">
+      <div><code style="color:var(--clr-primary)">A</code> — IPv4 address</div>
+      <div><code style="color:var(--clr-primary)">AAAA</code> — IPv6 address</div>
+      <div><code style="color:var(--clr-primary)">MX</code> — Mail server</div>
+      <div><code style="color:var(--clr-primary)">NS</code> — Nameservers</div>
+      <div><code style="color:var(--clr-primary)">TXT</code> — Text / SPF / DKIM</div>
+      <div><code style="color:var(--clr-primary)">CNAME</code> — Canonical alias</div>
+    </div>
+  </div>
+  <div class="side-widget"><h3>Related Tools</h3><div class="side-links">
+    <a href="ip-lookup.html"><span class="li">🌐</span> IP Lookup</a>
+    <a href="whois-lookup.html"><span class="li">📋</span> WHOIS Lookup</a>
+    <a href="ssl-checker.html"><span class="li">🔒</span> SSL Checker</a>
+  </div></div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  const TYPE_NAMES={1:'A',2:'NS',5:'CNAME',6:'SOA',12:'PTR',15:'MX',16:'TXT',28:'AAAA',33:'SRV',257:'CAA'};
+  const RCODE={0:'NOERROR',1:'FORMERR',2:'SERVFAIL',3:'NXDOMAIN',4:'NOTIMP',5:'REFUSED'};
+
+  function status(cls,msg){const el=document.getElementById('status');el.className='dev-status '+cls;el.textContent=msg;el.style.display='block';}
+
+  async function fetchDns(domain,type){
+    const r=await fetch(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=${type}`);
+    if(!r.ok) throw new Error('DNS API error '+r.status);
+    return r.json();
+  }
+
+  async function lookup(){
+    const domain=document.getElementById('domain').value.trim();
+    const type=document.getElementById('type').value;
+    if(!domain){status('err','⚠ Please enter a domain name.');return;}
+    status('info','⏳ Querying DNS…');
+    try{
+      const data=await fetchDns(domain,type);
+      showResult(domain,[{type,data}]);
+    }catch(e){status('err','❌ '+e.message);}
+  }
+
+  async function quickAll(){
+    const domain=document.getElementById('domain').value.trim();
+    if(!domain){status('err','⚠ Please enter a domain name.');return;}
+    status('info','⏳ Querying all record types…');
+    try{
+      const types=['A','AAAA','MX','NS','TXT','CNAME'];
+      const results=await Promise.all(types.map(t=>fetchDns(domain,t).then(d=>({type:t,data:d})).catch(()=>({type:t,data:null}))));
+      showResult(domain,results);
+    }catch(e){status('err','❌ '+e.message);}
+  }
+
+  function quickLook(type){document.getElementById('type').value=type;lookup();}
+
+  function showResult(domain,results){
+    let html='';
+    let totalRecords=0;
+    results.forEach(({type,data})=>{
+      if(!data||data.Status===3) return; // NXDOMAIN for this type
+      const answers=data.Answer||[];
+      if(!answers.length) return;
+      totalRecords+=answers.length;
+      html+=`<div class="card mt-16">
+        <div class="card-title">${type} Records for <code style="color:var(--clr-primary)">${domain}</code> <span style="font-size:12px;font-weight:400;color:var(--clr-text-muted)">(${answers.length} record${answers.length>1?'s':''})</span></div>
+        <div class="table-scroll">
+          <table class="salary-table"><thead><tr><th>Name</th><th>Type</th><th class="amt">TTL</th><th>Data</th></tr></thead>
+          <tbody>${answers.map(a=>`<tr>
+            <td style="font-family:monospace;font-size:13px">${a.name}</td>
+            <td><span class="dns-type">${TYPE_NAMES[a.type]||a.type}</span></td>
+            <td class="amt" style="font-family:monospace">${a.TTL}s</td>
+            <td style="font-family:monospace;font-size:13px;word-break:break-all">${escHtml(a.data)}</td>
+          </tr>`).join('')}</tbody>
+          </table>
+        </div>
+      </div>`;
+    });
+    document.getElementById('result').innerHTML=html||'<div class="card mt-16"><p style="color:var(--clr-text-muted);padding:8px 0">No records found for the queried types.</p></div>';
+    document.getElementById('result').style.display='block';
+    status('ok',`✅ ${totalRecords} records found for ${domain}`);
+  }
+
+  function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function clearAll(){document.getElementById('domain').value='';document.getElementById('result').innerHTML='';document.getElementById('result').style.display='none';document.getElementById('status').style.display='none';}
+  document.getElementById('domain').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lookup();}});
+</script>
+</body></html>

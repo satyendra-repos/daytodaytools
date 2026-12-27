@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Salary Calculator — instantly convert annual CTC to monthly, weekly, daily, and hourly salary. Supports Indian salary conventions.">
+  <title>Salary Calculator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb">
+    <a href="../index.html">Home</a><span class="bc-sep">›</span>
+    <a href="../index.html#hr-tools">HR Tools</a><span class="bc-sep">›</span>
+    <span aria-current="page">Salary Calculator</span>
+  </nav>
+  <div class="page-hd">
+    <h1>💰 Salary Calculator</h1>
+    <p>Convert annual CTC to monthly, weekly, daily, and hourly salary in one click.</p>
+  </div>
+
+  <div class="card">
+    <!-- Input mode -->
+    <div class="form-row">
+      <label class="form-label">Input Type</label>
+      <div class="tab-toggle" style="max-width:280px">
+        <button class="tab-toggle-btn active" onclick="setMode('annual')">Annual CTC</button>
+        <button class="tab-toggle-btn" onclick="setMode('monthly')">Monthly Salary</button>
+      </div>
+    </div>
+
+    <div class="form-row" id="annual-row">
+      <label class="form-label" for="annual-ctc">Annual CTC (₹)</label>
+      <div class="input-addon">
+        <span class="input-addon-text">₹</span>
+        <input type="number" id="annual-ctc" class="form-control" placeholder="e.g. 1200000" oninput="calculate()">
+      </div>
+    </div>
+    <div class="form-row" id="monthly-row" style="display:none">
+      <label class="form-label" for="monthly-sal">Monthly Gross (₹)</label>
+      <div class="input-addon">
+        <span class="input-addon-text">₹</span>
+        <input type="number" id="monthly-sal" class="form-control" placeholder="e.g. 100000" oninput="calculate()">
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label" for="work-days">Working Days / Year</label>
+        <input type="number" id="work-days" class="form-control" value="260" oninput="calculate()">
+      </div>
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label" for="work-hrs">Working Hours / Day</label>
+        <input type="number" id="work-hrs" class="form-control" value="8" oninput="calculate()">
+      </div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="card mt-16" id="result-card" style="display:none">
+    <div class="card-title">Salary Breakdown</div>
+    <div class="hr-stats" id="top-stats"></div>
+    <div class="table-scroll mt-16">
+      <table class="salary-table" id="freq-table">
+        <thead><tr><th>Frequency</th><th>Period</th><th class="amt">Gross Amount</th></tr></thead>
+        <tbody id="freq-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget">
+    <h3>Related HR Tools</h3>
+    <div class="side-links">
+      <a href="ctc-calculator.html"><span class="li">📊</span> CTC Calculator</a>
+      <a href="inhand-salary.html"><span class="li">🤝</span> In-hand Salary</a>
+      <a href="hike-calculator.html"><span class="li">📈</span> Hike Calculator</a>
+      <a href="offer-comparison.html"><span class="li">⚖️</span> Offer Comparison</a>
+      <a href="bonus-calculator.html"><span class="li">🎁</span> Bonus Calculator</a>
+    </div>
+  </div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  let inputMode = 'annual';
+
+  function setMode(m) {
+    inputMode = m;
+    document.getElementById('annual-row').style.display  = m==='annual'  ? '' : 'none';
+    document.getElementById('monthly-row').style.display = m==='monthly' ? '' : 'none';
+    document.querySelectorAll('.tab-toggle-btn').forEach((b,i)=>b.classList.toggle('active',i===(m==='annual'?0:1)));
+    calculate();
+  }
+
+  function fmt(n) { return '₹'+Math.round(n).toLocaleString('en-IN'); }
+
+  function calculate() {
+    const days = parseFloat(document.getElementById('work-days').value)||260;
+    const hrs  = parseFloat(document.getElementById('work-hrs').value)||8;
+
+    let annual;
+    if (inputMode==='annual') {
+      annual = parseFloat(document.getElementById('annual-ctc').value)||0;
+    } else {
+      const mon = parseFloat(document.getElementById('monthly-sal').value)||0;
+      annual = mon * 12;
+    }
+    if (!annual) { document.getElementById('result-card').style.display='none'; return; }
+
+    const monthly   = annual / 12;
+    const biweekly  = annual / 26;
+    const weekly    = annual / 52;
+    const daily     = annual / days;
+    const hourly    = daily / hrs;
+    const perMin    = hourly / 60;
+
+    document.getElementById('top-stats').innerHTML = `
+      <div class="hr-stat primary"><div class="hr-stat-val">${fmt(annual)}</div><div class="hr-stat-lbl">Annual CTC</div></div>
+      <div class="hr-stat primary"><div class="hr-stat-val">${fmt(monthly)}</div><div class="hr-stat-lbl">Monthly</div></div>
+      <div class="hr-stat"><div class="hr-stat-val">${fmt(daily)}</div><div class="hr-stat-lbl">Daily</div></div>
+      <div class="hr-stat"><div class="hr-stat-val">₹${hourly.toFixed(2)}</div><div class="hr-stat-lbl">Hourly</div></div>`;
+
+    const rows = [
+      ['Annual',    '1× per year',         annual],
+      ['Semi-annual','2× per year',         annual/2],
+      ['Quarterly', '4× per year',          annual/4],
+      ['Monthly',   '12× per year',         monthly],
+      ['Semi-monthly','24× per year',       annual/24],
+      ['Bi-weekly', 'Every 2 weeks (26×)',  biweekly],
+      ['Weekly',    '52× per year',         weekly],
+      ['Daily',     `${days} working days`, daily],
+      ['Hourly',    `${days}×${hrs} hrs`,   hourly],
+    ];
+
+    document.getElementById('freq-body').innerHTML = rows.map(([f,p,v]) =>
+      `<tr><td>${f}</td><td style="color:var(--clr-text-muted);font-size:13px">${p}</td><td class="amt">${v<100?'₹'+v.toFixed(2):fmt(v)}</td></tr>`
+    ).join('');
+    document.getElementById('result-card').style.display='block';
+  }
+</script>
+</body></html>

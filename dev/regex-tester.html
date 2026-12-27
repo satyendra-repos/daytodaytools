@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free online Regex Tester — test regular expressions with live match highlighting, group capture, and flag support.">
+  <title>Regex Tester — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .rx-match  { background:#fef08a; color:#713f12; border-radius:2px; padding:0 1px; }
+    .rx-match:hover { outline:2px solid #d97706; }
+    .flag-btn  { padding:4px 10px; border:1.5px solid var(--clr-border); border-radius:20px; font-size:12px; font-weight:700; cursor:pointer; background:var(--clr-surface); color:var(--clr-text-muted); font-family:var(--font); transition:all .15s; user-select:none; }
+    .flag-btn.on { border-color:var(--clr-primary); background:rgba(99,102,241,.09); color:var(--clr-primary); }
+    .match-row { padding:7px 12px; border-radius:var(--radius); font-family:monospace; font-size:13px; margin-bottom:5px; background:var(--clr-bg); border:1px solid var(--clr-border); }
+    .match-row-idx { font-size:11px; color:var(--clr-text-muted); margin-bottom:2px; }
+    .match-row-val { color:var(--clr-primary); font-weight:600; }
+    .match-row-pos { font-size:11px; color:var(--clr-text-light); margin-top:2px; }
+  </style>
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb">
+    <a href="../index.html">Home</a><span class="bc-sep">›</span>
+    <a href="../index.html#dev-tools">Developer Tools</a><span class="bc-sep">›</span>
+    <span aria-current="page">Regex Tester</span>
+  </nav>
+  <div class="page-hd">
+    <h1>✦ Regex Tester</h1>
+    <p>Build and test regular expressions in real time. Matches are highlighted inline with group capture details.</p>
+  </div>
+
+  <!-- Pattern + flags -->
+  <div class="card">
+    <div class="form-row">
+      <label class="form-label" for="pattern">Regular Expression</label>
+      <div style="display:flex;align-items:stretch;gap:0">
+        <span style="padding:10px 12px;background:var(--clr-bg);border:1px solid var(--clr-border);border-right:none;border-radius:var(--radius) 0 0 var(--radius);font-family:monospace;color:var(--clr-text-muted);display:flex;align-items:center">/</span>
+        <input type="text" id="pattern" class="form-control" style="border-radius:0;font-family:monospace" placeholder="e.g. \b\w+@\w+\.\w+\b" oninput="run()">
+        <span style="padding:10px 12px;background:var(--clr-bg);border:1px solid var(--clr-border);border-left:none;border-radius:0 var(--radius) var(--radius) 0;font-family:monospace;color:var(--clr-text-muted);display:flex;align-items:center">/</span>
+      </div>
+    </div>
+    <div class="form-row" style="margin-bottom:0">
+      <label class="form-label">Flags</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="flag-btn on" id="flag-g"  onclick="toggleFlag('g')"  title="Global — find all matches">g &nbsp;global</button>
+        <button class="flag-btn"    id="flag-i"  onclick="toggleFlag('i')"  title="Case insensitive">i &nbsp;insensitive</button>
+        <button class="flag-btn"    id="flag-m"  onclick="toggleFlag('m')"  title="Multiline — ^ and $ match line boundaries">m &nbsp;multiline</button>
+        <button class="flag-btn"    id="flag-s"  onclick="toggleFlag('s')"  title="Dotall — dot matches newline">s &nbsp;dotall</button>
+        <button class="flag-btn"    id="flag-u"  onclick="toggleFlag('u')"  title="Unicode mode">u &nbsp;unicode</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Test string + live highlights -->
+  <div class="card mt-16">
+    <div class="form-row">
+      <label class="form-label" for="test-str">Test String</label>
+      <textarea id="test-str" class="form-control" rows="6" style="font-family:monospace;font-size:13px" placeholder="Enter the string to test your regex against…" oninput="run()"></textarea>
+    </div>
+    <div id="highlight-wrap" style="display:none;margin-top:12px">
+      <div class="form-label">Highlighted Matches</div>
+      <div id="highlighted" style="font-family:monospace;font-size:13px;padding:12px 14px;background:var(--clr-bg);border:1px solid var(--clr-border);border-radius:var(--radius);white-space:pre-wrap;word-break:break-word;line-height:1.8"></div>
+    </div>
+    <div id="status" class="dev-status"></div>
+  </div>
+
+  <!-- Match list -->
+  <div class="card mt-16" id="matches-card" style="display:none">
+    <div class="card-title" id="matches-title">Matches</div>
+    <div id="matches-list"></div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget">
+    <h3>Quick Reference</h3>
+    <div style="font-family:monospace;font-size:12px;line-height:2;color:var(--clr-text-muted)">
+      <div><code style="color:var(--clr-primary)">\d</code> digit · <code style="color:var(--clr-primary)">\w</code> word char</div>
+      <div><code style="color:var(--clr-primary)">\s</code> whitespace · <code style="color:var(--clr-primary)">.</code> any char</div>
+      <div><code style="color:var(--clr-primary)">^</code> start · <code style="color:var(--clr-primary)">$</code> end</div>
+      <div><code style="color:var(--clr-primary)">*</code> 0+ · <code style="color:var(--clr-primary)">+</code> 1+ · <code style="color:var(--clr-primary)">?</code> 0–1</div>
+      <div><code style="color:var(--clr-primary)">(abc)</code> group · <code style="color:var(--clr-primary)">[a-z]</code> set</div>
+      <div><code style="color:var(--clr-primary)">{n,m}</code> quantifier</div>
+    </div>
+  </div>
+  <div class="side-widget">
+    <h3>Related Tools</h3>
+    <div class="side-links">
+      <a href="json-validator.html"><span class="li">✓</span> JSON Validator</a>
+      <a href="sql-formatter.html"><span class="li">⊞</span> SQL Formatter</a>
+      <a href="jwt-decoder.html"><span class="li">🔑</span> JWT Decoder</a>
+    </div>
+  </div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  const activeFlags = new Set(['g']);
+
+  function toggleFlag(f) {
+    activeFlags.has(f) ? activeFlags.delete(f) : activeFlags.add(f);
+    document.getElementById('flag-'+f).classList.toggle('on', activeFlags.has(f));
+    run();
+  }
+
+  function run() {
+    const pat = document.getElementById('pattern').value;
+    const str = document.getElementById('test-str').value;
+    const statusEl = document.getElementById('status');
+    const matchesCard = document.getElementById('matches-card');
+    const hlWrap = document.getElementById('highlight-wrap');
+
+    if (!pat) {
+      statusEl.className = 'dev-status'; statusEl.textContent = '';
+      hlWrap.style.display = 'none'; matchesCard.style.display = 'none';
+      return;
+    }
+
+    let regex;
+    try {
+      regex = new RegExp(pat, [...activeFlags].join(''));
+    } catch(e) {
+      statusEl.className = 'dev-status err'; statusEl.textContent = '❌ ' + e.message;
+      hlWrap.style.display = 'none'; matchesCard.style.display = 'none';
+      return;
+    }
+
+    if (!str) {
+      statusEl.className = 'dev-status info'; statusEl.textContent = 'ℹ Pattern is valid — enter a test string to find matches.';
+      hlWrap.style.display = 'none'; matchesCard.style.display = 'none';
+      return;
+    }
+
+    // Find matches
+    const gRegex = new RegExp(pat, ([...activeFlags].includes('g') ? [...activeFlags] : [...activeFlags, 'g']).join(''));
+    const matches = [...str.matchAll(gRegex)];
+
+    if (!matches.length) {
+      statusEl.className = 'dev-status info'; statusEl.textContent = 'ℹ No matches found.';
+      hlWrap.style.display = 'none'; matchesCard.style.display = 'none';
+      return;
+    }
+
+    // Status
+    statusEl.className = 'dev-status ok';
+    statusEl.textContent = `✅ ${matches.length} match${matches.length > 1 ? 'es' : ''} found`;
+
+    // Highlighted text
+    hlWrap.style.display = 'block';
+    let hl = '', last = 0;
+    matches.forEach(m => {
+      hl += esc(str.substring(last, m.index));
+      hl += `<mark class="rx-match" title="Match: ${esc(m[0])}">${esc(m[0])}</mark>`;
+      last = m.index + m[0].length;
+    });
+    hl += esc(str.substring(last));
+    document.getElementById('highlighted').innerHTML = hl;
+
+    // Match list
+    matchesCard.style.display = 'block';
+    document.getElementById('matches-title').textContent = `${matches.length} Match${matches.length>1?'es':''}`;
+    const list = document.getElementById('matches-list');
+    list.innerHTML = matches.slice(0, 100).map((m, i) => {
+      const groups = m.slice(1).length
+        ? m.slice(1).map((g, gi) => `<div style="font-size:11px;color:#94a3b8;margin-top:3px">Group ${gi+1}: <span style="color:#a78bfa">${esc(g ?? '(undefined)')}</span></div>`).join('')
+        : '';
+      return `<div class="match-row">
+        <div class="match-row-idx">Match ${i+1}</div>
+        <div class="match-row-val">"${esc(m[0])}"</div>
+        <div class="match-row-pos">Position ${m.index}–${m.index + m[0].length - 1} · length ${m[0].length}</div>
+        ${groups}
+      </div>`;
+    }).join('');
+    if (matches.length > 100) list.innerHTML += `<div style="font-size:13px;color:var(--clr-text-muted);padding:8px">… and ${matches.length - 100} more matches</div>`;
+  }
+
+  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+</script>
+</body></html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Timestamp Converter — convert Unix timestamps to human-readable dates and vice-versa, with multiple format outputs.">
+  <title>Timestamp Converter — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb">
+    <a href="../index.html">Home</a><span class="bc-sep">›</span>
+    <a href="../index.html#dev-tools">Developer Tools</a><span class="bc-sep">›</span>
+    <span aria-current="page">Timestamp Converter</span>
+  </nav>
+  <div class="page-hd">
+    <h1>🕐 Timestamp Converter</h1>
+    <p>Convert Unix timestamps to human-readable dates and back, in multiple formats and timezones.</p>
+  </div>
+
+  <div class="dev-tabs">
+    <button class="dev-tab active" id="tab-ts" onclick="switchTab('ts')">Timestamp → Date</button>
+    <button class="dev-tab"        id="tab-dt" onclick="switchTab('dt')">Date → Timestamp</button>
+  </div>
+
+  <!-- Timestamp → Date -->
+  <div id="pane-ts">
+    <div class="card">
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label" for="ts-input">Unix Timestamp</label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <input type="text" id="ts-input" class="form-control" style="font-family:monospace;max-width:280px"
+                 placeholder="e.g. 1700000000" oninput="convertTS()">
+          <button class="btn btn-secondary btn-sm" onclick="useNow()">Use Now</button>
+          <label class="check-label">
+            <input type="checkbox" id="ts-ms"> Milliseconds
+          </label>
+        </div>
+      </div>
+      <div id="ts-status" class="dev-status"></div>
+    </div>
+
+    <div class="card mt-16" id="ts-results" style="display:none">
+      <div class="card-title">Conversion Results</div>
+      <div id="ts-rows"></div>
+    </div>
+  </div>
+
+  <!-- Date → Timestamp -->
+  <div id="pane-dt" style="display:none">
+    <div class="card">
+      <div class="form-row">
+        <label class="form-label" for="dt-input">Date &amp; Time</label>
+        <input type="datetime-local" id="dt-input" class="form-control" style="max-width:280px" oninput="convertDT()">
+      </div>
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label">Timezone</label>
+        <div class="tab-toggle" style="max-width:240px">
+          <button class="tab-toggle-btn active" id="tz-local"  onclick="setTZ('local')">Local</button>
+          <button class="tab-toggle-btn"        id="tz-utc"    onclick="setTZ('utc')">UTC</button>
+        </div>
+      </div>
+      <div id="dt-status" class="dev-status"></div>
+    </div>
+
+    <div class="card mt-16" id="dt-results" style="display:none">
+      <div class="card-title">Timestamps</div>
+      <div id="dt-rows"></div>
+    </div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget">
+    <h3>Current Time</h3>
+    <div style="font-family:monospace;font-size:13px;color:var(--clr-text-muted)">
+      <div id="live-ts" style="font-size:16px;font-weight:700;color:var(--clr-primary)">—</div>
+      <div id="live-dt" style="font-size:12px;margin-top:4px">—</div>
+    </div>
+  </div>
+  <div class="side-widget">
+    <h3>Related Tools</h3>
+    <div class="side-links">
+      <a href="cron-generator.html"><span class="li">⏰</span> Cron Generator</a>
+      <a href="uuid-generator.html"><span class="li">⚡</span> UUID Generator</a>
+      <a href="json-formatter.html"><span class="li">{ }</span> JSON Formatter</a>
+    </div>
+  </div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  let tzMode = 'local';
+
+  function switchTab(t) {
+    ['ts','dt'].forEach(x=>{
+      document.getElementById('tab-'+x).classList.toggle('active',x===t);
+      document.getElementById('pane-'+x).style.display = x===t ? 'block' : 'none';
+    });
+  }
+
+  function setTZ(mode) {
+    tzMode = mode;
+    ['local','utc'].forEach(x=>document.getElementById('tz-'+x).classList.toggle('active',x===mode));
+    convertDT();
+  }
+
+  function useNow() {
+    document.getElementById('ts-input').value = Math.floor(Date.now()/1000);
+    convertTS();
+  }
+
+  function convertTS() {
+    const raw = document.getElementById('ts-input').value.trim();
+    if (!raw) { document.getElementById('ts-results').style.display='none'; return; }
+
+    const isMs = document.getElementById('ts-ms').checked || raw.length >= 13;
+    const ms   = isMs ? parseInt(raw) : parseInt(raw) * 1000;
+    const d    = new Date(ms);
+
+    if (isNaN(d.getTime())) {
+      const el=document.getElementById('ts-status');el.className='dev-status err';el.textContent='❌ Invalid timestamp';return;
+    }
+
+    const el=document.getElementById('ts-status');el.className='dev-status ok';
+    el.textContent=`✅ Valid timestamp — ${isMs?'milliseconds':'seconds'}`;
+
+    const rows = [
+      ['Unix (seconds)',    Math.floor(ms/1000).toString()],
+      ['Unix (ms)',         ms.toString()],
+      ['UTC',              d.toUTCString()],
+      ['ISO 8601',         d.toISOString()],
+      ['Local Date/Time',  d.toLocaleString()],
+      ['Local Date',       d.toLocaleDateString()],
+      ['Local Time',       d.toLocaleTimeString()],
+      ['Relative',         relativeTime(d)],
+      ['Year',             d.getFullYear().toString()],
+      ['Month',            (d.getMonth()+1).toString().padStart(2,'0')],
+      ['Day',              d.getDate().toString().padStart(2,'0')],
+      ['Hour (local)',     d.getHours().toString().padStart(2,'0')],
+      ['Minute',           d.getMinutes().toString().padStart(2,'0')],
+      ['Second',           d.getSeconds().toString().padStart(2,'0')],
+      ['Day of Week',      ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()]],
+    ];
+
+    document.getElementById('ts-rows').innerHTML = rows.map(([l,v])=>tsRow(l,v)).join('');
+    document.getElementById('ts-results').style.display='block';
+  }
+
+  function convertDT() {
+    const val = document.getElementById('dt-input').value;
+    if (!val) { document.getElementById('dt-results').style.display='none'; return; }
+
+    let ms;
+    if (tzMode === 'utc') {
+      ms = new Date(val + 'Z').getTime();
+    } else {
+      ms = new Date(val).getTime();
+    }
+
+    if (isNaN(ms)) return;
+
+    const el=document.getElementById('dt-status');el.className='dev-status ok';el.textContent='✅ Converted';
+
+    document.getElementById('dt-rows').innerHTML = [
+      ['Unix (seconds)',  Math.floor(ms/1000).toString()],
+      ['Unix (ms)',       ms.toString()],
+      ['ISO 8601 UTC',   new Date(ms).toISOString()],
+      ['Human-readable', new Date(ms).toUTCString()],
+    ].map(([l,v])=>tsRow(l,v)).join('');
+    document.getElementById('dt-results').style.display='block';
+  }
+
+  function tsRow(label, value) {
+    return `<div class="ts-row">
+      <span class="ts-lbl">${label}</span>
+      <span class="ts-val">${value}</span>
+      <button onclick="navigator.clipboard.writeText('${value.replace(/'/g,"\\'")}')" style="background:none;border:1px solid var(--clr-border);border-radius:5px;padding:3px 8px;font-size:11px;cursor:pointer;color:var(--clr-text-muted);font-family:var(--font);flex-shrink:0">Copy</button>
+    </div>`;
+  }
+
+  function relativeTime(d) {
+    const diff = Date.now() - d.getTime(), abs = Math.abs(diff), f = diff < 0 ? 'in ' : '';
+    const suf  = diff < 0 ? '' : ' ago';
+    const s = abs/1000, m=s/60, h=m/60, day=h/24, mo=day/30, yr=day/365;
+    let str = s<60?`${Math.round(s)} sec`:m<60?`${Math.round(m)} min`:h<24?`${Math.round(h)} hr`:day<30?`${Math.round(day)} day${Math.round(day)!==1?'s':''}`:mo<12?`${Math.round(mo)} month${Math.round(mo)!==1?'s':''}`:` ${yr.toFixed(1)} year${parseFloat(yr.toFixed(1))!==1?'s':''}`;
+    return f + str.trim() + suf;
+  }
+
+  /* Live clock */
+  function updateClock() {
+    const now = Date.now();
+    document.getElementById('live-ts').textContent = Math.floor(now/1000);
+    document.getElementById('live-dt').textContent = new Date(now).toLocaleString();
+  }
+  updateClock(); setInterval(updateClock, 1000);
+
+  /* Init datetime-local with current time */
+  const now = new Date();
+  now.setSeconds(0,0);
+  document.getElementById('dt-input').value = now.toISOString().slice(0,16);
+</script>
+</body></html>

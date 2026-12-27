@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Data Comparison Tool — compare two datasets or periods side-by-side, with absolute difference, percentage change, and variance analysis.">
+  <title>Data Comparison Tool — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb"><a href="../index.html">Home</a><span class="bc-sep">›</span><a href="../index.html#bi-tools">BI &amp; Analytics</a><span class="bc-sep">›</span><span>Data Comparison</span></nav>
+  <div class="page-hd"><h1>↔ Data Comparison Tool</h1><p>Compare two datasets or periods side-by-side. Get absolute change, % change, variance, and summary statistics.</p></div>
+
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Dataset A Label</label>
+        <input type="text" id="label-a" class="form-control" value="Period A" placeholder="e.g. Q1 2024"></div>
+      <div class="form-row" style="margin-bottom:0"><label class="form-label">Dataset B Label</label>
+        <input type="text" id="label-b" class="form-control" value="Period B" placeholder="e.g. Q2 2024"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div>
+        <div class="form-label" style="margin-bottom:6px">Dataset A — one metric per row: <code>Label, Value</code></div>
+        <textarea id="data-a" class="form-control code-area" rows="8" placeholder="Revenue, 85000&#10;New Customers, 120&#10;Avg Deal Size, 708&#10;Win Rate, 32&#10;Churn Rate, 2.5" style="height:180px"></textarea>
+      </div>
+      <div>
+        <div class="form-label" style="margin-bottom:6px">Dataset B — same labels in the same order</div>
+        <textarea id="data-b" class="form-control code-area" rows="8" placeholder="Revenue, 98000&#10;New Customers, 145&#10;Avg Deal Size, 676&#10;Win Rate, 35&#10;Churn Rate, 2.1" style="height:180px"></textarea>
+      </div>
+    </div>
+    <div class="form-row mt-16" style="margin-bottom:0"><label class="form-label">Value Format</label>
+      <select id="fmt-type" class="form-control">
+        <option value="number">Number</option>
+        <option value="currency">Currency ($)</option>
+        <option value="percent">Percentage (%)</option>
+      </select></div>
+    <button class="btn btn-primary mt-16" onclick="compare()">Compare Datasets</button>
+  </div>
+
+  <div id="result" style="display:none">
+    <div class="fin-stats mt-16" id="stats"></div>
+    <div class="card mt-16">
+      <div class="card-title">Comparison Table</div>
+      <div class="table-scroll">
+        <table class="salary-table"><thead><tr>
+          <th>Metric</th><th class="amt" id="th-a">A</th><th class="amt" id="th-b">B</th>
+          <th class="amt">Change</th><th class="amt">% Change</th><th>Direction</th>
+        </tr></thead><tbody id="compare-table"></tbody></table>
+      </div>
+    </div>
+    <div class="card mt-16">
+      <div class="card-title">Summary Statistics</div>
+      <div class="table-scroll">
+        <table class="salary-table"><thead><tr><th>Stat</th><th class="amt" id="sum-th-a">A</th><th class="amt" id="sum-th-b">B</th></tr></thead>
+        <tbody id="summary-table"></tbody></table>
+      </div>
+    </div>
+  </div>
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget"><h3>Use Cases</h3>
+    <div style="font-size:13px;color:var(--clr-text-muted);line-height:1.8">
+      • Month vs month KPIs<br>
+      • A/B test results<br>
+      • Budget vs actuals<br>
+      • Team performance<br>
+      • Before/after campaigns
+    </div>
+  </div>
+  <div class="side-widget"><h3>Related Tools</h3><div class="side-links">
+    <a href="pareto-analysis.html"><span class="li">📉</span> Pareto Analysis</a>
+    <a href="csv-analyzer.html"><span class="li">📋</span> CSV Analyzer</a>
+    <a href="revenue-growth.html"><span class="li">📈</span> Revenue Growth</a>
+    <a href="kpi-dashboard.html"><span class="li">📊</span> KPI Dashboard</a>
+  </div></div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  function compare() {
+    const la = document.getElementById('label-a').value.trim() || 'A';
+    const lb = document.getElementById('label-b').value.trim() || 'B';
+    const fmtType = document.getElementById('fmt-type').value;
+
+    function parse(id) {
+      return document.getElementById(id).value.trim().split('\n').filter(l=>l.trim()).map(l=>{
+        const p=l.split(','); const val=parseFloat(p[p.length-1]);
+        return { label:p.slice(0,-1).join(',').trim(), val };
+      }).filter(d=>d.label&&!isNaN(d.val));
+    }
+    const a = parse('data-a'), b = parse('data-b');
+    if (!a.length || !b.length) { alert('Enter data in both datasets.'); return; }
+    const len = Math.min(a.length, b.length);
+
+    function fmt(v) {
+      if (fmtType==='currency') return '$'+v.toLocaleString('en-US',{maximumFractionDigits:2});
+      if (fmtType==='percent') return v.toFixed(2)+'%';
+      return v.toLocaleString('en-US',{maximumFractionDigits:2});
+    }
+
+    // Summary stats
+    const aVals = a.slice(0,len).map(d=>d.val), bVals = b.slice(0,len).map(d=>d.val);
+    const avg = arr => arr.reduce((s,v)=>s+v,0)/arr.length;
+    const aAvg=avg(aVals), bAvg=avg(bVals);
+    const aSum=aVals.reduce((s,v)=>s+v,0), bSum=bVals.reduce((s,v)=>s+v,0);
+    const aMax=Math.max(...aVals), bMax=Math.max(...bVals);
+    const aMin=Math.min(...aVals), bMin=Math.min(...bVals);
+
+    let improved=0, declined=0, unchanged=0;
+    document.getElementById('th-a').textContent = la;
+    document.getElementById('th-b').textContent = lb;
+    document.getElementById('sum-th-a').textContent = la;
+    document.getElementById('sum-th-b').textContent = lb;
+
+    document.getElementById('compare-table').innerHTML = a.slice(0,len).map((row,i) => {
+      const av=row.val, bv=b[i].val, diff=bv-av, pct=av!==0?(diff/Math.abs(av))*100:0;
+      if (diff>0) improved++; else if (diff<0) declined++; else unchanged++;
+      const dir = diff>0?'↑':'↓';
+      const col = diff>0?'var(--clr-success)':'var(--clr-danger)';
+      return `<tr>
+        <td>${row.label}</td>
+        <td class="amt">${fmt(av)}</td>
+        <td class="amt">${fmt(bv)}</td>
+        <td class="amt" style="color:${diff===0?'inherit':col}">${diff>=0?'+':''}${fmt(diff)}</td>
+        <td class="amt" style="color:${diff===0?'inherit':col};font-weight:600">${diff>=0?'+':''}${pct.toFixed(2)}%</td>
+        <td><span style="font-size:16px;color:${diff===0?'var(--clr-text-muted)':col}">${diff===0?'→':dir}</span></td>
+      </tr>`;
+    }).join('');
+
+    document.getElementById('summary-table').innerHTML = [
+      ['Sum',      fmt(aSum),  fmt(bSum)],
+      ['Average',  fmt(aAvg),  fmt(bAvg)],
+      ['Min',      fmt(aMin),  fmt(bMin)],
+      ['Max',      fmt(aMax),  fmt(bMax)],
+    ].map(([m,av,bv])=>`<tr><td>${m}</td><td class="amt">${av}</td><td class="amt">${bv}</td></tr>`).join('');
+
+    const totalChange = aSum!==0 ? ((bSum-aSum)/Math.abs(aSum))*100 : 0;
+    document.getElementById('stats').innerHTML = `
+      <div class="fin-stat primary"><div class="fin-stat-val">${len}</div><div class="fin-stat-lbl">Metrics Compared</div></div>
+      <div class="fin-stat success"><div class="fin-stat-val">${improved}</div><div class="fin-stat-lbl">Improved ↑</div></div>
+      <div class="fin-stat danger"><div class="fin-stat-val">${declined}</div><div class="fin-stat-lbl">Declined ↓</div></div>
+      <div class="fin-stat ${totalChange>=0?'success':'danger'}"><div class="fin-stat-val">${totalChange>=0?'+':''}${totalChange.toFixed(1)}%</div><div class="fin-stat-lbl">Total Change</div></div>`;
+
+    document.getElementById('result').style.display = 'block';
+  }
+</script>
+</body></html>

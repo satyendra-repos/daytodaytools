@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Cron Expression Generator — visually build cron schedules and get a human-readable description instantly.">
+  <title>Cron Expression Generator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb">
+    <a href="../index.html">Home</a><span class="bc-sep">›</span>
+    <a href="../index.html#dev-tools">Developer Tools</a><span class="bc-sep">›</span>
+    <span aria-current="page">Cron Generator</span>
+  </nav>
+  <div class="page-hd">
+    <h1>⏰ Cron Expression Generator</h1>
+    <p>Build cron schedules visually and get the expression + a plain-English description.</p>
+  </div>
+
+  <!-- Presets -->
+  <div class="card">
+    <div class="card-title">Quick Presets</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <button class="btn btn-secondary btn-sm" onclick="preset('* * * * *')">Every Minute</button>
+      <button class="btn btn-secondary btn-sm" onclick="preset('0 * * * *')">Every Hour</button>
+      <button class="btn btn-secondary btn-sm" onclick="preset('0 0 * * *')">Daily Midnight</button>
+      <button class="btn btn-secondary btn-sm" onclick="preset('0 9 * * *')">Daily 9am</button>
+      <button class="btn btn-secondary btn-sm" onclick="preset('0 0 * * 0')">Weekly Sunday</button>
+      <button class="btn btn-secondary btn-sm" onclick="preset('0 9 * * 1-5')">Weekdays 9am</button>
+      <button class="btn btn-secondary btn-sm" onclick="preset('0 0 1 * *')">Monthly 1st</button>
+      <button class="btn btn-secondary btn-sm" onclick="preset('*/5 * * * *')">Every 5 min</button>
+      <button class="btn btn-secondary btn-sm" onclick="preset('*/15 * * * *')">Every 15 min</button>
+      <button class="btn btn-secondary btn-sm" onclick="preset('0 0 1 1 *')">Yearly (Jan 1st)</button>
+    </div>
+  </div>
+
+  <!-- Field builders -->
+  <div class="card mt-16">
+    <div class="card-title">Configure Fields</div>
+    <div class="cron-grid" id="cron-grid"></div>
+  </div>
+
+  <!-- Manual override -->
+  <div class="card mt-16">
+    <div class="card-title">Expression</div>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <input type="text" id="cron-expr" class="form-control" style="font-family:monospace;font-size:16px;font-weight:700;max-width:300px" value="* * * * *" oninput="parseManual()">
+      <button class="btn btn-secondary btn-sm" onclick="copyExpr()">📋 Copy</button>
+      <button class="btn btn-ghost btn-sm" onclick="preset('* * * * *')">↺ Reset</button>
+    </div>
+    <div id="cron-desc" class="dev-status info" style="margin-top:14px;font-size:16px;font-weight:600"></div>
+    <div id="next-runs" style="margin-top:12px"></div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget">
+    <h3>Cron Format</h3>
+    <div style="font-family:monospace;font-size:12px;line-height:2.2;color:var(--clr-text-muted)">
+      <div><code style="color:var(--clr-primary);font-size:14px">* * * * *</code></div>
+      <div>│ │ │ │ └ weekday (0–6)</div>
+      <div>│ │ │ └── month (1–12)</div>
+      <div>│ │ └───── day (1–31)</div>
+      <div>│ └──────── hour (0–23)</div>
+      <div>└─────────── minute (0–59)</div>
+      <div style="margin-top:8px"><code style="color:var(--clr-primary)">*</code> every · <code style="color:var(--clr-primary)">*/n</code> step</div>
+      <div><code style="color:var(--clr-primary)">n-m</code> range · <code style="color:var(--clr-primary)">a,b</code> list</div>
+    </div>
+  </div>
+  <div class="side-widget">
+    <h3>Related Tools</h3>
+    <div class="side-links">
+      <a href="uuid-generator.html"><span class="li">⚡</span> UUID Generator</a>
+      <a href="timestamp-converter.html"><span class="li">🕐</span> Timestamp Converter</a>
+      <a href="sql-query-builder.html"><span class="li">⊞</span> SQL Query Builder</a>
+    </div>
+  </div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  const FIELDS = [
+    { id:'min', label:'Minute',    min:0,  max:59,  names:null },
+    { id:'hr',  label:'Hour',      min:0,  max:23,  names:null },
+    { id:'dom', label:'Day (Month)',min:1, max:31,  names:null },
+    { id:'mon', label:'Month',     min:1,  max:12,
+      names:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] },
+    { id:'dow', label:'Weekday',   min:0,  max:6,
+      names:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] }
+  ];
+
+  const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const DOW_NAMES   = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+  /* ---- Build UI ---- */
+  function buildUI() {
+    const grid = document.getElementById('cron-grid');
+    grid.innerHTML = FIELDS.map(f => `
+      <div class="cron-cell">
+        <label>${f.label}</label>
+        <select id="type-${f.id}" class="form-control" onchange="onTypeChange('${f.id}')" style="font-size:12px;padding:6px 8px">
+          <option value="every">Every</option>
+          <option value="specific">Specific</option>
+          <option value="range">Range</option>
+          <option value="step">Step</option>
+          <option value="list">List</option>
+        </select>
+        <div id="val-${f.id}" style="margin-top:6px"></div>
+      </div>`).join('');
+    FIELDS.forEach(f => onTypeChange(f.id));
+  }
+
+  function onTypeChange(id) {
+    const f    = FIELDS.find(x => x.id === id);
+    const type = document.getElementById('type-'+id).value;
+    const wrap = document.getElementById('val-'+id);
+    const inp  = (ph, extra='') => `<input type="text" id="v-${id}" class="form-control" style="font-size:12px;padding:6px 8px;text-align:center" placeholder="${ph}" oninput="genExpr()" ${extra}>`;
+    const sel  = (mn, mx, sfx='') => `<select id="v-${id}" class="form-control" style="font-size:12px;padding:6px 8px" onchange="genExpr()">`
+      + Array.from({length: mx-mn+1}, (_,i) => {
+          const v = mn+i;
+          const lbl = sfx ? `${v} (${sfx[i]})` : v;
+          return `<option value="${v}">${lbl}</option>`;
+        }).join('') + '</select>';
+
+    if (type === 'every')    wrap.innerHTML = `<div style="text-align:center;padding:8px 0;font-weight:700;color:var(--clr-primary);font-family:monospace;font-size:16px">*</div>`;
+    else if (type === 'specific') wrap.innerHTML = f.names ? sel(f.min, f.max, f.names) : inp(`${f.min}–${f.max}`);
+    else if (type === 'range') wrap.innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:4px;align-items:center">
+        ${f.names ? sel(f.min, f.max, f.names).replace('id="v-'+id+'"','id="v-'+id+'-from"') : inp(`${f.min}`, 'id="v-'+id+'-from" style="font-size:12px;padding:6px 8px;text-align:center"').replace('id="v-'+id+'"','id="v-'+id+'-from"')}
+        <span style="text-align:center;font-weight:700;color:var(--clr-text-muted)">–</span>
+        ${f.names ? sel(f.min, f.max, f.names).replace('id="v-'+id+'"','id="v-'+id+'-to"') : inp(`${f.max}`, 'id="v-'+id+'-to" style="font-size:12px;padding:6px 8px;text-align:center"').replace('id="v-'+id+'"','id="v-'+id+'-to"')}
+      </div>`;
+    else if (type === 'step')  wrap.innerHTML = inp(`e.g. 5`, 'style="font-size:12px;padding:6px 8px;text-align:center"').replace('placeholder="e.g. 5"','placeholder="every n"');
+    else if (type === 'list')  wrap.innerHTML = inp(`e.g. 1,15,30`);
+
+    genExpr();
+  }
+
+  function fieldValue(id) {
+    const type = document.getElementById('type-'+id).value;
+    if (type === 'every') return '*';
+    if (type === 'specific') {
+      const el = document.getElementById('v-'+id);
+      return el ? el.value : '*';
+    }
+    if (type === 'range') {
+      const from = document.getElementById('v-'+id+'-from')?.value || '0';
+      const to   = document.getElementById('v-'+id+'-to')?.value   || '0';
+      return `${from}-${to}`;
+    }
+    if (type === 'step') {
+      const v = document.getElementById('v-'+id)?.value || '1';
+      return `*/${v}`;
+    }
+    if (type === 'list') {
+      return document.getElementById('v-'+id)?.value || '*';
+    }
+    return '*';
+  }
+
+  function genExpr() {
+    const expr = FIELDS.map(f => fieldValue(f.id)).join(' ');
+    document.getElementById('cron-expr').value = expr;
+    updateDesc(expr);
+  }
+
+  function preset(expr) {
+    document.getElementById('cron-expr').value = expr;
+    parseManual();
+  }
+
+  function parseManual() {
+    const expr = document.getElementById('cron-expr').value.trim();
+    const parts = expr.split(/\s+/);
+    if (parts.length !== 5) {
+      document.getElementById('cron-desc').textContent = '⚠ Cron expression must have exactly 5 fields';
+      document.getElementById('cron-desc').className = 'dev-status err';
+      return;
+    }
+    // Update field selectors to match (best-effort)
+    parts.forEach((p, i) => {
+      const f = FIELDS[i];
+      const selEl = document.getElementById('type-'+f.id);
+      if (!selEl) return;
+      if (p === '*')           { selEl.value = 'every'; }
+      else if (/^\*\/\d+$/.test(p)) { selEl.value = 'step'; }
+      else if (/^\d+-\d+$/.test(p)) { selEl.value = 'range'; }
+      else if (/,/.test(p))   { selEl.value = 'list'; }
+      else                     { selEl.value = 'specific'; }
+      onTypeChange(f.id);
+    });
+    updateDesc(parts.join(' '));
+  }
+
+  function updateDesc(expr) {
+    const parts = expr.trim().split(/\s+/);
+    if (parts.length !== 5) return;
+    const [min, hr, dom, mon, dow] = parts;
+
+    let desc = describe(min, hr, dom, mon, dow);
+    document.getElementById('cron-desc').textContent = desc;
+    document.getElementById('cron-desc').className = 'dev-status ok';
+  }
+
+  function describe(min, hr, dom, mon, dow) {
+    let time = '';
+    if (min === '*' && hr === '*')      time = 'every minute';
+    else if (min.startsWith('*/'))      time = `every ${min.slice(2)} minutes`;
+    else if (hr === '*')                time = `at minute ${min} of every hour`;
+    else if (min === '0')               time = `at ${hr.padStart(2,'0')}:00`;
+    else                                time = `at ${hr.padStart(2,'0')}:${min.padStart(2,'0')}`;
+
+    let dayPart = '';
+    if (dom !== '*' && dow !== '*')     dayPart = ` on day ${dom} of the month and ${describeDow(dow)}`;
+    else if (dom !== '*')               dayPart = ` on day ${dom} of the month`;
+    else if (dow !== '*')               dayPart = ` on ${describeDow(dow)}`;
+
+    let monthPart = mon !== '*' ? ` in ${describeMon(mon)}` : '';
+    return `Runs ${time}${dayPart}${monthPart}.`;
+  }
+
+  function describeDow(v) {
+    if (v === '1-5') return 'weekdays (Mon–Fri)';
+    if (v === '6,0' || v === '0,6') return 'weekends';
+    if (/^\d+$/.test(v)) return DOW_NAMES[parseInt(v)] || v;
+    if (/^\d+-\d+$/.test(v)) {
+      const [a,b] = v.split('-').map(Number);
+      return `${DOW_NAMES[a] || a} through ${DOW_NAMES[b] || b}`;
+    }
+    return v;
+  }
+
+  function describeMon(v) {
+    if (/^\d+$/.test(v)) return MONTH_NAMES[parseInt(v)-1] || v;
+    if (/^\d+-\d+$/.test(v)) {
+      const [a,b] = v.split('-').map(Number);
+      return `${MONTH_NAMES[a-1]||a} through ${MONTH_NAMES[b-1]||b}`;
+    }
+    return v;
+  }
+
+  function copyExpr() {
+    const expr = document.getElementById('cron-expr').value;
+    navigator.clipboard.writeText(expr);
+  }
+
+  buildUI();
+  updateDesc('* * * * *');
+</script>
+</body></html>

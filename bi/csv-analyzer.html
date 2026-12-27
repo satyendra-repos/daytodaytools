@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free CSV Analyzer — paste or upload a CSV file to get instant statistics: row/column count, min, max, average, sum, median, and unique value counts.">
+  <title>CSV Analyzer — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb"><a href="../index.html">Home</a><span class="bc-sep">›</span><a href="../index.html#bi-tools">BI &amp; Analytics</a><span class="bc-sep">›</span><span>CSV Analyzer</span></nav>
+  <div class="page-hd"><h1>📋 CSV Analyzer</h1><p>Paste or upload a CSV file to get instant column statistics, data types, and a preview table — no server, all in-browser.</p></div>
+
+  <div class="card">
+    <div class="dev-tabs">
+      <button class="dev-tab active" onclick="switchInput('paste',this)">Paste CSV</button>
+      <button class="dev-tab" onclick="switchInput('upload',this)">Upload File</button>
+    </div>
+    <div id="pane-paste">
+      <textarea id="csv-text" class="form-control code-area" rows="8" placeholder="name,age,salary,department&#10;Alice,28,72000,Engineering&#10;Bob,34,85000,Marketing&#10;Carol,25,68000,Engineering&#10;Dave,41,120000,Executive" style="height:180px"></textarea>
+    </div>
+    <div id="pane-upload" style="display:none">
+      <label style="display:block;border:2px dashed var(--clr-border);border-radius:var(--radius-lg);padding:32px;text-align:center;cursor:pointer;color:var(--clr-text-muted)">
+        <input type="file" id="csv-file" accept=".csv,.tsv,.txt" style="display:none" onchange="loadFile()">
+        <div style="font-size:32px;margin-bottom:8px">📁</div>
+        <div>Click to choose CSV file or drag & drop</div>
+        <div style="font-size:12px;margin-top:4px" id="file-name">Supports .csv, .tsv, .txt</div>
+      </label>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:12px;align-items:center">
+      <div class="form-row" style="margin-bottom:0;flex:1"><label class="form-label">Delimiter</label>
+        <select id="delimiter" class="form-control">
+          <option value=",">Comma (,)</option>
+          <option value=";">Semicolon (;)</option>
+          <option value="\t">Tab</option>
+          <option value="|">Pipe (|)</option>
+        </select></div>
+      <div class="form-row" style="margin-bottom:0;flex:1"><label class="form-label">Preview rows</label>
+        <select id="preview-rows" class="form-control">
+          <option value="10">10</option><option value="25">25</option><option value="50">50</option>
+        </select></div>
+      <div style="padding-top:22px"><button class="btn btn-primary" onclick="analyze()">Analyze CSV</button></div>
+    </div>
+  </div>
+
+  <div id="result" style="display:none">
+    <div class="fin-stats mt-16" id="stats"></div>
+
+    <div class="card mt-16">
+      <div class="card-title">Column Statistics</div>
+      <div class="table-scroll">
+        <table class="salary-table"><thead><tr>
+          <th>Column</th><th>Type</th><th class="amt">Count</th><th class="amt">Unique</th>
+          <th class="amt">Min</th><th class="amt">Max</th><th class="amt">Average</th><th class="amt">Sum</th>
+        </tr></thead><tbody id="col-stats"></tbody></table>
+      </div>
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-title" id="preview-title">Preview</div>
+      <div class="table-scroll" id="preview-container"></div>
+    </div>
+  </div>
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget"><h3>Privacy Note</h3>
+    <div style="font-size:13px;color:var(--clr-text-muted);line-height:1.8">
+      ✅ All analysis runs entirely in your browser.<br>
+      Your CSV data is never uploaded to any server.
+    </div>
+  </div>
+  <div class="side-widget"><h3>Related Tools</h3><div class="side-links">
+    <a href="data-comparison.html"><span class="li">↔</span> Data Comparison</a>
+    <a href="pareto-analysis.html"><span class="li">📉</span> Pareto Analysis</a>
+    <a href="kpi-dashboard.html"><span class="li">📊</span> KPI Dashboard</a>
+    <a href="../dev/json-formatter.html"><span class="li">{ }</span> JSON Formatter</a>
+  </div></div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  let parsedRows = [], headers = [];
+
+  function switchInput(tab, btn) {
+    ['paste','upload'].forEach(t => document.getElementById('pane-'+t).style.display=t===tab?'block':'none');
+    btn.closest('.dev-tabs').querySelectorAll('.dev-tab').forEach((b,i)=>b.classList.toggle('active',['paste','upload'][i]===tab));
+  }
+
+  function loadFile() {
+    const f = document.getElementById('csv-file').files[0];
+    if (!f) return;
+    document.getElementById('file-name').textContent = f.name + ' (' + (f.size/1024).toFixed(1) + ' KB)';
+    const r = new FileReader();
+    r.onload = e => { document.getElementById('csv-text').value = e.target.result; analyze(); };
+    r.readAsText(f);
+  }
+
+  function parseCSV(text, delim) {
+    const lines = text.trim().split(/\r?\n/);
+    const d = delim === '\\t' ? '\t' : delim;
+    const splitLine = line => {
+      const res=[]; let cur='', inQ=false;
+      for (let i=0;i<line.length;i++) {
+        if (line[i]==='"' && !inQ) { inQ=true; continue; }
+        if (line[i]==='"' && inQ) { inQ=false; continue; }
+        if (line[i]===d && !inQ) { res.push(cur.trim()); cur=''; continue; }
+        cur+=line[i];
+      }
+      res.push(cur.trim());
+      return res;
+    };
+    return lines.map(splitLine);
+  }
+
+  function median(arr) {
+    const s=[...arr].sort((a,b)=>a-b), m=Math.floor(s.length/2);
+    return s.length%2===0?(s[m-1]+s[m])/2:s[m];
+  }
+
+  function analyze() {
+    const text  = document.getElementById('csv-text').value.trim();
+    const delim = document.getElementById('delimiter').value;
+    const prvN  = parseInt(document.getElementById('preview-rows').value);
+    if (!text) return;
+
+    const rows = parseCSV(text, delim);
+    if (rows.length < 2) { alert('Could not parse CSV — check delimiter.'); return; }
+    headers = rows[0];
+    parsedRows = rows.slice(1);
+    const nRows = parsedRows.length, nCols = headers.length;
+
+    // Column stats
+    const colStats = headers.map((h, ci) => {
+      const vals = parsedRows.map(r => r[ci] ?? '');
+      const nums = vals.map(v=>parseFloat(v)).filter(v=>!isNaN(v));
+      const isNum = nums.length > vals.length * 0.6;
+      const unique = new Set(vals).size;
+      return { name:h, isNum, count:vals.filter(v=>v!=='').length, unique, nums };
+    });
+
+    document.getElementById('stats').innerHTML = `
+      <div class="fin-stat primary"><div class="fin-stat-val">${nRows.toLocaleString()}</div><div class="fin-stat-lbl">Rows</div></div>
+      <div class="fin-stat"><div class="fin-stat-val">${nCols}</div><div class="fin-stat-lbl">Columns</div></div>
+      <div class="fin-stat success"><div class="fin-stat-val">${colStats.filter(c=>c.isNum).length}</div><div class="fin-stat-lbl">Numeric Cols</div></div>
+      <div class="fin-stat"><div class="fin-stat-val">${colStats.filter(c=>!c.isNum).length}</div><div class="fin-stat-lbl">Text Cols</div></div>`;
+
+    function f(v){ return isFinite(v)?parseFloat(v.toFixed(4)).toLocaleString('en-US'):'-'; }
+
+    document.getElementById('col-stats').innerHTML = colStats.map(c => {
+      const sum=c.isNum?c.nums.reduce((a,b)=>a+b,0):0;
+      const avg=c.isNum&&c.nums.length?sum/c.nums.length:0;
+      const min=c.isNum&&c.nums.length?Math.min(...c.nums):null;
+      const max=c.isNum&&c.nums.length?Math.max(...c.nums):null;
+      return `<tr>
+        <td><strong>${c.name}</strong></td>
+        <td><span style="font-size:11px;padding:2px 7px;border-radius:12px;${c.isNum?'background:rgba(99,102,241,.1);color:var(--clr-primary);border:1px solid rgba(99,102,241,.2)':'background:var(--clr-bg);border:1px solid var(--clr-border);color:var(--clr-text-muted)'}">${c.isNum?'Number':'Text'}</span></td>
+        <td class="amt">${c.count.toLocaleString()}</td>
+        <td class="amt">${c.unique.toLocaleString()}</td>
+        <td class="amt">${c.isNum?f(min):'-'}</td>
+        <td class="amt">${c.isNum?f(max):'-'}</td>
+        <td class="amt">${c.isNum?f(avg):'-'}</td>
+        <td class="amt">${c.isNum?f(sum):'-'}</td>
+      </tr>`;
+    }).join('');
+
+    // Preview table
+    const previewData = parsedRows.slice(0, prvN);
+    document.getElementById('preview-title').textContent = `Preview (${previewData.length} of ${nRows} rows)`;
+    const thCells = headers.map(h=>`<th>${h}</th>`).join('');
+    const tRows = previewData.map(r => '<tr>'+headers.map((_,i)=>`<td>${r[i]??''}</td>`).join('')+'</tr>').join('');
+    document.getElementById('preview-container').innerHTML =
+      `<table class="salary-table"><thead><tr>${thCells}</tr></thead><tbody>${tRows}</tbody></table>`;
+
+    document.getElementById('result').style.display = 'block';
+  }
+
+  // Drop-zone
+  const pasteArea = document.getElementById('csv-text');
+  document.querySelector('label[for="csv-file"]').addEventListener('dragover', e=>{e.preventDefault();});
+  document.querySelector('label[for="csv-file"]').addEventListener('drop', e=>{
+    e.preventDefault();
+    const f = e.dataTransfer.files[0];
+    if (f) { document.getElementById('csv-file').files=e.dataTransfer.files; loadFile(); }
+  });
+</script>
+</body></html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Notice Period Calculator — calculate your last working day from resignation date, with options for weekends and notice buyout.">
+  <title>Notice Period Calculator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb">
+    <a href="../index.html">Home</a><span class="bc-sep">›</span>
+    <a href="../index.html#hr-tools">HR Tools</a><span class="bc-sep">›</span>
+    <span aria-current="page">Notice Period Calculator</span>
+  </nav>
+  <div class="page-hd">
+    <h1>📅 Notice Period Calculator</h1>
+    <p>Calculate your exact last working day, days remaining on notice, and notice buyout cost.</p>
+  </div>
+
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label" for="resign-date">Resignation / Notice Start Date</label>
+        <input type="date" id="resign-date" class="form-control" oninput="calc()">
+      </div>
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label">Notice Period</label>
+        <div style="display:flex;gap:8px">
+          <input type="number" id="notice-val" class="form-control" value="90" min="1" oninput="calc()" style="max-width:100px">
+          <select id="notice-unit" class="form-control" style="width:auto" onchange="calc()">
+            <option value="days">Days</option>
+            <option value="weeks">Weeks</option>
+            <option value="months">Months</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+      <div class="form-row" style="margin-bottom:0">
+        <label class="check-label">
+          <input type="checkbox" id="excl-wknd" onchange="calc()"> Exclude weekends from count
+        </label>
+      </div>
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label" for="monthly-ctc">Monthly CTC for Buyout (₹) <span>(optional)</span></label>
+        <div class="input-addon"><span class="input-addon-text">₹</span>
+          <input type="number" id="monthly-ctc" class="form-control" placeholder="0" oninput="calc()">
+        </div>
+      </div>
+    </div>
+    <p style="font-size:12px;color:var(--clr-text-light);margin-top:8px">Select your resignation date and notice period to calculate the last working day.</p>
+  </div>
+
+  <div id="result" style="display:none">
+    <div class="hr-stats mt-16" id="stats"></div>
+
+    <div class="card mt-16">
+      <div class="card-title">Notice Period Timeline</div>
+      <div class="table-scroll">
+        <table class="salary-table">
+          <thead><tr><th>Milestone</th><th class="amt">Date</th><th>Notes</th></tr></thead>
+          <tbody id="timeline-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card mt-16" id="buyout-card" style="display:none">
+      <div class="card-title">Notice Buyout Cost</div>
+      <div class="hr-stats" id="buyout-stats"></div>
+      <p style="font-size:12px;color:var(--clr-text-muted);margin-top:8px">Buyout amount is typically the salary for remaining notice days. Confirm with your HR policy.</p>
+    </div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget">
+    <h3>Related Tools</h3>
+    <div class="side-links">
+      <a href="leave-balance.html"><span class="li">🏖️</span> Leave Balance</a>
+      <a href="attrition-calculator.html"><span class="li">📉</span> Attrition Rate</a>
+      <a href="salary-calculator.html"><span class="li">💰</span> Salary Calculator</a>
+    </div>
+  </div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  // Set today as default
+  document.getElementById('resign-date').value = new Date().toISOString().slice(0,10);
+
+  function addCalendarDays(date, days) {
+    const d = new Date(date); d.setDate(d.getDate()+days); return d;
+  }
+  function addWorkingDays(date, days) {
+    let d = new Date(date), added=0;
+    while(added<days){ d.setDate(d.getDate()+1); if(d.getDay()!==0&&d.getDay()!==6)added++; }
+    return d;
+  }
+  function fmt(d){ return d.toLocaleDateString('en-IN',{weekday:'short',year:'numeric',month:'short',day:'numeric'}); }
+  function daysBetween(a,b){ return Math.round((b-a)/(1000*60*60*24)); }
+  function calendarDays(d, unit, val) {
+    if(unit==='days')   return val;
+    if(unit==='weeks')  return val*7;
+    if(unit==='months') { const e=new Date(d); e.setMonth(e.getMonth()+val); return daysBetween(d,e); }
+  }
+
+  function calc() {
+    const startStr = document.getElementById('resign-date').value;
+    if(!startStr){ document.getElementById('result').style.display='none'; return; }
+
+    const start      = new Date(startStr);
+    const val        = parseInt(document.getElementById('notice-val').value)||90;
+    const unit       = document.getElementById('notice-unit').value;
+    const exclWknd   = document.getElementById('excl-wknd').checked;
+    const monthCTC   = parseFloat(document.getElementById('monthly-ctc').value)||0;
+
+    const totalCalDays = calendarDays(start, unit, val);
+    const lastDay  = exclWknd ? addWorkingDays(start, totalCalDays) : addCalendarDays(start, totalCalDays);
+    const today    = new Date(); today.setHours(0,0,0,0);
+    const daysLeft = daysBetween(today, lastDay);
+    const daysServed = daysBetween(start, today);
+
+    document.getElementById('stats').innerHTML = `
+      <div class="hr-stat"><div class="hr-stat-val">${fmt(start).split(',')[0]}</div><div class="hr-stat-lbl">Notice Start</div></div>
+      <div class="hr-stat primary"><div class="hr-stat-val">${fmt(lastDay)}</div><div class="hr-stat-lbl">Last Working Day</div></div>
+      <div class="hr-stat ${daysLeft>0?'':'success'}"><div class="hr-stat-val">${Math.abs(daysLeft)}</div><div class="hr-stat-lbl">${daysLeft>0?'Days Remaining':'Days Since LWD'}</div></div>
+      <div class="hr-stat"><div class="hr-stat-val">${totalCalDays}</div><div class="hr-stat-lbl">Total Notice (Calendar Days)</div></div>`;
+
+    document.getElementById('timeline-body').innerHTML = `
+      <tr><td>Notice Submission</td><td class="amt">${fmt(start)}</td><td>${start.toLocaleDateString('en-IN',{weekday:'long'})}</td></tr>
+      <tr><td>Today</td><td class="amt">${fmt(today)}</td><td>${daysLeft>0?daysLeft+' days remaining':'Notice complete'}</td></tr>
+      <tr><td><strong>Last Working Day</strong></td><td class="amt"><strong>${fmt(lastDay)}</strong></td><td>${lastDay.toLocaleDateString('en-IN',{weekday:'long'})}</td></tr>`;
+
+    if(monthCTC>0 && daysLeft>0) {
+      const dailyRate = monthCTC/30;
+      const buyout    = dailyRate * daysLeft;
+      document.getElementById('buyout-card').style.display='block';
+      document.getElementById('buyout-stats').innerHTML = `
+        <div class="hr-stat"><div class="hr-stat-val">${daysLeft}</div><div class="hr-stat-lbl">Days to Buyout</div></div>
+        <div class="hr-stat"><div class="hr-stat-val">₹${Math.round(dailyRate).toLocaleString('en-IN')}</div><div class="hr-stat-lbl">Daily Rate</div></div>
+        <div class="hr-stat primary"><div class="hr-stat-val">₹${Math.round(buyout).toLocaleString('en-IN')}</div><div class="hr-stat-lbl">Approx Buyout Cost</div></div>`;
+    } else { document.getElementById('buyout-card').style.display='none'; }
+
+    document.getElementById('result').style.display='block';
+  }
+  calc();
+</script>
+</body></html>

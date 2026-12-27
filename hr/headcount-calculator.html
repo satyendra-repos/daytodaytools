@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Headcount Calculator — track sanctioned vs filled positions across departments, calculate vacancy rate and utilisation.">
+  <title>Headcount Calculator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb">
+    <a href="../index.html">Home</a><span class="bc-sep">›</span>
+    <a href="../index.html#hr-tools">HR Tools</a><span class="bc-sep">›</span>
+    <span aria-current="page">Headcount Calculator</span>
+  </nav>
+  <div class="page-hd">
+    <h1>👥 Headcount Calculator</h1>
+    <p>Track sanctioned vs filled positions, vacancies, and utilisation rate across departments.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Department Headcount</div>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse">
+        <thead>
+          <tr>
+            <th style="text-align:left;padding:8px 10px;font-size:13px;color:var(--clr-text-muted);border-bottom:1px solid var(--clr-border)">Department</th>
+            <th style="text-align:center;padding:8px 10px;font-size:13px;color:var(--clr-text-muted);border-bottom:1px solid var(--clr-border)">Sanctioned</th>
+            <th style="text-align:center;padding:8px 10px;font-size:13px;color:var(--clr-text-muted);border-bottom:1px solid var(--clr-border)">Filled</th>
+            <th style="text-align:center;padding:8px 10px;font-size:13px;color:var(--clr-text-muted);border-bottom:1px solid var(--clr-border)">On Leave</th>
+            <th style="text-align:center;padding:8px 10px;font-size:13px;color:var(--clr-text-muted);border-bottom:1px solid var(--clr-border)">Vacant</th>
+            <th style="width:40px;border-bottom:1px solid var(--clr-border)"></th>
+          </tr>
+        </thead>
+        <tbody id="dept-body"></tbody>
+      </table>
+    </div>
+    <div class="dev-toolbar" style="margin-top:12px">
+      <button class="btn btn-secondary btn-sm" onclick="addDept()">+ Add Department</button>
+      <button class="btn btn-primary btn-sm" onclick="calc()">Calculate</button>
+    </div>
+  </div>
+
+  <div id="result" style="display:none">
+    <div class="hr-stats mt-16" id="stats"></div>
+    <div class="card mt-16">
+      <div class="card-title">Summary by Department</div>
+      <div class="table-scroll">
+        <table class="salary-table">
+          <thead><tr><th>Department</th><th class="amt">Sanctioned</th><th class="amt">Filled</th><th class="amt">Vacant</th><th class="amt">On Leave</th><th class="amt">Utilisation</th></tr></thead>
+          <tbody id="summary-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget">
+    <h3>Related Tools</h3>
+    <div class="side-links">
+      <a href="attrition-calculator.html"><span class="li">📉</span> Attrition Calculator</a>
+      <a href="leave-balance.html"><span class="li">🏖️</span> Leave Balance</a>
+      <a href="salary-calculator.html"><span class="li">💰</span> Salary Calculator</a>
+    </div>
+  </div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  const inp=(cls)=>`<input type="text" class="form-control" style="text-align:center;padding:8px 6px;font-size:13px" placeholder="${cls}" oninput="calc()">`;
+  const num=(v='')=>`<input type="number" class="form-control" style="text-align:center;padding:8px 6px;font-size:13px;max-width:90px" value="${v}" min="0" oninput="calc()">`;
+
+  function addDept(name='',sanc='',filled='',leave='') {
+    const tr = document.createElement('tr');
+    tr.style.borderBottom = '1px solid var(--clr-border)';
+    tr.innerHTML = `
+      <td style="padding:6px 4px">${inp(name||'Department')}</td>
+      <td style="padding:6px 4px;text-align:center">${num(sanc)}</td>
+      <td style="padding:6px 4px;text-align:center">${num(filled)}</td>
+      <td style="padding:6px 4px;text-align:center">${num(leave)}</td>
+      <td style="padding:6px 4px;text-align:center;font-size:13px;color:var(--clr-danger);font-weight:600" id="vacant-cell">—</td>
+      <td style="padding:6px 4px"><button class="dept-remove" onclick="this.closest('tr').remove();calc()">×</button></td>`;
+    document.getElementById('dept-body').appendChild(tr);
+    calc();
+  }
+
+  function getDepts() {
+    return [...document.getElementById('dept-body').querySelectorAll('tr')].map(tr => {
+      const inputs = tr.querySelectorAll('input');
+      return {
+        name:   inputs[0].value.trim() || 'Unnamed',
+        sanc:   parseInt(inputs[1].value)||0,
+        filled: parseInt(inputs[2].value)||0,
+        leave:  parseInt(inputs[3].value)||0,
+      };
+    }).filter(d=>d.sanc>0||d.filled>0);
+  }
+
+  function calc() {
+    const depts = getDepts();
+    // Update vacancy cells
+    [...document.getElementById('dept-body').querySelectorAll('tr')].forEach(tr => {
+      const inputs = tr.querySelectorAll('input');
+      const sanc = parseInt(inputs[1].value)||0;
+      const fill = parseInt(inputs[2].value)||0;
+      const vac  = Math.max(0,sanc-fill);
+      const cell = tr.querySelector('#vacant-cell') || tr.cells[4];
+      if(cell){ cell.textContent=vac; cell.style.color=vac>0?'var(--clr-danger)':'var(--clr-success)'; }
+    });
+
+    if(!depts.length){ document.getElementById('result').style.display='none'; return; }
+
+    const totSanc  = depts.reduce((s,d)=>s+d.sanc,0);
+    const totFill  = depts.reduce((s,d)=>s+d.filled,0);
+    const totLeave = depts.reduce((s,d)=>s+d.leave,0);
+    const totVac   = Math.max(0,totSanc-totFill);
+    const util     = totSanc ? ((totFill/totSanc)*100).toFixed(1) : 0;
+    const effActive= totFill - totLeave;
+
+    document.getElementById('stats').innerHTML = `
+      <div class="hr-stat"><div class="hr-stat-val">${totSanc}</div><div class="hr-stat-lbl">Sanctioned</div></div>
+      <div class="hr-stat primary"><div class="hr-stat-val">${totFill}</div><div class="hr-stat-lbl">Filled</div></div>
+      <div class="hr-stat success"><div class="hr-stat-val">${effActive}</div><div class="hr-stat-lbl">Active (not on leave)</div></div>
+      <div class="hr-stat ${totVac>0?'':'success'}"><div class="hr-stat-val">${totVac}</div><div class="hr-stat-lbl">Vacancies</div></div>
+      <div class="hr-stat"><div class="hr-stat-val">${util}%</div><div class="hr-stat-lbl">Utilisation</div></div>`;
+
+    document.getElementById('summary-body').innerHTML = [
+      ...depts.map(d=>{
+        const vac=Math.max(0,d.sanc-d.filled); const u=d.sanc?((d.filled/d.sanc)*100).toFixed(0):'—';
+        return `<tr><td>${d.name}</td><td class="amt">${d.sanc}</td><td class="amt">${d.filled}</td><td class="amt" style="color:${vac>0?'var(--clr-danger)':'var(--clr-success)'}">${vac}</td><td class="amt">${d.leave}</td><td class="amt">${u}${d.sanc?'%':''}</td></tr>`;
+      }),
+      `<tr><td><strong>Total</strong></td><td class="amt"><strong>${totSanc}</strong></td><td class="amt"><strong>${totFill}</strong></td><td class="amt"><strong>${totVac}</strong></td><td class="amt"><strong>${totLeave}</strong></td><td class="amt"><strong>${util}%</strong></td></tr>`
+    ].join('');
+
+    document.getElementById('result').style.display='block';
+  }
+
+  // Default departments
+  [['Engineering',50,45,3],['Sales',30,28,1],['HR',10,10,0],['Finance',15,13,2]].forEach(([n,s,f,l])=>addDept(n,s,f,l));
+</script>
+</body></html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Customer Lifetime Value (CLV/LTV) Calculator — compute simple and predictive CLV, payback period, and LTV:CAC ratio.">
+  <title>Customer Lifetime Value Calculator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb"><a href="../index.html">Home</a><span class="bc-sep">›</span><a href="../index.html#bi-tools">BI &amp; Analytics</a><span class="bc-sep">›</span><span>CLV Calculator</span></nav>
+  <div class="page-hd"><h1>💎 Customer Lifetime Value Calculator</h1><p>Calculate simple and predictive CLV, payback period, and LTV:CAC health ratio.</p></div>
+
+  <div class="card">
+    <div class="dev-tabs">
+      <button class="dev-tab active" onclick="switchTab('simple',this)">Simple CLV</button>
+      <button class="dev-tab" onclick="switchTab('predictive',this)">Predictive CLV (with churn)</button>
+    </div>
+
+    <!-- Simple CLV -->
+    <div id="pane-simple">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">Avg Purchase Value</label>
+          <div class="input-addon"><span class="input-addon-text">$</span><input type="number" id="s-apv" class="form-control" placeholder="e.g. 150" oninput="calcSimple()"></div></div>
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">Purchase Frequency <span>(/ year)</span></label>
+          <input type="number" id="s-freq" class="form-control" placeholder="e.g. 4" step="0.1" oninput="calcSimple()"></div>
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">Customer Lifespan <span>(years)</span></label>
+          <input type="number" id="s-life" class="form-control" placeholder="e.g. 3" step="0.5" oninput="calcSimple()"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">Gross Margin % <span>(optional)</span></label>
+          <div class="input-addon-r input-addon"><input type="number" id="s-margin" class="form-control" placeholder="e.g. 60" oninput="calcSimple()"><span class="input-addon-text">%</span></div></div>
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">CAC <span>(for ratio, optional)</span></label>
+          <div class="input-addon"><span class="input-addon-text">$</span><input type="number" id="s-cac" class="form-control" placeholder="e.g. 200" oninput="calcSimple()"></div></div>
+      </div>
+    </div>
+
+    <!-- Predictive CLV -->
+    <div id="pane-predictive" style="display:none">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">Avg Revenue / Month</label>
+          <div class="input-addon"><span class="input-addon-text">$</span><input type="number" id="p-rev" class="form-control" placeholder="e.g. 99" oninput="calcPredictive()"></div></div>
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">Monthly Churn Rate</label>
+          <div class="input-addon-r input-addon"><input type="number" id="p-churn" class="form-control" placeholder="e.g. 2.5" step="0.1" oninput="calcPredictive()"><span class="input-addon-text">%</span></div></div>
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">Gross Margin %</label>
+          <div class="input-addon-r input-addon"><input type="number" id="p-margin" class="form-control" placeholder="e.g. 70" oninput="calcPredictive()"><span class="input-addon-text">%</span></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">Discount Rate <span>(annual)</span></label>
+          <div class="input-addon-r input-addon"><input type="number" id="p-disc" class="form-control" placeholder="e.g. 10" value="10" oninput="calcPredictive()"><span class="input-addon-text">%</span></div></div>
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">CAC <span>(for ratio, optional)</span></label>
+          <div class="input-addon"><span class="input-addon-text">$</span><input type="number" id="p-cac" class="form-control" placeholder="e.g. 200" oninput="calcPredictive()"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="result" style="display:none">
+    <div class="fin-stats mt-16" id="stats"></div>
+    <div class="card mt-16">
+      <div class="card-title">Breakdown</div>
+      <div class="table-scroll">
+        <table class="salary-table"><thead><tr><th>Metric</th><th class="amt">Value</th><th>Notes</th></tr></thead>
+        <tbody id="breakdown"></tbody></table>
+      </div>
+    </div>
+  </div>
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget"><h3>Key Formulas</h3>
+    <div style="font-family:monospace;font-size:12px;line-height:2;color:var(--clr-text-muted);background:var(--clr-bg);padding:12px;border-radius:var(--radius)">
+      <div>Simple: APV × Freq × Lifespan</div>
+      <div>Predictive: Margin × (Retention / (1+Discount−Retention))</div>
+      <div>Payback = CAC ÷ (Rev/month × Margin)</div>
+    </div>
+  </div>
+  <div class="side-widget"><h3>Related Tools</h3><div class="side-links">
+    <a href="cac-calculator.html"><span class="li">💸</span> CAC Calculator</a>
+    <a href="churn-rate.html"><span class="li">📉</span> Churn Rate</a>
+    <a href="revenue-growth.html"><span class="li">📈</span> Revenue Growth</a>
+    <a href="../finance/roi-calculator.html"><span class="li">📊</span> ROI Calculator</a>
+  </div></div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  function switchTab(tab, btn) {
+    ['simple','predictive'].forEach(t => document.getElementById('pane-'+t).style.display=t===tab?'block':'none');
+    btn.closest('.dev-tabs').querySelectorAll('.dev-tab').forEach((b,i)=>b.classList.toggle('active',['simple','predictive'][i]===tab));
+    document.getElementById('result').style.display='none';
+  }
+  function f(n){return '$'+parseFloat(n.toFixed(2)).toLocaleString('en-US');}
+
+  function showResult(stats, rows) {
+    document.getElementById('stats').innerHTML = stats;
+    document.getElementById('breakdown').innerHTML = rows.map(([m,v,n])=>
+      `<tr><td>${m}</td><td class="amt">${v}</td><td style="font-size:13px;color:var(--clr-text-muted)">${n}</td></tr>`).join('');
+    document.getElementById('result').style.display = 'block';
+  }
+
+  function calcSimple() {
+    const apv  = parseFloat(document.getElementById('s-apv').value)||0;
+    const freq = parseFloat(document.getElementById('s-freq').value)||0;
+    const life = parseFloat(document.getElementById('s-life').value)||0;
+    const mgn  = parseFloat(document.getElementById('s-margin').value)||0;
+    const cac  = parseFloat(document.getElementById('s-cac').value)||0;
+    if (!apv || !freq || !life) { document.getElementById('result').style.display='none'; return; }
+    const annRev = apv * freq;
+    const clv = annRev * life;
+    const clvMgn = mgn ? clv * (mgn/100) : 0;
+    const ratio = cac && (clvMgn||clv) ? (clvMgn||clv) / cac : 0;
+    const payback = cac && annRev ? (cac / (annRev * (mgn ? mgn/100 : 1))) * 12 : 0;
+    showResult(
+      `<div class="fin-stat primary"><div class="fin-stat-val">${f(clv)}</div><div class="fin-stat-lbl">CLV (Revenue)</div></div>
+       ${clvMgn?`<div class="fin-stat success"><div class="fin-stat-val">${f(clvMgn)}</div><div class="fin-stat-lbl">CLV (Profit)</div></div>`:''}
+       <div class="fin-stat"><div class="fin-stat-val">${f(annRev)}</div><div class="fin-stat-lbl">Annual Revenue</div></div>
+       ${ratio?`<div class="fin-stat ${ratio>=3?'success':'danger'}"><div class="fin-stat-val">${ratio.toFixed(1)}:1</div><div class="fin-stat-lbl">LTV:CAC</div></div>`:''}`,
+      [
+        ['Avg Purchase Value', f(apv), 'Per transaction'],
+        ['Purchase Frequency', freq+' / yr', 'Times per year'],
+        ['Customer Lifespan', life+' years', 'Average retention'],
+        ['Annual Revenue', f(annRev), 'APV × Frequency'],
+        ['CLV (Revenue)', f(clv), 'Annual Revenue × Lifespan'],
+        ...(mgn ? [['Gross Margin', mgn+'%', 'Applied'], ['CLV (Profit)', f(clvMgn), 'Revenue CLV × Margin']] : []),
+        ...(cac ? [['CAC', f(cac), 'Cost to acquire'],
+                   ['LTV:CAC Ratio', ratio.toFixed(2)+':1', ratio>=3?'Healthy':'Below target'],
+                   ...(payback?[['Payback Period', payback.toFixed(1)+' months', 'Time to recover CAC']]:[])] : []),
+      ]);
+  }
+
+  function calcPredictive() {
+    const rev  = parseFloat(document.getElementById('p-rev').value)||0;
+    const ch   = parseFloat(document.getElementById('p-churn').value)||0;
+    const mgn  = parseFloat(document.getElementById('p-margin').value)||0;
+    const disc = parseFloat(document.getElementById('p-disc').value)||10;
+    const cac  = parseFloat(document.getElementById('p-cac').value)||0;
+    if (!rev || !ch || !mgn) { document.getElementById('result').style.display='none'; return; }
+    const monthlyRet = 1 - ch/100;
+    const annualRet  = Math.pow(monthlyRet, 12);
+    const annualDisc = disc/100;
+    const monthlyRev = rev * (mgn/100);
+    const lifespan   = 1 / (ch/100);  // months
+    // Predictive CLV = M × (r / (1+d−r)) where r = monthly retention, d = monthly discount
+    const monthlyDisc = annualDisc / 12;
+    const clv = monthlyRev * (monthlyRet / (1 + monthlyDisc - monthlyRet));
+    const ratio = cac && clv ? clv / cac : 0;
+    const payback = cac && monthlyRev ? cac / monthlyRev : 0;
+    showResult(
+      `<div class="fin-stat primary"><div class="fin-stat-val">${f(clv)}</div><div class="fin-stat-lbl">Predictive CLV</div></div>
+       <div class="fin-stat"><div class="fin-stat-val">${lifespan.toFixed(1)} mo</div><div class="fin-stat-lbl">Expected Lifespan</div></div>
+       <div class="fin-stat ${annualRet>=0.8?'success':'danger'}"><div class="fin-stat-val">${(annualRet*100).toFixed(1)}%</div><div class="fin-stat-lbl">Annual Retention</div></div>
+       ${ratio?`<div class="fin-stat ${ratio>=3?'success':'danger'}"><div class="fin-stat-val">${ratio.toFixed(1)}:1</div><div class="fin-stat-lbl">LTV:CAC</div></div>`:''}`,
+      [
+        ['Monthly Revenue', f(rev), 'Per customer'],
+        ['Monthly Churn', ch+'%', 'Customer churn rate'],
+        ['Monthly Retention', (monthlyRet*100).toFixed(2)+'%', '1 − Churn'],
+        ['Annual Retention', (annualRet*100).toFixed(1)+'%', 'Compounded monthly'],
+        ['Gross Margin', mgn+'%', 'Applied'],
+        ['Monthly Margin Rev.', f(monthlyRev), 'Revenue × Margin'],
+        ['Avg Customer Lifespan', lifespan.toFixed(1)+' months', '1 / Monthly Churn'],
+        ['Predictive CLV', f(clv), 'DCF model (Gupta)'],
+        ...(cac ? [['CAC', f(cac), 'Cost to acquire'],
+                   ['LTV:CAC', ratio.toFixed(2)+':1', ratio>=3?'Healthy':'Below target'],
+                   ['Payback Period', payback.toFixed(1)+' months', 'CAC ÷ Monthly Margin Rev.']] : []),
+      ]);
+  }
+</script>
+</body></html>

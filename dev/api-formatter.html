@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free API Response Formatter — format and inspect JSON, XML, or plain API responses with status code and header display.">
+  <title>API Response Formatter — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb">
+    <a href="../index.html">Home</a><span class="bc-sep">›</span>
+    <a href="../index.html#dev-tools">Developer Tools</a><span class="bc-sep">›</span>
+    <span aria-current="page">API Response Formatter</span>
+  </nav>
+  <div class="page-hd">
+    <h1>↔ API Response Formatter</h1>
+    <p>Paste an API response body to auto-detect the format, pretty-print it, and inspect status and headers.</p>
+  </div>
+
+  <div class="card">
+    <div style="display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:end;margin-bottom:14px;flex-wrap:wrap">
+      <div>
+        <label class="form-label" for="http-method">Method</label>
+        <select id="http-method" class="form-control" style="width:auto">
+          <option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label" for="api-url">Request URL <span>(optional)</span></label>
+        <input type="url" id="api-url" class="form-control" placeholder="https://api.example.com/users/1">
+      </div>
+      <div>
+        <label class="form-label" for="status-code">Status</label>
+        <input type="number" id="status-code" class="form-control" value="200" min="100" max="599" style="width:80px">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label class="form-label" for="resp-headers">Response Headers <span>(optional, one per line)</span></label>
+      <textarea id="resp-headers" class="code-area" rows="3"
+        placeholder="Content-Type: application/json&#10;X-Request-Id: abc123"></textarea>
+    </div>
+
+    <div class="form-row" style="margin-bottom:0">
+      <label class="form-label" for="resp-body">Response Body</label>
+      <textarea id="resp-body" class="code-area" rows="10"
+        placeholder='Paste the API response body here…&#10;&#10;Tip: Ctrl+Enter to format'></textarea>
+    </div>
+
+    <div class="dev-toolbar" style="margin-top:12px">
+      <button class="btn btn-primary btn-sm" onclick="fmt()">Format Response</button>
+      <button class="btn btn-secondary btn-sm" id="copy-btn" onclick="copyOut()" disabled>📋 Copy Body</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearAll()">✕ Clear</button>
+    </div>
+    <div id="status-bar" class="dev-status"></div>
+  </div>
+
+  <div class="card mt-16" id="out-card" style="display:none">
+    <!-- Status line -->
+    <div id="http-status-line" style="display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap">
+      <span id="status-badge" style="font-size:13px;font-weight:800;padding:4px 12px;border-radius:20px;font-family:monospace"></span>
+      <span id="method-badge" style="font-size:12px;font-weight:700;padding:3px 10px;border-radius:12px;background:rgba(99,102,241,.1);color:var(--clr-primary)"></span>
+      <span id="url-display" style="font-size:13px;color:var(--clr-text-muted);font-family:monospace;word-break:break-all"></span>
+    </div>
+    <!-- Headers -->
+    <div id="headers-section" style="display:none;margin-bottom:14px">
+      <div class="card-title" style="font-size:12px;text-transform:uppercase;letter-spacing:.06em">Headers</div>
+      <div id="headers-out" class="dev-out" style="min-height:40px"></div>
+    </div>
+    <!-- Body -->
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div class="card-title" style="margin:0;border:none;padding:0;display:flex;align-items:center;gap:8px">
+          Body
+          <span id="fmt-badge" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--clr-bg);border:1px solid var(--clr-border);color:var(--clr-text-muted)"></span>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="copy-btn2" onclick="copyOut()" disabled>📋 Copy</button>
+      </div>
+      <div id="body-out" class="dev-out" style="min-height:200px"></div>
+    </div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget">
+    <h3>Related Tools</h3>
+    <div class="side-links">
+      <a href="json-formatter.html"><span class="li">{ }</span> JSON Formatter</a>
+      <a href="json-validator.html"><span class="li">✓</span> JSON Validator</a>
+      <a href="xml-formatter.html"><span class="li">&lt;/&gt;</span> XML Formatter</a>
+      <a href="jwt-decoder.html"><span class="li">🔑</span> JWT Decoder</a>
+    </div>
+  </div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  let lastBody = '';
+  const HTTP_STATUS = {200:'OK',201:'Created',204:'No Content',301:'Moved Permanently',302:'Found',400:'Bad Request',401:'Unauthorized',403:'Forbidden',404:'Not Found',405:'Method Not Allowed',409:'Conflict',422:'Unprocessable Entity',429:'Too Many Requests',500:'Internal Server Error',502:'Bad Gateway',503:'Service Unavailable',504:'Gateway Timeout'};
+
+  function fmt() {
+    const body = document.getElementById('resp-body').value.trim();
+    const code = parseInt(document.getElementById('status-code').value) || 200;
+    const method = document.getElementById('http-method').value;
+    const url = document.getElementById('api-url').value.trim();
+    const headers = document.getElementById('resp-headers').value.trim();
+
+    // Detect format
+    let formatted = '', format = 'Text';
+    if (!body) { showStatus('err','⚠ Please paste a response body.'); return; }
+
+    if (body.startsWith('{') || body.startsWith('[')) {
+      try { formatted = JSON.stringify(JSON.parse(body), null, 2); format = 'JSON'; }
+      catch(e) { formatted = body; format = 'Text (invalid JSON)'; }
+    } else if (body.startsWith('<') && body.includes('>')) {
+      format = body.startsWith('<?xml') || body.startsWith('<') ? 'XML' : 'HTML';
+      formatted = formatXML(body);
+    } else {
+      formatted = body; format = 'Plain Text';
+    }
+
+    lastBody = formatted;
+
+    // Status badge
+    const isSuccess = code >= 200 && code < 300;
+    const isRedirect = code >= 300 && code < 400;
+    const isError = code >= 400;
+    const bgColor = isSuccess ? '#10b981' : isRedirect ? '#f59e0b' : isError ? '#ef4444' : '#6366f1';
+    document.getElementById('status-badge').textContent = `${code} ${HTTP_STATUS[code]||''}`;
+    document.getElementById('status-badge').style.cssText = `font-size:13px;font-weight:800;padding:4px 12px;border-radius:20px;font-family:monospace;background:${bgColor}1a;color:${bgColor};border:1px solid ${bgColor}44`;
+    document.getElementById('method-badge').textContent = method;
+    document.getElementById('url-display').textContent = url;
+
+    // Headers
+    if (headers) {
+      document.getElementById('headers-section').style.display = 'block';
+      document.getElementById('headers-out').textContent = headers;
+    } else {
+      document.getElementById('headers-section').style.display = 'none';
+    }
+
+    // Body
+    document.getElementById('body-out').textContent = formatted;
+    document.getElementById('fmt-badge').textContent = format;
+    document.getElementById('out-card').style.display = 'block';
+    ['copy-btn','copy-btn2'].forEach(id=>document.getElementById(id).disabled=false);
+
+    const kb = (new Blob([body]).size/1024).toFixed(1);
+    showStatus('ok',`✅ ${format} · ${code} ${HTTP_STATUS[code]||''} · ${kb} KB`);
+  }
+
+  function formatXML(xml) {
+    const tokens = xml.match(/<[^>]+>|[^<]+/g)||[];
+    let out='',depth=0;
+    tokens.forEach(t=>{
+      const tr=t.trim();if(!tr)return;
+      if(tr.startsWith('</')){depth=Math.max(0,depth-1);out+='  '.repeat(depth)+tr+'\n';}
+      else if(tr.startsWith('<')&&tr.endsWith('/>')){out+='  '.repeat(depth)+tr+'\n';}
+      else if(tr.startsWith('<')){out+='  '.repeat(depth)+tr+'\n';depth++;}
+      else{out+='  '.repeat(depth)+tr+'\n';}
+    });
+    return out.trim();
+  }
+
+  function showStatus(cls,msg){const el=document.getElementById('status-bar');el.className='dev-status '+cls;el.textContent=msg;}
+
+  function copyOut(){
+    if(!lastBody)return;
+    navigator.clipboard.writeText(lastBody).then(()=>{
+      ['copy-btn','copy-btn2'].forEach(id=>{document.getElementById(id).textContent='✅ Copied!';});
+      setTimeout(()=>['copy-btn','copy-btn2'].forEach(id=>{document.getElementById(id).textContent='📋 Copy Body';}),2000);
+    });
+  }
+
+  function clearAll(){
+    ['resp-body','resp-headers','api-url'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('status-code').value='200';
+    document.getElementById('out-card').style.display='none';
+    document.getElementById('status-bar').className='dev-status';document.getElementById('status-bar').textContent='';
+    ['copy-btn','copy-btn2'].forEach(id=>document.getElementById(id).disabled=true);
+    lastBody='';
+  }
+
+  document.getElementById('resp-body').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();fmt();}});
+</script>
+</body></html>

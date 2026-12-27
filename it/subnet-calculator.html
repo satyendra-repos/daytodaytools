@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Network Subnet Calculator — enter a CIDR range to get network address, broadcast, host range, subnet mask, and usable hosts.">
+  <title>Subnet Calculator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb"><a href="../index.html">Home</a><span class="bc-sep">›</span><a href="../index.html#it-tools">IT &amp; Ops</a><span class="bc-sep">›</span><span>Subnet Calculator</span></nav>
+  <div class="page-hd"><h1>🔢 Network Subnet Calculator</h1><p>Enter an IP address in CIDR notation to get network address, broadcast, host range, subnet mask, and more.</p></div>
+
+  <div class="card">
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <input type="text" id="cidr" class="form-control" placeholder="192.168.1.0/24  or  10.0.0.1/8" style="flex:1;font-family:monospace;font-size:16px" autocomplete="off" oninput="calc()">
+      <button class="btn btn-primary" onclick="calc()">Calculate</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearAll()">✕</button>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+      <span style="font-size:12px;color:var(--clr-text-muted);margin-right:4px">Examples:</span>
+      <button class="btn btn-secondary btn-sm" onclick="set('192.168.1.0/24')">192.168.1.0/24</button>
+      <button class="btn btn-secondary btn-sm" onclick="set('10.0.0.0/8')">10.0.0.0/8</button>
+      <button class="btn btn-secondary btn-sm" onclick="set('172.16.0.0/16')">172.16.0.0/16</button>
+      <button class="btn btn-secondary btn-sm" onclick="set('192.168.1.100/26')">192.168.1.100/26</button>
+    </div>
+    <div id="status" class="dev-status" style="display:none;margin-top:10px"></div>
+  </div>
+
+  <div id="result" style="display:none">
+    <div class="fin-stats mt-16" id="stats"></div>
+    <div class="card mt-16">
+      <div class="card-title">Subnet Details</div>
+      <div class="subnet-grid" id="subnet-grid"></div>
+    </div>
+    <div class="card mt-16">
+      <div class="card-title">Address Details</div>
+      <div id="address-rows"></div>
+    </div>
+    <!-- Subnet split -->
+    <div class="card mt-16" id="split-card">
+      <div class="card-title">Subnet Splitting</div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+        <label style="font-size:14px;font-weight:600">Split into subnets of</label>
+        <input type="number" id="split-prefix" class="form-control" style="width:80px" placeholder="/26" oninput="calcSplit()">
+        <label style="font-size:14px;color:var(--clr-text-muted)">prefix length</label>
+      </div>
+      <div id="split-result"></div>
+    </div>
+  </div>
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget"><h3>Private IP Ranges</h3>
+    <div style="font-family:monospace;font-size:12px;line-height:2;color:var(--clr-text-muted)">
+      <div>10.0.0.0/8</div>
+      <div>172.16.0.0/12</div>
+      <div>192.168.0.0/16</div>
+    </div>
+  </div>
+  <div class="side-widget"><h3>Related Tools</h3><div class="side-links">
+    <a href="ip-lookup.html"><span class="li">🌐</span> IP Lookup</a>
+    <a href="port-lookup.html"><span class="li">🔌</span> Port Lookup</a>
+    <a href="dns-lookup.html"><span class="li">🔍</span> DNS Lookup</a>
+  </div></div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  function set(v){document.getElementById('cidr').value=v;calc();}
+  function ipToInt(ip){return ip.split('.').reduce((a,o)=>(a<<8)+(parseInt(o)>>>0),0)>>>0;}
+  function intToIp(n){return [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].join('.');}
+  function toBin(n,bits){return n.toString(2).padStart(bits,'0');}
+  function getClass(ip){const f=ip>>>24;return f<128?'A':f<192?'B':f<224?'C':f<240?'D':'E';}
+  function isPrivate(n){return((n>>>24)===10)||((n>>>20)===0xAC1&&(n>>>20)<=0xAC1F>>4)||((n>>>16)===0xC0A8);}
+
+  function calc(){
+    const raw=document.getElementById('cidr').value.trim();
+    if(!raw){document.getElementById('result').style.display='none';return;}
+    if(!raw.includes('/')){document.getElementById('status').className='dev-status info';document.getElementById('status').textContent='ℹ Use CIDR notation, e.g. 192.168.1.0/24';document.getElementById('status').style.display='block';return;}
+    try{
+      const [ipStr,pfxStr]=raw.split('/');
+      const pfx=parseInt(pfxStr);
+      if(isNaN(pfx)||pfx<0||pfx>32) throw new Error('Prefix must be 0–32');
+      const ipInt=ipToInt(ipStr);
+      if(isNaN(ipInt)) throw new Error('Invalid IP address');
+      const maskInt=pfx===0?0:(~0<<(32-pfx))>>>0;
+      const networkInt=(ipInt&maskInt)>>>0;
+      const broadcastInt=(networkInt|(~maskInt>>>0))>>>0;
+      const totalHosts=Math.pow(2,32-pfx);
+      const usable=pfx>=31?totalHosts:Math.max(0,totalHosts-2);
+
+      document.getElementById('stats').innerHTML=`
+        <div class="fin-stat primary"><div class="fin-stat-val" style="font-size:14px;font-family:monospace">${intToIp(networkInt)}/${pfx}</div><div class="fin-stat-lbl">Network</div></div>
+        <div class="fin-stat success"><div class="fin-stat-val">${usable.toLocaleString('en-IN')}</div><div class="fin-stat-lbl">Usable Hosts</div></div>
+        <div class="fin-stat"><div class="fin-stat-val" style="font-size:14px;font-family:monospace">${intToIp(maskInt)}</div><div class="fin-stat-lbl">Subnet Mask</div></div>
+        <div class="fin-stat"><div class="fin-stat-val">${isPrivate(networkInt)?'Private':'Public'}</div><div class="fin-stat-lbl">IP Type</div></div>`;
+
+      const boxes=[
+        ['Network Address',intToIp(networkInt)],
+        ['Broadcast Address',intToIp(broadcastInt)],
+        ['First Usable Host',pfx>=31?intToIp(networkInt):intToIp(networkInt+1)],
+        ['Last Usable Host',pfx>=31?intToIp(broadcastInt):intToIp(broadcastInt-1)],
+        ['Subnet Mask',intToIp(maskInt)],
+        ['Wildcard Mask',intToIp(~maskInt>>>0)],
+        ['Prefix Length','/'+pfx],
+        ['Total Addresses',totalHosts.toLocaleString('en-IN')],
+        ['Usable Hosts',usable.toLocaleString('en-IN')],
+        ['IP Class','Class '+getClass(ipInt)],
+        ['Private?',isPrivate(networkInt)?'Yes (RFC 1918)':'No (Public IP)'],
+        ['Binary Mask',toBin(maskInt,32).replace(/(.{8})/g,'$1.').slice(0,-1)],
+      ];
+      document.getElementById('subnet-grid').innerHTML=boxes.map(([l,v])=>`<div class="subnet-box"><div class="subnet-box-label">${l}</div><div class="subnet-box-val">${v}</div></div>`).join('');
+
+      document.getElementById('address-rows').innerHTML=[
+        ['Input IP',intToIp(ipInt)],
+        ['Binary IP',toBin(ipInt,32).replace(/(.{8})/g,'$1.').slice(0,-1)],
+        ['Network Bits',toBin(maskInt,32).substring(0,pfx).replace(/(.{8})/g,'$1.').slice(0,-1)||'—'],
+        ['Host Bits',toBin(~maskInt>>>0,32).substring(0,32-pfx).replace(/(.{8})/g,'$1.').slice(0,-1)||'—'],
+      ].map(([k,v])=>`<div class="it-row"><span class="it-key">${k}</span><span class="it-val" style="font-family:monospace">${v}</span></div>`).join('');
+
+      document.getElementById('result').style.display='block';
+      document.getElementById('status').style.display='none';
+      document.getElementById('split-prefix').value='';
+      document.getElementById('split-result').innerHTML='';
+      window._networkInt=networkInt; window._pfx=pfx; window._maskInt=maskInt;
+    }catch(e){document.getElementById('status').className='dev-status err';document.getElementById('status').textContent='❌ '+e.message;document.getElementById('status').style.display='block';}
+  }
+
+  function calcSplit(){
+    const sp=parseInt(document.getElementById('split-prefix').value);
+    if(isNaN(sp)||!window._pfx) return;
+    const diff=sp-window._pfx;
+    if(diff<=0||diff>8){document.getElementById('split-result').innerHTML='<p style="color:var(--clr-danger);font-size:13px">Split prefix must be greater than current prefix by 1–8.</p>';return;}
+    const count=Math.pow(2,diff);
+    const hosts=Math.pow(2,32-sp)-2;
+    let html=`<p style="font-size:13px;color:var(--clr-text-muted);margin-bottom:10px">Splitting into ${count} subnets of /${sp} (${hosts} usable hosts each)</p>`;
+    const size=Math.pow(2,32-sp);
+    html+=`<div class="table-scroll"><table class="salary-table"><thead><tr><th>#</th><th>Network</th><th>First Host</th><th>Last Host</th><th>Broadcast</th></tr></thead><tbody>`;
+    for(let i=0;i<Math.min(count,32);i++){
+      const net=(window._networkInt+i*size)>>>0;
+      html+=`<tr><td>${i+1}</td><td style="font-family:monospace">${intToIp(net)}/${sp}</td><td style="font-family:monospace">${intToIp(net+1)}</td><td style="font-family:monospace">${intToIp(net+size-2)}</td><td style="font-family:monospace">${intToIp(net+size-1)}</td></tr>`;
+    }
+    if(count>32) html+=`<tr><td colspan="5" style="text-align:center;color:var(--clr-text-muted)">… and ${count-32} more</td></tr>`;
+    html+='</tbody></table></div>';
+    document.getElementById('split-result').innerHTML=html;
+  }
+
+  function clearAll(){document.getElementById('cidr').value='';document.getElementById('result').style.display='none';document.getElementById('status').style.display='none';}
+  document.getElementById('cidr').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();calc();}});
+</script>
+</body></html>

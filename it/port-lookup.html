@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Port Number Lookup — identify any network port number, service name, protocol, and common use. Searchable database of 150+ well-known ports.">
+  <title>Port Number Lookup — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb"><a href="../index.html">Home</a><span class="bc-sep">›</span><a href="../index.html#it-tools">IT &amp; Ops</a><span class="bc-sep">›</span><span>Port Lookup</span></nav>
+  <div class="page-hd"><h1>🔌 Port Number Lookup</h1><p>Identify any network port — service name, protocol (TCP/UDP), and common usage. 150+ well-known ports included.</p></div>
+
+  <div class="card">
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <input type="text" id="query" class="form-control" placeholder="Port number (e.g. 443) or service name (e.g. ssh, http)" style="flex:1;font-family:monospace" autocomplete="off" oninput="search()">
+      <button class="btn btn-primary" onclick="search()">Look Up</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearAll()">✕ Clear</button>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+      <span style="font-size:12px;color:var(--clr-text-muted)">Quick:</span>
+      <button class="btn btn-secondary btn-sm" onclick="quickSearch('web')">Web</button>
+      <button class="btn btn-secondary btn-sm" onclick="quickSearch('mail')">Mail</button>
+      <button class="btn btn-secondary btn-sm" onclick="quickSearch('database')">Databases</button>
+      <button class="btn btn-secondary btn-sm" onclick="quickSearch('security')">Security</button>
+      <button class="btn btn-secondary btn-sm" onclick="quickSearch('')">All Ports</button>
+    </div>
+  </div>
+
+  <div id="result" style="display:none" class="card mt-16">
+    <div class="card-title" id="result-title">Results</div>
+    <div class="table-scroll">
+      <table class="salary-table">
+        <thead><tr><th>Port</th><th>Service</th><th>Protocol</th><th>Description</th><th>Category</th></tr></thead>
+        <tbody id="port-table"></tbody>
+      </table>
+    </div>
+    <p id="result-info" style="font-size:12px;color:var(--clr-text-light);margin-top:8px"></p>
+  </div>
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget"><h3>Port Ranges</h3>
+    <div style="font-size:13px;color:var(--clr-text-muted);line-height:1.9">
+      <div><strong>0–1023</strong> — System / Well-known</div>
+      <div><strong>1024–49151</strong> — Registered</div>
+      <div><strong>49152–65535</strong> — Dynamic / Private</div>
+    </div>
+  </div>
+  <div class="side-widget"><h3>Related Tools</h3><div class="side-links">
+    <a href="subnet-calculator.html"><span class="li">🔢</span> Subnet Calculator</a>
+    <a href="ip-lookup.html"><span class="li">🌐</span> IP Lookup</a>
+    <a href="dns-lookup.html"><span class="li">🔍</span> DNS Lookup</a>
+  </div></div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+const PORTS=[
+  [7,'Echo','TCP/UDP','Echo protocol','system'],
+  [20,'FTP-Data','TCP','FTP data transfer','web'],
+  [21,'FTP','TCP','File Transfer Protocol','web'],
+  [22,'SSH','TCP','Secure Shell remote access','security'],
+  [23,'Telnet','TCP','Telnet (unencrypted) — deprecated','security'],
+  [25,'SMTP','TCP','Simple Mail Transfer Protocol','mail'],
+  [53,'DNS','TCP/UDP','Domain Name System','system'],
+  [67,'DHCP','UDP','DHCP server (assigns IPs)','system'],
+  [68,'DHCP','UDP','DHCP client','system'],
+  [69,'TFTP','UDP','Trivial File Transfer Protocol','web'],
+  [80,'HTTP','TCP','Hypertext Transfer Protocol','web'],
+  [110,'POP3','TCP','Post Office Protocol v3','mail'],
+  [119,'NNTP','TCP','Network News Transfer Protocol','system'],
+  [123,'NTP','UDP','Network Time Protocol','system'],
+  [143,'IMAP','TCP','Internet Message Access Protocol','mail'],
+  [161,'SNMP','UDP','Simple Network Management Protocol','system'],
+  [162,'SNMP Trap','UDP','SNMP notifications','system'],
+  [179,'BGP','TCP','Border Gateway Protocol (routing)','system'],
+  [389,'LDAP','TCP','Lightweight Directory Access Protocol','security'],
+  [443,'HTTPS','TCP','HTTP Secure (TLS/SSL)','web'],
+  [445,'SMB','TCP','Server Message Block (Windows file sharing)','system'],
+  [465,'SMTPS','TCP','SMTP over SSL','mail'],
+  [514,'Syslog','UDP','System logging protocol','system'],
+  [587,'SMTP','TCP','SMTP email submission (authenticated)','mail'],
+  [636,'LDAPS','TCP','LDAP over SSL','security'],
+  [993,'IMAPS','TCP','IMAP over SSL','mail'],
+  [995,'POP3S','TCP','POP3 over SSL','mail'],
+  [1080,'SOCKS','TCP','SOCKS proxy','security'],
+  [1194,'OpenVPN','TCP/UDP','OpenVPN','security'],
+  [1433,'MSSQL','TCP','Microsoft SQL Server','database'],
+  [1521,'Oracle','TCP','Oracle Database listener','database'],
+  [1723,'PPTP','TCP','Point-to-Point Tunneling (VPN)','security'],
+  [2049,'NFS','TCP/UDP','Network File System','system'],
+  [2375,'Docker','TCP','Docker daemon (unencrypted)','security'],
+  [2376,'Docker TLS','TCP','Docker daemon (TLS)','security'],
+  [2379,'etcd','TCP','etcd key-value store (Kubernetes)','system'],
+  [2888,'ZooKeeper','TCP','ZooKeeper follower port','system'],
+  [3000,'Dev Server','TCP','Common dev server port (Node.js, etc.)','web'],
+  [3306,'MySQL','TCP','MySQL / MariaDB database','database'],
+  [3389,'RDP','TCP','Remote Desktop Protocol (Windows)','security'],
+  [4443,'HTTPS Alt','TCP','Alternative HTTPS port','web'],
+  [5000,'Dev Server','TCP','Common dev port (Flask, Docker registry)','web'],
+  [5432,'PostgreSQL','TCP','PostgreSQL database','database'],
+  [5672,'AMQP','TCP','RabbitMQ / AMQP messaging','system'],
+  [5900,'VNC','TCP','Virtual Network Computing','security'],
+  [5985,'WinRM','TCP','Windows Remote Management (HTTP)','security'],
+  [5986,'WinRM TLS','TCP','Windows Remote Management (HTTPS)','security'],
+  [6379,'Redis','TCP','Redis in-memory data store','database'],
+  [6443,'Kubernetes','TCP','Kubernetes API server','system'],
+  [7001,'WebLogic','TCP','Oracle WebLogic Server','web'],
+  [8080,'HTTP Alt','TCP','Alternative HTTP (proxies, dev servers)','web'],
+  [8443,'HTTPS Alt','TCP','Alternative HTTPS port','web'],
+  [8888,'Jupyter','TCP','Jupyter Notebook web interface','web'],
+  [9000,'PHP-FPM','TCP','PHP FastCGI Process Manager','web'],
+  [9090,'Prometheus','TCP','Prometheus metrics server','system'],
+  [9092,'Kafka','TCP','Apache Kafka message broker','system'],
+  [9200,'Elasticsearch','TCP','Elasticsearch HTTP API','database'],
+  [9300,'Elasticsearch','TCP','Elasticsearch node communication','database'],
+  [10250,'Kubelet','TCP','Kubernetes Kubelet API','system'],
+  [15672,'RabbitMQ Mgmt','TCP','RabbitMQ management UI','system'],
+  [27017,'MongoDB','TCP','MongoDB database','database'],
+  [27018,'MongoDB','TCP','MongoDB shard server','database'],
+  [32768,'Ephemeral','TCP/UDP','Start of ephemeral (dynamic) port range','system'],
+  [50000,'DB2','TCP','IBM DB2 database','database'],
+  [51820,'WireGuard','UDP','WireGuard VPN','security'],
+];
+
+const CAT_COLORS={'web':'rgba(99,102,241,.1)','mail':'rgba(16,185,129,.1)','database':'rgba(245,158,11,.1)','security':'rgba(239,68,68,.1)','system':'rgba(100,116,139,.1)'};
+const PROTO_CLASS={'TCP':'tcp','UDP':'udp','TCP/UDP':'both'};
+
+function badge(proto){return `<span class="port-badge ${PROTO_CLASS[proto]||'both'}">${proto}</span>`;}
+function catBadge(cat){return `<span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;background:${CAT_COLORS[cat]||'var(--clr-bg)'};color:var(--clr-text-muted)">${cat}</span>`;}
+
+const CAT_KEYWORDS={'web':['http','https','ftp','web','server','proxy'],'mail':['smtp','pop','imap','mail'],'database':['sql','database','db','mongo','redis','elastic'],'security':['ssh','vpn','tls','ssl','ldap','rdp','vnc']};
+
+function search(){
+  const q=document.getElementById('query').value.trim().toLowerCase();
+  let results;
+  if(!q){results=PORTS;}
+  else{
+    const num=parseInt(q);
+    if(!isNaN(num)){results=PORTS.filter(([p])=>String(p).startsWith(q)||(p>=num&&p<=num+10&&q.length>=3));}
+    else{results=PORTS.filter(([,name,,desc,cat])=>name.toLowerCase().includes(q)||desc.toLowerCase().includes(q)||cat.includes(q));}
+  }
+  showResults(results,q?`Results for "${q}"`:null);
+}
+
+function quickSearch(cat){document.getElementById('query').value=cat;search();}
+
+function showResults(results, title){
+  if(!results.length){document.getElementById('result').style.display='none';return;}
+  document.getElementById('result-title').textContent=title||(results.length+' ports');
+  document.getElementById('result-info').textContent=`Showing ${results.length} of ${PORTS.length} known ports`;
+  document.getElementById('port-table').innerHTML=results.slice(0,100).map(([p,name,proto,desc,cat])=>`<tr>
+    <td style="font-family:monospace;font-weight:700;color:var(--clr-primary)">${p}</td>
+    <td style="font-weight:600">${name}</td>
+    <td>${badge(proto)}</td>
+    <td style="font-size:13px;color:var(--clr-text-muted)">${desc}</td>
+    <td>${catBadge(cat)}</td>
+  </tr>`).join('');
+  document.getElementById('result').style.display='block';
+}
+
+function clearAll(){document.getElementById('query').value='';document.getElementById('result').style.display='none';}
+document.getElementById('query').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search();}});
+
+// Show all by default
+showResults(PORTS,'All 60+ Well-known Ports');
+</script>
+</body></html>

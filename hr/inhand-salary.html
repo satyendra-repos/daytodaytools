@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free In-hand Salary Calculator — calculate monthly take-home salary after PF, Professional Tax, and Income Tax deductions under new and old tax regimes.">
+  <title>In-hand Salary Calculator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb">
+    <a href="../index.html">Home</a><span class="bc-sep">›</span>
+    <a href="../index.html#hr-tools">HR Tools</a><span class="bc-sep">›</span>
+    <span aria-current="page">In-hand Salary Calculator</span>
+  </nav>
+  <div class="page-hd">
+    <h1>🤝 In-hand Salary Calculator</h1>
+    <p>Calculate your monthly take-home salary after all deductions — PF, Professional Tax, and Income Tax under New or Old tax regime.</p>
+  </div>
+
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label" for="ctc">Annual CTC (₹)</label>
+        <div class="input-addon"><span class="input-addon-text">₹</span>
+          <input type="number" id="ctc" class="form-control" placeholder="e.g. 1200000" oninput="calc()">
+        </div>
+      </div>
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label">City Type</label>
+        <div class="tab-toggle">
+          <button class="tab-toggle-btn active" id="btn-metro" onclick="setCity('metro')">Metro</button>
+          <button class="tab-toggle-btn" id="btn-nonmetro" onclick="setCity('nonmetro')">Non-Metro</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row mt-16" style="margin-bottom:0">
+      <label class="form-label">Tax Regime (FY 2024-25)</label>
+      <div class="tab-toggle" style="max-width:280px">
+        <button class="tab-toggle-btn active" id="btn-new" onclick="setRegime('new')">New Regime</button>
+        <button class="tab-toggle-btn" id="btn-old" onclick="setRegime('old')">Old Regime</button>
+      </div>
+    </div>
+
+    <details style="margin-top:14px">
+      <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--clr-primary)">Additional deductions (Old Regime) ▾</summary>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+        <div class="form-row" style="margin-bottom:0">
+          <label class="form-label">Section 80C (₹)</label>
+          <input type="number" id="sec80c" class="form-control" placeholder="Max ₹1,50,000" value="150000" oninput="calc()">
+        </div>
+        <div class="form-row" style="margin-bottom:0">
+          <label class="form-label">Section 80D — Health Ins. (₹)</label>
+          <input type="number" id="sec80d" class="form-control" placeholder="Max ₹25,000" value="0" oninput="calc()">
+        </div>
+        <div class="form-row" style="margin-bottom:0">
+          <label class="form-label">HRA Exempt (₹ annual)</label>
+          <input type="number" id="hraExempt" class="form-control" placeholder="0" value="0" oninput="calc()">
+        </div>
+        <div class="form-row" style="margin-bottom:0">
+          <label class="form-label">Other Deductions (₹)</label>
+          <input type="number" id="otherDed" class="form-control" placeholder="0" value="0" oninput="calc()">
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- Results -->
+  <div id="result" style="display:none">
+    <div class="hr-stats mt-16" id="top-stats"></div>
+
+    <div class="card mt-16">
+      <div class="card-title">Monthly Deductions Breakdown</div>
+      <div class="table-scroll">
+        <table class="salary-table">
+          <thead><tr><th>Item</th><th>Basis</th><th class="amt">Monthly (₹)</th><th class="amt">Annual (₹)</th></tr></thead>
+          <tbody id="deduct-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tax-slabs" class="card mt-16" style="display:none">
+      <div class="card-title">Income Tax Calculation</div>
+      <div class="table-scroll">
+        <table class="salary-table" id="slab-table">
+          <thead><tr><th>Tax Slab</th><th>Rate</th><th class="amt">Taxable Income</th><th class="amt">Tax</th></tr></thead>
+          <tbody id="slab-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget">
+    <h3>New vs Old Regime</h3>
+    <div style="font-size:13px;color:var(--clr-text-muted);line-height:1.8">
+      <p><strong>New (default):</strong> Lower rates, no deductions. Best for income &lt;₹7.5L or fewer investments.</p>
+      <p><strong>Old:</strong> Higher rates but deductions (80C, HRA, 80D etc.) reduce taxable income.</p>
+    </div>
+  </div>
+  <div class="side-widget">
+    <h3>Related Tools</h3>
+    <div class="side-links">
+      <a href="ctc-calculator.html"><span class="li">📊</span> CTC Calculator</a>
+      <a href="salary-calculator.html"><span class="li">💰</span> Salary Calculator</a>
+      <a href="hike-calculator.html"><span class="li">📈</span> Hike Calculator</a>
+    </div>
+  </div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  let city='metro', regime='new';
+  function setCity(c){ city=c; ['metro','nonmetro'].forEach((x,i)=>document.getElementById('btn-'+x).classList.toggle('active',x===c)); calc(); }
+  function setRegime(r){ regime=r; ['new','old'].forEach((x,i)=>document.getElementById('btn-'+x).classList.toggle('active',x===r)); calc(); }
+  function fmt(n){ return Math.round(n).toLocaleString('en-IN'); }
+
+  function taxNew(income) {
+    const stdDed = 75000;
+    let taxable = Math.max(0, income - stdDed);
+    if (taxable <= 300000)  return 0;
+    // Rebate 87A: if taxable ≤ 7L, full rebate
+    let tax = 0;
+    if (taxable <= 700000) {
+      tax = (taxable - 300000) * 0.05;
+      return tax <= 25000 ? 0 : tax * 1.04; // cess
+    }
+    tax = (700000-300000)*0.05;
+    if (taxable <= 1000000) tax += (taxable-700000)*0.10;
+    else { tax += (1000000-700000)*0.10;
+      if (taxable <= 1200000) tax += (taxable-1000000)*0.15;
+      else { tax += (1200000-1000000)*0.15;
+        if (taxable <= 1500000) tax += (taxable-1200000)*0.20;
+        else { tax += (1500000-1200000)*0.20; tax += (taxable-1500000)*0.30; }
+      }
+    }
+    return tax * 1.04;
+  }
+
+  function taxOld(income) {
+    const stdDed    = 50000;
+    const ded80c    = Math.min(parseFloat(document.getElementById('sec80c').value)||0, 150000);
+    const ded80d    = Math.min(parseFloat(document.getElementById('sec80d').value)||0, 25000);
+    const hraEx     = parseFloat(document.getElementById('hraExempt').value)||0;
+    const otherDed  = parseFloat(document.getElementById('otherDed').value)||0;
+    let taxable = Math.max(0, income - stdDed - ded80c - ded80d - hraEx - otherDed);
+    if (taxable <= 250000) return 0;
+    let tax = 0;
+    if (taxable <= 500000) {
+      tax = (taxable-250000)*0.05;
+      return tax <= 12500 ? 0 : tax*1.04;
+    }
+    tax = (500000-250000)*0.05;
+    if (taxable <= 1000000) tax += (taxable-500000)*0.20;
+    else { tax += (1000000-500000)*0.20; tax += (taxable-1000000)*0.30; }
+    return tax*1.04;
+  }
+
+  function calc() {
+    const ctc = parseFloat(document.getElementById('ctc').value)||0;
+    if (!ctc){ document.getElementById('result').style.display='none'; return; }
+
+    const basicPct = 0.40;
+    const basic    = ctc * basicPct;
+    const hraRate  = city==='metro' ? 0.50 : 0.40;
+    const hra      = basic * hraRate;
+    const lta      = Math.min(ctc*0.02,20000);
+    const medical  = 15000;
+    const empPF    = Math.min(basic*0.12, 21600);
+    const gratuity = basic * 0.0481;
+    const special  = ctc - basic - hra - lta - medical - empPF - gratuity;
+    const gross    = basic + hra + lta + medical + Math.max(special,0);
+
+    const monthlyEmpPF = empPF/12;
+    const profTax      = 2400;
+    const incomeTax    = regime==='new' ? taxNew(gross) : taxOld(gross);
+    const monthlyTax   = incomeTax/12;
+    const totalDed     = empPF + profTax + incomeTax;
+    const netAnnual    = gross - totalDed;
+    const netMonthly   = netAnnual/12;
+
+    document.getElementById('top-stats').innerHTML = `
+      <div class="hr-stat"><div class="hr-stat-val">₹${fmt(gross)}</div><div class="hr-stat-lbl">Annual Gross</div></div>
+      <div class="hr-stat"><div class="hr-stat-val">₹${fmt(totalDed)}</div><div class="hr-stat-lbl">Annual Deductions</div></div>
+      <div class="hr-stat primary"><div class="hr-stat-val">₹${fmt(netAnnual)}</div><div class="hr-stat-lbl">Annual In-hand</div></div>
+      <div class="hr-stat primary"><div class="hr-stat-val">₹${fmt(netMonthly)}</div><div class="hr-stat-lbl">Monthly In-hand</div></div>`;
+
+    const rows = [
+      ['Monthly Gross Salary',       'All allowances',       gross/12,      false],
+      ['Employee PF (Deduction)',     '12% of Basic (capped)',monthlyEmpPF,  true],
+      ['Professional Tax',           'State levy',           profTax/12,    true],
+      ['Income Tax ('+regime.charAt(0).toUpperCase()+regime.slice(1)+' Regime)','FY 2024-25 + 4% cess',monthlyTax,true],
+      ['Monthly In-hand Take-Home',  'Net pay',              netMonthly,    false],
+    ];
+
+    document.getElementById('deduct-body').innerHTML = rows.map(([label,basis,monthly,isDed])=>`
+      <tr class="${isDed?'deduct':''}">
+        <td>${label}</td>
+        <td style="font-size:12px;color:var(--clr-text-muted)">${basis}</td>
+        <td class="amt">₹${fmt(monthly)}</td>
+        <td class="amt">₹${fmt(monthly*12)}</td>
+      </tr>`).join('');
+
+    document.getElementById('tax-slabs').style.display = incomeTax>0 ? 'block':'none';
+    document.getElementById('result').style.display='block';
+  }
+</script>
+</body></html>

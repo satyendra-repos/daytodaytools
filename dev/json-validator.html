@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free JSON Validator — instantly check if your JSON is valid, see detailed error positions, and get structure stats.">
+  <title>JSON Validator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb">
+    <a href="../index.html">Home</a><span class="bc-sep">›</span>
+    <a href="../index.html#dev-tools">Developer Tools</a><span class="bc-sep">›</span>
+    <span aria-current="page">JSON Validator</span>
+  </nav>
+  <div class="page-hd">
+    <h1>✓ JSON Validator</h1>
+    <p>Validate JSON syntax and get detailed error locations, structure depth, and key/value counts.</p>
+  </div>
+
+  <div class="card">
+    <div class="dev-toolbar">
+      <button class="btn btn-primary btn-sm" onclick="validate()">Validate JSON</button>
+      <button class="btn btn-secondary btn-sm" onclick="fmt()">Format &amp; Copy</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearAll()">✕ Clear</button>
+    </div>
+    <textarea id="input" class="code-area" rows="14" placeholder='Paste your JSON here to validate it…&#10;&#10;Tip: Ctrl+Enter to validate'></textarea>
+    <p style="font-size:12px;color:var(--clr-text-light);margin-top:5px">Ctrl + Enter to validate</p>
+    <div id="status" class="dev-status"></div>
+  </div>
+
+  <!-- Stats -->
+  <div class="card mt-16" id="stats-card" style="display:none">
+    <div class="card-title">JSON Structure</div>
+    <div id="stats-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px"></div>
+  </div>
+
+  <!-- Error / Output -->
+  <div class="card mt-16">
+    <div class="card-title">Details</div>
+    <div id="output" class="dev-out" style="min-height:100px"><span style="color:#4a5568">Validation details will appear here…</span></div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget">
+    <h3>Related Tools</h3>
+    <div class="side-links">
+      <a href="json-formatter.html"><span class="li">{ }</span> JSON Formatter</a>
+      <a href="xml-formatter.html"><span class="li">&lt;/&gt;</span> XML Formatter</a>
+      <a href="api-formatter.html"><span class="li">↔</span> API Formatter</a>
+      <a href="jwt-decoder.html"><span class="li">🔑</span> JWT Decoder</a>
+    </div>
+  </div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  function validate() {
+    const raw = document.getElementById('input').value.trim();
+    if (!raw) { showStatus('err','⚠ Please paste some JSON first.'); return; }
+    try {
+      const parsed = JSON.parse(raw);
+      const info   = analyze(parsed, 0);
+      showStatus('ok', `✅ Valid JSON`);
+      document.getElementById('output').textContent = JSON.stringify(parsed, null, 2).substring(0, 2000) + (JSON.stringify(parsed).length > 2000 ? '\n…' : '');
+      showStats(raw, info);
+    } catch(e) {
+      showStatus('err', `❌ Invalid JSON\n${e.message}`);
+      showError(raw, e.message);
+      document.getElementById('stats-card').style.display = 'none';
+    }
+  }
+
+  function analyze(val, depth) {
+    const type = Array.isArray(val) ? 'array' : val === null ? 'null' : typeof val;
+    if (type === 'object') {
+      const keys = Object.keys(val);
+      let maxD = depth, totalKeys = keys.length, totalVals = keys.length;
+      keys.forEach(k => {
+        const r = analyze(val[k], depth + 1);
+        maxD = Math.max(maxD, r.depth);
+        totalKeys += r.keys; totalVals += r.vals;
+      });
+      return { type, depth: maxD, keys: totalKeys, vals: totalVals };
+    }
+    if (type === 'array') {
+      let maxD = depth, totalKeys = 0, totalVals = val.length;
+      val.forEach(v => {
+        const r = analyze(v, depth + 1);
+        maxD = Math.max(maxD, r.depth);
+        totalKeys += r.keys; totalVals += r.vals;
+      });
+      return { type, depth: maxD, keys: totalKeys, vals: totalVals };
+    }
+    return { type, depth, keys: 0, vals: 1 };
+  }
+
+  function showStats(raw, info) {
+    const card = document.getElementById('stats-card');
+    const grid = document.getElementById('stats-grid');
+    card.style.display = 'block';
+    const items = [
+      ['Root Type', info.type.charAt(0).toUpperCase() + info.type.slice(1)],
+      ['Max Depth', info.depth],
+      ['Total Keys', info.keys.toLocaleString()],
+      ['Total Values', info.vals.toLocaleString()],
+      ['Raw Size', `${(new Blob([raw]).size / 1024).toFixed(2)} KB`],
+      ['Minified', `${JSON.stringify(JSON.parse(raw)).length} chars`],
+    ];
+    grid.innerHTML = items.map(([l,v]) => `
+      <div style="background:var(--clr-bg);border:1px solid var(--clr-border);border-radius:var(--radius);padding:12px;text-align:center">
+        <div style="font-size:18px;font-weight:800;color:var(--clr-primary)">${v}</div>
+        <div style="font-size:11px;color:var(--clr-text-muted);margin-top:2px;text-transform:uppercase;letter-spacing:.04em">${l}</div>
+      </div>`).join('');
+  }
+
+  function showError(input, msg) {
+    const match = msg.match(/position (\d+)/);
+    const out = document.getElementById('output');
+    if (!match) { out.innerHTML = `<span style="color:#f87171">${msg}</span>`; return; }
+    const pos = parseInt(match[1]);
+    const pre  = esc(input.substring(Math.max(0, pos-40), pos));
+    const at   = esc(input.substring(pos, pos+1)) || '(end)';
+    const post = esc(input.substring(pos+1, Math.min(input.length, pos+40)));
+    out.innerHTML = `<span style="color:#f87171">${msg}</span>\n\n<span style="color:#94a3b8">Near position ${pos}:</span>\n…${pre}<mark style="background:#ef4444;color:#fff;padding:0 3px;border-radius:2px">${at}</mark>${post}…`;
+  }
+
+  function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function showStatus(cls, msg) {
+    const el = document.getElementById('status');
+    el.className = 'dev-status ' + cls; el.textContent = msg;
+  }
+
+  function fmt() {
+    validate();
+    const text = document.getElementById('output').textContent;
+    if (text && !text.includes('Validation')) {
+      navigator.clipboard.writeText(text);
+    }
+  }
+
+  function clearAll() {
+    document.getElementById('input').value = '';
+    document.getElementById('output').innerHTML = '<span style="color:#4a5568">Validation details will appear here…</span>';
+    document.getElementById('status').className = 'dev-status'; document.getElementById('status').textContent = '';
+    document.getElementById('stats-card').style.display = 'none';
+  }
+
+  document.getElementById('input').addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); validate(); }
+  });
+</script>
+</body></html>

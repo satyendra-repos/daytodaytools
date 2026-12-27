@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free HTML and CSS Minifier — reduce file size by removing whitespace, comments, and redundant characters. Instant savings stats.">
+  <title>HTML / CSS Minifier — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb">
+    <a href="../index.html">Home</a><span class="bc-sep">›</span>
+    <a href="../index.html#dev-tools">Developer Tools</a><span class="bc-sep">›</span>
+    <span aria-current="page">HTML / CSS Minifier</span>
+  </nav>
+  <div class="page-hd">
+    <h1>⟨⟩ HTML / CSS Minifier</h1>
+    <p>Remove whitespace, comments, and redundant characters. See exactly how many bytes you save.</p>
+  </div>
+
+  <div class="card">
+    <div class="dev-tabs">
+      <button class="dev-tab active" id="tab-html" onclick="switchMode('html')">HTML</button>
+      <button class="dev-tab"        id="tab-css"  onclick="switchMode('css')">CSS</button>
+    </div>
+
+    <!-- Options -->
+    <div id="html-opts" style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+      <label class="check-label"><input type="checkbox" id="html-comments" checked> Remove HTML comments</label>
+      <label class="check-label"><input type="checkbox" id="html-ws"       checked> Collapse whitespace</label>
+      <label class="check-label"><input type="checkbox" id="html-tags"     checked> Remove whitespace between tags</label>
+    </div>
+    <div id="css-opts" style="display:none;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+      <label class="check-label"><input type="checkbox" id="css-comments" checked> Remove CSS comments</label>
+      <label class="check-label"><input type="checkbox" id="css-ws"       checked> Collapse whitespace</label>
+      <label class="check-label"><input type="checkbox" id="css-semi"     checked> Remove last semicolons</label>
+    </div>
+
+    <div class="form-row" style="margin-bottom:0">
+      <label class="form-label" for="min-input">Input Code</label>
+      <textarea id="min-input" class="code-area" rows="12" placeholder="Paste your HTML or CSS here…&#10;&#10;Tip: Ctrl+Enter to minify"></textarea>
+    </div>
+
+    <div class="dev-toolbar" style="margin-top:12px">
+      <button class="btn btn-primary btn-sm" onclick="minify()">Minify</button>
+      <button class="btn btn-secondary btn-sm" id="copy-btn" onclick="copyOut()" disabled>📋 Copy</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearAll()">✕ Clear</button>
+    </div>
+    <div id="status" class="dev-status"></div>
+  </div>
+
+  <div class="card mt-16">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <span class="card-title" style="margin:0;border:none;padding:0">Minified Output</span>
+      <button class="btn btn-ghost btn-sm" id="copy-btn2" onclick="copyOut()" disabled>📋 Copy</button>
+    </div>
+    <div id="output" class="dev-out" style="min-height:160px"><span style="color:#4a5568">Minified code will appear here…</span></div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget">
+    <h3>Related Tools</h3>
+    <div class="side-links">
+      <a href="json-formatter.html"><span class="li">{ }</span> JSON Formatter</a>
+      <a href="xml-formatter.html"><span class="li">&lt;/&gt;</span> XML Formatter</a>
+      <a href="sql-formatter.html"><span class="li">⊞</span> SQL Formatter</a>
+    </div>
+  </div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  let mode = 'html', last = '';
+
+  function switchMode(m) {
+    mode = m;
+    ['html','css'].forEach(x=>{document.getElementById('tab-'+x).classList.toggle('active',x===m);});
+    document.getElementById('html-opts').style.display = m==='html' ? 'flex' : 'none';
+    document.getElementById('css-opts').style.display  = m==='css'  ? 'flex' : 'none';
+  }
+
+  function minifyHTML(s) {
+    if (document.getElementById('html-comments').checked) s = s.replace(/<!--(?!>)[\s\S]*?-->/g,'');
+    if (document.getElementById('html-tags').checked)     s = s.replace(/>\s+</g,'><');
+    if (document.getElementById('html-ws').checked)       s = s.replace(/\s{2,}/g,' ').replace(/^\s+|\s+$/gm,'');
+    return s.trim();
+  }
+
+  function minifyCSS(s) {
+    if (document.getElementById('css-comments').checked) s = s.replace(/\/\*[\s\S]*?\*\//g,'');
+    if (document.getElementById('css-ws').checked) {
+      s = s.replace(/\s+/g,' ')
+           .replace(/\s*([{}:;,>~+])\s*/g,'$1')
+           .replace(/:\s+/g,':');
+    }
+    if (document.getElementById('css-semi').checked) s = s.replace(/;}/g,'}');
+    return s.trim();
+  }
+
+  function minify() {
+    const input = document.getElementById('min-input').value;
+    if (!input.trim()) { showStatus('err','⚠ Please paste some code first.'); return; }
+
+    const minified = mode === 'html' ? minifyHTML(input) : minifyCSS(input);
+    last = minified;
+    document.getElementById('output').textContent = minified;
+    ['copy-btn','copy-btn2'].forEach(id=>document.getElementById(id).disabled=false);
+
+    const orig = new Blob([input]).size, min = new Blob([minified]).size;
+    const saving = ((1 - min/orig)*100).toFixed(1);
+    showStatus('ok', `✅ Minified — ${fmt(orig)} → ${fmt(min)} (${saving}% smaller · saved ${fmt(orig-min)})`);
+  }
+
+  function fmt(bytes) {
+    return bytes >= 1024 ? `${(bytes/1024).toFixed(1)} KB` : `${bytes} B`;
+  }
+
+  function showStatus(cls,msg){const el=document.getElementById('status');el.className='dev-status '+cls;el.textContent=msg;}
+
+  function copyOut() {
+    if (!last) return;
+    navigator.clipboard.writeText(last).then(()=>{
+      ['copy-btn','copy-btn2'].forEach(id=>{document.getElementById(id).textContent='✅ Copied!';});
+      setTimeout(()=>['copy-btn','copy-btn2'].forEach(id=>{document.getElementById(id).textContent='📋 Copy';}),2000);
+    });
+  }
+
+  function clearAll() {
+    document.getElementById('min-input').value='';
+    last='';
+    document.getElementById('output').innerHTML='<span style="color:#4a5568">Minified code will appear here…</span>';
+    document.getElementById('status').className='dev-status';document.getElementById('status').textContent='';
+    ['copy-btn','copy-btn2'].forEach(id=>document.getElementById(id).disabled=true);
+  }
+
+  document.getElementById('min-input').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();minify();}});
+</script>
+</body></html>

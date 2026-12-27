@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Revenue Growth Calculator — calculate MoM, YoY, or period-over-period growth rates, CAGR, and project future revenue.">
+  <title>Revenue Growth Calculator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb"><a href="../index.html">Home</a><span class="bc-sep">›</span><a href="../index.html#bi-tools">BI &amp; Analytics</a><span class="bc-sep">›</span><span>Revenue Growth</span></nav>
+  <div class="page-hd"><h1>📈 Revenue Growth Calculator</h1><p>Calculate period-over-period growth, CAGR, and project future revenue from historical trends.</p></div>
+
+  <div class="card">
+    <div class="dev-tabs">
+      <button class="dev-tab active" onclick="switchTab('simple',this)">Simple Growth</button>
+      <button class="dev-tab" onclick="switchTab('cagr',this)">CAGR</button>
+      <button class="dev-tab" onclick="switchTab('multi',this)">Multi-Period Trend</button>
+    </div>
+
+    <!-- Simple Growth -->
+    <div id="pane-simple">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">Previous Period Revenue</label>
+          <div class="input-addon"><span class="input-addon-text">$</span><input type="number" id="sg-prev" class="form-control" placeholder="e.g. 80000" oninput="calcSimple()"></div></div>
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">Current Period Revenue</label>
+          <div class="input-addon"><span class="input-addon-text">$</span><input type="number" id="sg-curr" class="form-control" placeholder="e.g. 95000" oninput="calcSimple()"></div></div>
+      </div>
+      <div class="form-row mt-16" style="margin-bottom:0"><label class="form-label">Period Type</label>
+        <select id="sg-period" class="form-control" onchange="calcSimple()">
+          <option value="Month-over-Month (MoM)">Month-over-Month (MoM)</option>
+          <option value="Quarter-over-Quarter (QoQ)">Quarter-over-Quarter (QoQ)</option>
+          <option value="Year-over-Year (YoY)">Year-over-Year (YoY)</option>
+          <option value="Week-over-Week (WoW)">Week-over-Week (WoW)</option>
+        </select></div>
+    </div>
+
+    <!-- CAGR -->
+    <div id="pane-cagr" style="display:none">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">Start Revenue</label>
+          <div class="input-addon"><span class="input-addon-text">$</span><input type="number" id="cg-start" class="form-control" placeholder="e.g. 500000" oninput="calcCAGR()"></div></div>
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">End Revenue</label>
+          <div class="input-addon"><span class="input-addon-text">$</span><input type="number" id="cg-end" class="form-control" placeholder="e.g. 1200000" oninput="calcCAGR()"></div></div>
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">Years</label>
+          <input type="number" id="cg-years" class="form-control" placeholder="e.g. 5" min="0.5" step="0.5" oninput="calcCAGR()"></div>
+      </div>
+      <div class="form-row mt-16" style="margin-bottom:0"><label class="form-label">Project next N years</label>
+        <input type="number" id="cg-project" class="form-control" value="3" min="1" max="20" oninput="calcCAGR()"></div>
+    </div>
+
+    <!-- Multi-Period -->
+    <div id="pane-multi" style="display:none">
+      <div style="font-size:13px;color:var(--clr-text-muted);margin-bottom:12px">Enter one period per row (label, then revenue separated by a comma, e.g. <code>Q1 2023, 120000</code>). Minimum 2 periods.</div>
+      <textarea id="mp-data" class="form-control code-area" rows="6" placeholder="Jan 2024, 80000&#10;Feb 2024, 88000&#10;Mar 2024, 95000&#10;Apr 2024, 91000" oninput="calcMulti()" style="height:140px"></textarea>
+    </div>
+  </div>
+
+  <div id="result" style="display:none">
+    <div class="fin-stats mt-16" id="stats"></div>
+    <div class="card mt-16">
+      <div class="card-title">Breakdown</div>
+      <div class="table-scroll">
+        <table class="salary-table"><thead><tr><th>Metric</th><th class="amt">Value</th><th>Notes</th></tr></thead>
+        <tbody id="breakdown"></tbody></table>
+      </div>
+    </div>
+  </div>
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget"><h3>Key Formulas</h3>
+    <div style="font-family:monospace;font-size:12px;line-height:2;color:var(--clr-text-muted);background:var(--clr-bg);padding:12px;border-radius:var(--radius)">
+      <div>Growth % = (New−Old) / Old × 100</div>
+      <div>CAGR = (End/Start)^(1/n) − 1</div>
+    </div>
+  </div>
+  <div class="side-widget"><h3>Related Tools</h3><div class="side-links">
+    <a href="forecast-calculator.html"><span class="li">🔮</span> Forecast Calculator</a>
+    <a href="kpi-dashboard.html"><span class="li">📊</span> KPI Dashboard</a>
+    <a href="sales-conversion.html"><span class="li">🎯</span> Sales Conversion</a>
+    <a href="../finance/roi-calculator.html"><span class="li">📈</span> ROI Calculator</a>
+  </div></div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  function switchTab(tab, btn) {
+    ['simple','cagr','multi'].forEach(t => {
+      document.getElementById('pane-'+t).style.display = t===tab ? 'block' : 'none';
+    });
+    btn.closest('.dev-tabs').querySelectorAll('.dev-tab').forEach((b,i) => b.classList.toggle('active', ['simple','cagr','multi'][i]===tab));
+    document.getElementById('result').style.display = 'none';
+  }
+
+  function fmt(n) { return '$' + parseFloat(n.toFixed(2)).toLocaleString('en-US'); }
+  function fmtP(n) { return (n>=0?'+':'')+n.toFixed(2)+'%'; }
+
+  function showResult(stats, rows) {
+    document.getElementById('stats').innerHTML = stats;
+    document.getElementById('breakdown').innerHTML = rows.map(([m,v,n]) =>
+      `<tr><td>${m}</td><td class="amt">${v}</td><td style="font-size:13px;color:var(--clr-text-muted)">${n}</td></tr>`).join('');
+    document.getElementById('result').style.display = 'block';
+  }
+
+  function calcSimple() {
+    const prev = parseFloat(document.getElementById('sg-prev').value)||0;
+    const curr = parseFloat(document.getElementById('sg-curr').value)||0;
+    const period = document.getElementById('sg-period').value;
+    if (!prev || !curr) { document.getElementById('result').style.display='none'; return; }
+    const change = curr - prev;
+    const growth = (change / prev) * 100;
+    const isGrowth = change >= 0;
+    showResult(
+      `<div class="fin-stat primary"><div class="fin-stat-val">${fmtP(growth)}</div><div class="fin-stat-lbl">${period} Growth</div></div>
+       <div class="fin-stat ${isGrowth?'success':'danger'}"><div class="fin-stat-val">${fmt(Math.abs(change))}</div><div class="fin-stat-lbl">${isGrowth?'Revenue Added':'Revenue Lost'}</div></div>
+       <div class="fin-stat"><div class="fin-stat-val">${fmt(curr)}</div><div class="fin-stat-lbl">Current Revenue</div></div>`,
+      [
+        ['Previous Revenue', fmt(prev), 'Prior period'],
+        ['Current Revenue',  fmt(curr), 'Current period'],
+        ['Change',           (isGrowth?'+':'')+fmt(change), isGrowth?'Revenue growth':'Revenue decline'],
+        [period+' Growth %', fmtP(growth), '(Current−Previous)/Previous × 100'],
+      ]);
+  }
+
+  function calcCAGR() {
+    const start  = parseFloat(document.getElementById('cg-start').value)||0;
+    const end    = parseFloat(document.getElementById('cg-end').value)||0;
+    const years  = parseFloat(document.getElementById('cg-years').value)||0;
+    const proj   = parseInt(document.getElementById('cg-project').value)||3;
+    if (!start || !end || !years) { document.getElementById('result').style.display='none'; return; }
+    const cagr = (Math.pow(end/start, 1/years) - 1) * 100;
+    const totalGrowth = ((end-start)/start)*100;
+    const projRows = Array.from({length: proj}, (_,i) => {
+      const v = end * Math.pow(1 + cagr/100, i+1);
+      return [`Year ${Math.round(years)+i+1}`, fmt(v), `Projected at ${cagr.toFixed(2)}% CAGR`];
+    });
+    showResult(
+      `<div class="fin-stat primary"><div class="fin-stat-val">${fmtP(cagr)}</div><div class="fin-stat-lbl">CAGR / year</div></div>
+       <div class="fin-stat success"><div class="fin-stat-val">${fmtP(totalGrowth)}</div><div class="fin-stat-lbl">Total Growth</div></div>
+       <div class="fin-stat"><div class="fin-stat-val">${fmt(end)}</div><div class="fin-stat-lbl">End Revenue</div></div>`,
+      [
+        ['Start Revenue', fmt(start), 'Beginning of period'],
+        ['End Revenue',   fmt(end),   'End of period'],
+        ['Period',        years+' years', 'Number of years'],
+        ['CAGR',          fmtP(cagr), '(End/Start)^(1/n) − 1'],
+        ['Total Growth',  fmtP(totalGrowth), 'Overall growth over period'],
+        ...projRows,
+      ]);
+  }
+
+  function calcMulti() {
+    const lines = document.getElementById('mp-data').value.trim().split('\n').filter(l=>l.trim());
+    const data = lines.map(l => { const p=l.split(','); return { label:p[0]?.trim(), val:parseFloat(p[1]) }; }).filter(d=>d.label&&!isNaN(d.val));
+    if (data.length < 2) { document.getElementById('result').style.display='none'; return; }
+    const growths = data.slice(1).map((d,i) => ({
+      period: `${data[i].label} → ${d.label}`,
+      prev: data[i].val, curr: d.val,
+      pct: ((d.val - data[i].val) / data[i].val)*100
+    }));
+    const avgGrowth = growths.reduce((a,g)=>a+g.pct,0)/growths.length;
+    const totalGrowth = ((data[data.length-1].val - data[0].val)/data[0].val)*100;
+    showResult(
+      `<div class="fin-stat primary"><div class="fin-stat-val">${fmtP(avgGrowth)}</div><div class="fin-stat-lbl">Avg Period Growth</div></div>
+       <div class="fin-stat ${totalGrowth>=0?'success':'danger'}"><div class="fin-stat-val">${fmtP(totalGrowth)}</div><div class="fin-stat-lbl">Total Growth</div></div>
+       <div class="fin-stat"><div class="fin-stat-val">${data.length}</div><div class="fin-stat-lbl">Periods</div></div>`,
+      [
+        ...data.map(d => [d.label, fmt(d.val), 'Actual revenue']),
+        ...growths.map(g => [g.period+' growth', fmtP(g.pct), `${fmt(g.prev)} → ${fmt(g.curr)}`]),
+        ['Average Period Growth', fmtP(avgGrowth), 'Mean growth across all periods'],
+        ['Total Growth', fmtP(totalGrowth), 'First vs last period'],
+      ]);
+  }
+</script>
+</body></html>

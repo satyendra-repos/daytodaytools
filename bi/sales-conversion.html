@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Sales Conversion Calculator — visualise your sales funnel, calculate stage-by-stage conversion rates, and estimate pipeline revenue.">
+  <title>Sales Conversion Calculator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb"><a href="../index.html">Home</a><span class="bc-sep">›</span><a href="../index.html#bi-tools">BI &amp; Analytics</a><span class="bc-sep">›</span><span>Sales Conversion</span></nav>
+  <div class="page-hd"><h1>🎯 Sales Conversion Calculator</h1><p>Map your sales funnel stages, calculate conversion rates at every step, and estimate total pipeline revenue.</p></div>
+
+  <div class="card">
+    <div class="card-title">Funnel Stages</div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px">
+      <div>
+        <div id="stages">
+          <!-- filled by JS -->
+        </div>
+        <button class="btn btn-sm mt-16" onclick="addStage()" style="margin-top:12px">+ Add Stage</button>
+      </div>
+      <div>
+        <div class="form-row"><label class="form-label">Avg Deal Value <span>(optional)</span></label>
+          <div class="input-addon"><span class="input-addon-text">$</span><input type="number" id="deal-val" class="form-control" placeholder="e.g. 5000" oninput="calc()"></div></div>
+      </div>
+    </div>
+    <button class="btn btn-primary mt-16" onclick="calc()">Calculate Funnel</button>
+  </div>
+
+  <div id="result" style="display:none">
+    <div class="fin-stats mt-16" id="stats"></div>
+
+    <div class="card mt-16">
+      <div class="card-title">Funnel Visualisation</div>
+      <div id="funnel-viz" style="margin:8px 0"></div>
+    </div>
+
+    <div class="card mt-16">
+      <div class="card-title">Stage-by-Stage Breakdown</div>
+      <div class="table-scroll">
+        <table class="salary-table"><thead><tr>
+          <th>Stage</th><th class="amt">Count</th><th class="amt">Stage Conv.</th>
+          <th class="amt">Overall Conv.</th><th class="amt">Drop-off</th>
+        </tr></thead><tbody id="funnel-table"></tbody></table>
+      </div>
+    </div>
+  </div>
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget"><h3>Typical B2B Benchmarks</h3>
+    <div style="font-size:13px;color:var(--clr-text-muted);line-height:2">
+      <div>Lead → MQL: 20–30%</div>
+      <div>MQL → SQL: 40–60%</div>
+      <div>SQL → Opportunity: 50–70%</div>
+      <div>Opportunity → Won: 20–40%</div>
+      <div>Overall: 1–3% of leads</div>
+    </div>
+  </div>
+  <div class="side-widget"><h3>Related Tools</h3><div class="side-links">
+    <a href="cac-calculator.html"><span class="li">💸</span> CAC Calculator</a>
+    <a href="clv-calculator.html"><span class="li">💎</span> CLV Calculator</a>
+    <a href="churn-rate.html"><span class="li">📉</span> Churn Rate</a>
+    <a href="revenue-growth.html"><span class="li">📈</span> Revenue Growth</a>
+  </div></div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  const DEFAULT_STAGES = ['Leads','Qualified Leads','Proposals Sent','Negotiations','Deals Won'];
+  let stageCount = 0;
+
+  function addStage(name='', val='') {
+    stageCount++;
+    const id = 'stage-' + stageCount;
+    const div = document.createElement('div');
+    div.className = 'form-row';
+    div.id = 'stage-row-' + stageCount;
+    div.style.cssText = 'display:grid;grid-template-columns:2fr 1fr auto;gap:8px;align-items:end;margin-bottom:8px';
+    div.innerHTML = `
+      <input type="text" class="form-control s-name" placeholder="Stage name" value="${name}">
+      <input type="number" class="form-control s-val" placeholder="Count" value="${val}" min="0">
+      ${stageCount > 2 ? `<button onclick="this.closest('.form-row').remove()" style="border:none;background:var(--clr-danger);color:#fff;border-radius:var(--radius);padding:0 12px;height:42px;cursor:pointer">✕</button>` : '<span></span>'}`;
+    document.getElementById('stages').appendChild(div);
+  }
+
+  // Initialise default stages
+  DEFAULT_STAGES.forEach(s => addStage(s));
+
+  function calc() {
+    const rows  = document.querySelectorAll('#stages .form-row');
+    const data  = Array.from(rows).map(r => ({
+      name: r.querySelector('.s-name').value.trim(),
+      val:  parseFloat(r.querySelector('.s-val').value) || 0
+    })).filter(d => d.name && d.val > 0);
+    if (data.length < 2) { document.getElementById('result').style.display='none'; return; }
+
+    const deal = parseFloat(document.getElementById('deal-val').value) || 0;
+    const top  = data[0].val;
+    const won  = data[data.length-1].val;
+    const overall = (won / top) * 100;
+    const revenue = deal * won;
+
+    document.getElementById('stats').innerHTML = `
+      <div class="fin-stat primary"><div class="fin-stat-val">${top.toLocaleString()}</div><div class="fin-stat-lbl">${data[0].name}</div></div>
+      <div class="fin-stat success"><div class="fin-stat-val">${won.toLocaleString()}</div><div class="fin-stat-lbl">${data[data.length-1].name}</div></div>
+      <div class="fin-stat"><div class="fin-stat-val">${overall.toFixed(2)}%</div><div class="fin-stat-lbl">Overall Conv.</div></div>
+      ${deal ? `<div class="fin-stat success"><div class="fin-stat-val">$${revenue.toLocaleString()}</div><div class="fin-stat-lbl">Pipeline Revenue</div></div>` : ''}`;
+
+    document.getElementById('funnel-viz').innerHTML = data.map((d, i) => {
+      const widthPct = (d.val / top) * 100;
+      return `<div style="margin-bottom:6px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--clr-text-muted);margin-bottom:3px">
+          <span>${d.name}</span><span>${d.val.toLocaleString()}</span></div>
+        <div style="background:var(--clr-border);border-radius:4px;height:28px;overflow:hidden">
+          <div style="width:${widthPct}%;height:100%;background:linear-gradient(90deg,var(--clr-primary),var(--clr-secondary));border-radius:4px;display:flex;align-items:center;padding-left:10px;min-width:40px">
+            <span style="font-size:12px;font-weight:600;color:#fff;white-space:nowrap">${widthPct.toFixed(1)}%</span></div></div></div>`;
+    }).join('');
+
+    document.getElementById('funnel-table').innerHTML = data.map((d, i) => {
+      const stagePct = i > 0 ? (d.val / data[i-1].val) * 100 : 100;
+      const overallPct = (d.val / top) * 100;
+      const dropoff = i > 0 ? data[i-1].val - d.val : 0;
+      return `<tr>
+        <td>${d.name}</td>
+        <td class="amt">${d.val.toLocaleString()}</td>
+        <td class="amt" style="color:var(--clr-primary)">${i===0?'—':stagePct.toFixed(1)+'%'}</td>
+        <td class="amt">${overallPct.toFixed(1)}%</td>
+        <td class="amt" style="color:var(--clr-danger)">${i===0?'—':dropoff.toLocaleString()}</td>
+      </tr>`;
+    }).join('');
+
+    document.getElementById('result').style.display = 'block';
+  }
+
+  calc();
+</script>
+</body></html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Base64 Encoder and Decoder — encode text or files to Base64 and decode Base64 strings back to text, online and instant.">
+  <title>Base64 Encoder / Decoder — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb">
+    <a href="../index.html">Home</a><span class="bc-sep">›</span>
+    <a href="../index.html#dev-tools">Developer Tools</a><span class="bc-sep">›</span>
+    <span aria-current="page">Base64 Encode / Decode</span>
+  </nav>
+  <div class="page-hd">
+    <h1>64 Base64 Encoder / Decoder</h1>
+    <p>Encode plain text or file content to Base64, or decode a Base64 string back to its original text.</p>
+  </div>
+
+  <div class="card">
+    <div class="dev-tabs">
+      <button class="dev-tab active" id="tab-enc" onclick="switchTab('enc')">Encode → Base64</button>
+      <button class="dev-tab"        id="tab-dec" onclick="switchTab('dec')">Decode ← Base64</button>
+    </div>
+
+    <!-- ENCODE -->
+    <div id="pane-enc">
+      <div class="form-row">
+        <label class="form-label">Plain Text Input</label>
+        <textarea id="enc-input" class="code-area" rows="8" placeholder="Type or paste the text to encode…"></textarea>
+      </div>
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label">Or upload a file <span>(text / binary)</span></label>
+        <input type="file" id="enc-file" class="form-control" onchange="encodeFile()" style="font-size:14px">
+      </div>
+      <div class="dev-toolbar" style="margin-top:14px">
+        <button class="btn btn-primary btn-sm" onclick="doEncode()">Encode to Base64</button>
+        <label style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px">
+          <input type="checkbox" id="enc-url"> URL-safe (replace +/ with -_)
+        </label>
+        <button class="btn btn-ghost btn-sm" onclick="clearEnc()">✕ Clear</button>
+      </div>
+      <div id="enc-status" class="dev-status"></div>
+      <div class="form-row mt-16" style="margin-bottom:0">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <label class="form-label" style="margin:0">Base64 Output</label>
+          <button class="btn btn-ghost btn-sm" id="enc-copy" onclick="copyId('enc-out')" disabled>📋 Copy</button>
+        </div>
+        <div id="enc-out" class="dev-out" style="min-height:80px;word-break:break-all"><span style="color:#4a5568">Output will appear here…</span></div>
+      </div>
+    </div>
+
+    <!-- DECODE -->
+    <div id="pane-dec" style="display:none">
+      <div class="form-row">
+        <label class="form-label">Base64 Input</label>
+        <textarea id="dec-input" class="code-area" rows="8" placeholder="Paste your Base64 string here…&#10;&#10;Tip: Ctrl+Enter to decode"></textarea>
+      </div>
+      <div class="dev-toolbar">
+        <button class="btn btn-primary btn-sm" onclick="doDecode()">Decode from Base64</button>
+        <button class="btn btn-ghost btn-sm" onclick="clearDec()">✕ Clear</button>
+      </div>
+      <div id="dec-status" class="dev-status"></div>
+      <div class="form-row mt-16" style="margin-bottom:0">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <label class="form-label" style="margin:0">Decoded Output</label>
+          <button class="btn btn-ghost btn-sm" id="dec-copy" onclick="copyId('dec-out')" disabled>📋 Copy</button>
+        </div>
+        <div id="dec-out" class="dev-out" style="min-height:80px"><span style="color:#4a5568">Output will appear here…</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget">
+    <h3>Related Tools</h3>
+    <div class="side-links">
+      <a href="jwt-decoder.html"><span class="li">🔑</span> JWT Decoder</a>
+      <a href="json-formatter.html"><span class="li">{ }</span> JSON Formatter</a>
+      <a href="uuid-generator.html"><span class="li">⚡</span> UUID Generator</a>
+      <a href="password-generator.html"><span class="li">🔒</span> Password Generator</a>
+    </div>
+  </div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  function switchTab(t) {
+    ['enc','dec'].forEach(x => {
+      document.getElementById('tab-'+x).classList.toggle('active', x===t);
+      document.getElementById('pane-'+x).style.display = x===t ? 'block' : 'none';
+    });
+  }
+
+  function doEncode() {
+    const text = document.getElementById('enc-input').value;
+    if (!text) { showSt('enc-status','err','⚠ Please enter some text.'); return; }
+    try {
+      let b64 = btoa(unescape(encodeURIComponent(text)));
+      if (document.getElementById('enc-url').checked) b64 = b64.replace(/\+/g,'-').replace(/\//g,'_');
+      setOut('enc-out', b64);
+      showSt('enc-status','ok',`✅ Encoded — ${text.length} chars → ${b64.length} chars`);
+      document.getElementById('enc-copy').disabled = false;
+    } catch(e) { showSt('enc-status','err','❌ ' + e.message); }
+  }
+
+  function doDecode() {
+    let b64 = document.getElementById('dec-input').value.trim();
+    if (!b64) { showSt('dec-status','err','⚠ Please paste a Base64 string.'); return; }
+    // Normalize URL-safe Base64
+    b64 = b64.replace(/-/g,'+').replace(/_/g,'/');
+    while (b64.length % 4) b64 += '=';
+    try {
+      const text = decodeURIComponent(escape(atob(b64)));
+      setOut('dec-out', text);
+      showSt('dec-status','ok',`✅ Decoded — ${b64.length} chars → ${text.length} chars`);
+      document.getElementById('dec-copy').disabled = false;
+    } catch(e) { showSt('dec-status','err','❌ Invalid Base64 string: ' + e.message); }
+  }
+
+  function encodeFile() {
+    const file = document.getElementById('enc-file').files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const b64 = e.target.result.split(',')[1];
+      setOut('enc-out', b64);
+      showSt('enc-status','ok',`✅ File encoded — ${file.name} (${(file.size/1024).toFixed(1)} KB)`);
+      document.getElementById('enc-copy').disabled = false;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function setOut(id, text) { document.getElementById(id).textContent = text; }
+
+  function copyId(id) {
+    const text = document.getElementById(id).textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = id === 'enc-out' ? 'enc-copy' : 'dec-copy';
+      document.getElementById(btn).textContent = '✅ Copied!';
+      setTimeout(() => document.getElementById(btn).textContent = '📋 Copy', 2000);
+    });
+  }
+
+  function showSt(id, cls, msg) {
+    const el = document.getElementById(id);
+    el.className = 'dev-status ' + cls; el.textContent = msg;
+  }
+
+  function clearEnc() {
+    document.getElementById('enc-input').value = '';
+    document.getElementById('enc-file').value = '';
+    setOut('enc-out', ''); document.getElementById('enc-out').innerHTML = '<span style="color:#4a5568">Output will appear here…</span>';
+    document.getElementById('enc-status').className = 'dev-status'; document.getElementById('enc-status').textContent = '';
+    document.getElementById('enc-copy').disabled = true;
+  }
+
+  function clearDec() {
+    document.getElementById('dec-input').value = '';
+    setOut('dec-out', ''); document.getElementById('dec-out').innerHTML = '<span style="color:#4a5568">Output will appear here…</span>';
+    document.getElementById('dec-status').className = 'dev-status'; document.getElementById('dec-status').textContent = '';
+    document.getElementById('dec-copy').disabled = true;
+  }
+
+  document.getElementById('dec-input').addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); doDecode(); }
+  });
+</script>
+</body></html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Currency Converter — convert between 160+ currencies with live exchange rates. Compare multiple currencies at once.">
+  <title>Currency Converter — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb"><a href="../index.html">Home</a><span class="bc-sep">›</span><a href="../index.html#finance-tools">Finance</a><span class="bc-sep">›</span><span>Currency Converter</span></nav>
+  <div class="page-hd"><h1>💱 Currency Converter</h1><p>Convert between 160+ currencies with live exchange rates. Rates auto-refresh from a free API.</p></div>
+
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:end;flex-wrap:wrap">
+      <div>
+        <label class="form-label">Amount</label>
+        <div class="input-addon"><span class="input-addon-text" id="from-sym">$</span>
+          <input type="number" id="amount" class="form-control" value="1" oninput="convert()"></div>
+        <select id="from-cur" class="form-control mt-8" onchange="loadRates()" style="font-size:14px"></select>
+      </div>
+      <div style="text-align:center;padding-bottom:8px">
+        <button class="btn btn-secondary btn-sm" onclick="swapCurrencies()" title="Swap" style="font-size:20px;padding:8px 12px">⇄</button>
+      </div>
+      <div>
+        <label class="form-label">Converted To</label>
+        <div class="input-addon"><span class="input-addon-text" id="to-sym">₹</span>
+          <div id="result-val" class="form-control" style="font-weight:700;color:var(--clr-primary);cursor:default;user-select:all">—</div></div>
+        <select id="to-cur" class="form-control mt-8" onchange="convert()" style="font-size:14px"></select>
+      </div>
+    </div>
+    <div id="rate-line" style="font-size:13px;color:var(--clr-text-muted);margin-top:12px;text-align:center"></div>
+    <div id="api-status" class="dev-status info" style="margin-top:10px;font-size:13px">⏳ Loading live exchange rates…</div>
+  </div>
+
+  <!-- Multi-currency comparison -->
+  <div class="card mt-16">
+    <div class="card-title">Multi-Currency Comparison</div>
+    <div class="cc-grid" id="cc-grid"></div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget"><h3>Major Currencies</h3>
+    <div style="font-size:13px;color:var(--clr-text-muted);line-height:1.9">
+      <div>🇮🇳 INR — Indian Rupee</div>
+      <div>🇺🇸 USD — US Dollar</div>
+      <div>🇪🇺 EUR — Euro</div>
+      <div>🇬🇧 GBP — British Pound</div>
+      <div>🇯🇵 JPY — Japanese Yen</div>
+      <div>🇸🇬 SGD — Singapore Dollar</div>
+      <div>🇦🇪 AED — UAE Dirham</div>
+    </div>
+  </div>
+  <div class="side-widget"><h3>Related Tools</h3><div class="side-links">
+    <a href="gst-calculator.html"><span class="li">🧾</span> GST Calculator</a>
+    <a href="roi-calculator.html"><span class="li">📈</span> ROI Calculator</a>
+    <a href="invoice-generator.html"><span class="li">📄</span> Invoice Generator</a>
+  </div></div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  let rates={}, ratesBase='usd';
+  const COMPARE_CURRENCIES=['usd','eur','gbp','jpy','sgd','aed','aud','cad','chf','cny','inr','myr','hkd'];
+  const FLAG={'usd':'🇺🇸','eur':'🇪🇺','gbp':'🇬🇧','jpy':'🇯🇵','inr':'🇮🇳','sgd':'🇸🇬','aed':'🇦🇪','aud':'🇦🇺','cad':'🇨🇦','chf':'🇨🇭','cny':'🇨🇳','myr':'🇲🇾','hkd':'🇭🇰','nzd':'🇳🇿','krw':'🇰🇷','thb':'🇹🇭','brl':'🇧🇷','mxn':'🇲🇽','zar':'🇿🇦','sek':'🇸🇪','nok':'🇳🇴','dkk':'🇩🇰','pln':'🇵🇱','czk':'🇨🇿','huf':'🇭🇺','try':'🇹🇷','rub':'🇷🇺','pkr':'🇵🇰','bdt':'🇧🇩','lkr':'🇱🇰','nep':'🇳🇵','php':'🇵🇭','idr':'🇮🇩','vnd':'🇻🇳'};
+  const PRIORITY=['inr','usd','eur','gbp','jpy','sgd','aed','aud','cad'];
+
+  async function loadRates(){
+    const from=document.getElementById('from-cur').value||'usd';
+    const statusEl=document.getElementById('api-status');
+    statusEl.className='dev-status info'; statusEl.style.display='block';
+    statusEl.textContent='⏳ Fetching rates for '+from.toUpperCase()+'…';
+    try {
+      const res=await fetch(`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/${from}.min.json`);
+      if(!res.ok) throw new Error('API error');
+      const data=await res.json();
+      rates=data[from];
+      ratesBase=from;
+      const dateStr=data.date||new Date().toLocaleDateString();
+      statusEl.className='dev-status ok'; statusEl.textContent=`✅ Live rates as of ${dateStr} (source: Fawaz Ahmed Currency API)`;
+      convert();
+      buildCompareGrid();
+    } catch(e){
+      statusEl.className='dev-status err'; statusEl.textContent='⚠ Could not load live rates. Check your internet connection.';
+    }
+  }
+
+  function populateSelects(){
+    const TOP=['inr','usd','eur','gbp','jpy','sgd','aed','aud','cad','chf','cny','myr','hkd','nzd','krw','thb','brl','mxn','zar','sek','nok','dkk','pln','czk','huf','try','rub','pkr','bdt','lkr','php','idr','vnd'];
+    const opts=TOP.map(c=>`<option value="${c}" ${c==='usd'?'selected':''}>${(FLAG[c]||'🌐')} ${c.toUpperCase()}</option>`).join('');
+    document.getElementById('from-cur').innerHTML=opts;
+    document.getElementById('to-cur').innerHTML=opts.replace('value="usd" selected','value="usd"').replace('value="inr"','value="inr" selected');
+  }
+
+  function convert(){
+    const from=document.getElementById('from-cur').value;
+    const to=document.getElementById('to-cur').value;
+    const amount=parseFloat(document.getElementById('amount').value)||0;
+    if(!rates||!from||!to){return;}
+    if(from===ratesBase){
+      const toRate=rates[to]||1;
+      const result=amount*toRate;
+      document.getElementById('result-val').textContent=result.toFixed(4);
+      document.getElementById('rate-line').textContent=`1 ${from.toUpperCase()} = ${toRate.toFixed(6)} ${to.toUpperCase()} · ${(1/toRate).toFixed(6)} ${from.toUpperCase()} per ${to.toUpperCase()}`;
+      document.getElementById('from-sym').textContent=from.toUpperCase();
+      document.getElementById('to-sym').textContent=to.toUpperCase();
+    } else {
+      loadRates();
+    }
+  }
+
+  function swapCurrencies(){
+    const f=document.getElementById('from-cur').value;
+    const t=document.getElementById('to-cur').value;
+    document.getElementById('from-cur').value=t;
+    document.getElementById('to-cur').value=f;
+    loadRates();
+  }
+
+  function buildCompareGrid(){
+    const amount=parseFloat(document.getElementById('amount').value)||1;
+    const from=document.getElementById('from-cur').value;
+    if(!rates) return;
+    const html=COMPARE_CURRENCIES.filter(c=>c!==from).map(c=>{
+      const r=from===ratesBase?rates[c]:null;
+      if(!r) return '';
+      const val=(amount*r).toFixed(r<0.01?6:r<1?4:2);
+      return `<div class="cc-card"><div class="cc-flag">${FLAG[c]||'🌐'}</div><div class="cc-code">${c.toUpperCase()}</div><div class="cc-val">${val}</div></div>`;
+    }).join('');
+    document.getElementById('cc-grid').innerHTML=html||'<p class="text-muted">Load rates to see comparison.</p>';
+  }
+
+  populateSelects();
+  loadRates();
+  document.getElementById('from-cur').addEventListener('change',loadRates);
+  document.getElementById('to-cur').addEventListener('change',convert);
+</script>
+</body></html>

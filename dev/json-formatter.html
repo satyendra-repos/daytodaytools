@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free online JSON Formatter and Beautifier — format, prettify, or minify JSON with configurable indentation. Instant, no signup.">
+  <title>JSON Formatter — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb">
+    <a href="../index.html">Home</a><span class="bc-sep">›</span>
+    <a href="../index.html#dev-tools">Developer Tools</a><span class="bc-sep">›</span>
+    <span aria-current="page">JSON Formatter</span>
+  </nav>
+  <div class="page-hd">
+    <h1>{ } JSON Formatter</h1>
+    <p>Paste raw JSON to prettify it with configurable indentation, or minify it to remove all whitespace.</p>
+  </div>
+
+  <div class="card">
+    <div class="dev-toolbar">
+      <label style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px">
+        Indent:
+        <select id="indent" class="form-control" style="width:auto">
+          <option value="2">2 spaces</option>
+          <option value="4">4 spaces</option>
+          <option value="&#9;">Tab</option>
+        </select>
+      </label>
+      <button class="btn btn-primary btn-sm" onclick="fmt()">Format JSON</button>
+      <button class="btn btn-secondary btn-sm" onclick="mini()">Minify</button>
+      <button class="btn btn-secondary btn-sm" id="copy-btn" onclick="copyOut()" disabled>📋 Copy</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearAll()">✕ Clear</button>
+    </div>
+    <textarea id="input" class="code-area" rows="12" placeholder='Paste your JSON here…&#10;&#10;Tip: Ctrl+Enter to format'></textarea>
+    <p style="font-size:12px;color:var(--clr-text-light);margin-top:5px">Ctrl + Enter to format</p>
+    <div id="status" class="dev-status"></div>
+  </div>
+
+  <div class="card mt-16">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <span class="card-title" style="margin:0;border:none;padding:0">Output</span>
+      <button class="btn btn-ghost btn-sm" id="copy-btn2" onclick="copyOut()" disabled>📋 Copy</button>
+    </div>
+    <div class="dev-out-wrap">
+      <div id="output" class="dev-out" style="min-height:200px"><span style="color:#4a5568">Formatted JSON will appear here…</span></div>
+    </div>
+  </div>
+
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget">
+    <h3>Related Tools</h3>
+    <div class="side-links">
+      <a href="json-validator.html"><span class="li">✓</span> JSON Validator</a>
+      <a href="xml-formatter.html"><span class="li">&lt;/&gt;</span> XML Formatter</a>
+      <a href="api-formatter.html"><span class="li">↔</span> API Formatter</a>
+      <a href="sql-formatter.html"><span class="li">⊞</span> SQL Formatter</a>
+    </div>
+  </div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  let last = '';
+
+  function getIndent() {
+    const v = document.getElementById('indent').value;
+    return v === '\t' ? '\t' : parseInt(v);
+  }
+
+  function fmt() {
+    const raw = document.getElementById('input').value.trim();
+    if (!raw) { status('err','⚠ Please paste some JSON first.'); return; }
+    try {
+      const parsed = JSON.parse(raw);
+      const out = JSON.stringify(parsed, null, getIndent());
+      setOut(out);
+      const lines = out.split('\n').length;
+      const kb = (new Blob([out]).size / 1024).toFixed(1);
+      status('ok', `✅ Valid JSON — ${lines.toLocaleString()} lines · ${kb} KB`);
+    } catch(e) {
+      setOut('');
+      status('err', `❌ ${e.message}`);
+    }
+  }
+
+  function mini() {
+    const raw = document.getElementById('input').value.trim();
+    if (!raw) { status('err','⚠ Please paste some JSON first.'); return; }
+    try {
+      const out = JSON.stringify(JSON.parse(raw));
+      setOut(out);
+      const pct = ((1 - out.length / raw.length) * 100).toFixed(1);
+      status('ok', `✅ Minified — ${pct}% smaller (${raw.length} → ${out.length} chars)`);
+    } catch(e) { status('err', `❌ ${e.message}`); }
+  }
+
+  function setOut(text) {
+    last = text;
+    document.getElementById('output').textContent = text || '';
+    if (!text) document.getElementById('output').innerHTML = '<span style="color:#4a5568">Formatted JSON will appear here…</span>';
+    ['copy-btn','copy-btn2'].forEach(id => document.getElementById(id).disabled = !text);
+  }
+
+  function status(cls, msg) {
+    const el = document.getElementById('status');
+    el.className = 'dev-status ' + cls;
+    el.textContent = msg;
+  }
+
+  function copyOut() {
+    if (!last) return;
+    navigator.clipboard.writeText(last).then(() => {
+      ['copy-btn','copy-btn2'].forEach(id => { document.getElementById(id).textContent = '✅ Copied!'; });
+      setTimeout(() => ['copy-btn','copy-btn2'].forEach(id => { document.getElementById(id).textContent = '📋 Copy'; }), 2000);
+    });
+  }
+
+  function clearAll() {
+    document.getElementById('input').value = '';
+    setOut('');
+    document.getElementById('status').className = 'dev-status';
+    document.getElementById('status').textContent = '';
+  }
+
+  document.getElementById('input').addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); fmt(); }
+  });
+</script>
+</body></html>

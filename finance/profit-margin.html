@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Profit Margin Calculator — calculate gross margin, net margin, markup percentage, and selling price from cost and revenue figures.">
+  <title>Profit Margin Calculator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb"><a href="../index.html">Home</a><span class="bc-sep">›</span><a href="../index.html#finance-tools">Finance</a><span class="bc-sep">›</span><span>Profit Margin</span></nav>
+  <div class="page-hd"><h1>📊 Profit Margin Calculator</h1><p>Calculate gross profit, net margin, markup %, or find the right selling price from your cost and desired margin.</p></div>
+
+  <div class="card">
+    <div class="dev-tabs">
+      <button class="dev-tab active" onclick="switchTab('margin',this)">Margin from Cost &amp; Revenue</button>
+      <button class="dev-tab" onclick="switchTab('price',this)">Selling Price from Margin</button>
+      <button class="dev-tab" onclick="switchTab('cost',this)">Cost from Margin</button>
+    </div>
+
+    <!-- Tab: margin -->
+    <div id="pane-margin">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">Cost / COGS</label>
+          <div class="input-addon"><span class="input-addon-text">₹</span><input type="number" id="m-cost" class="form-control" placeholder="e.g. 8000" oninput="calcMargin()"></div></div>
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">Revenue / Selling Price</label>
+          <div class="input-addon"><span class="input-addon-text">₹</span><input type="number" id="m-rev" class="form-control" placeholder="e.g. 10000" oninput="calcMargin()"></div></div>
+      </div>
+      <div class="form-row mt-16" style="margin-bottom:0"><label class="form-label">Operating Expenses <span>(optional, for net margin)</span></label>
+        <div class="input-addon"><span class="input-addon-text">₹</span><input type="number" id="m-opex" class="form-control" placeholder="0" oninput="calcMargin()"></div></div>
+    </div>
+
+    <!-- Tab: price -->
+    <div id="pane-price" style="display:none">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">Cost Price</label>
+          <div class="input-addon"><span class="input-addon-text">₹</span><input type="number" id="p-cost" class="form-control" placeholder="e.g. 8000" oninput="calcPrice()"></div></div>
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">Desired Gross Margin (%)</label>
+          <div class="input-addon-r input-addon"><input type="number" id="p-margin" class="form-control" placeholder="e.g. 20" oninput="calcPrice()"><span class="input-addon-text">%</span></div></div>
+      </div>
+    </div>
+
+    <!-- Tab: cost -->
+    <div id="pane-cost" style="display:none">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">Selling Price</label>
+          <div class="input-addon"><span class="input-addon-text">₹</span><input type="number" id="c-rev" class="form-control" placeholder="e.g. 10000" oninput="calcCost()"></div></div>
+        <div class="form-row" style="margin-bottom:0"><label class="form-label">Desired Gross Margin (%)</label>
+          <div class="input-addon-r input-addon"><input type="number" id="c-margin" class="form-control" placeholder="e.g. 20" oninput="calcCost()"><span class="input-addon-text">%</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="result" style="display:none">
+    <div class="fin-stats mt-16" id="stats"></div>
+    <div class="card mt-16">
+      <div class="card-title">Detailed Breakdown</div>
+      <div class="table-scroll">
+        <table class="salary-table"><thead><tr><th>Metric</th><th class="amt">Value</th><th>Explanation</th></tr></thead>
+        <tbody id="breakdown"></tbody></table>
+      </div>
+    </div>
+  </div>
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget"><h3>Key Formulas</h3>
+    <div style="font-family:monospace;font-size:12px;line-height:2;color:var(--clr-text-muted);background:var(--clr-bg);padding:12px;border-radius:var(--radius)">
+      <div>Gross Profit = Revenue − COGS</div>
+      <div>Gross Margin = (GP / Revenue) × 100</div>
+      <div>Markup = (GP / COGS) × 100</div>
+      <div>Net Margin = (Net Profit / Revenue) × 100</div>
+    </div>
+  </div>
+  <div class="side-widget"><h3>Related Tools</h3><div class="side-links">
+    <a href="roi-calculator.html"><span class="li">📈</span> ROI Calculator</a>
+    <a href="breakeven-calculator.html"><span class="li">⚖️</span> Break-even Calc</a>
+    <a href="gst-calculator.html"><span class="li">🧾</span> GST Calculator</a>
+  </div></div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  function switchTab(tab,btn){
+    ['margin','price','cost'].forEach(t=>{document.getElementById('pane-'+t).style.display=t===tab?'block':'none';});
+    btn.closest('.dev-tabs').querySelectorAll('.dev-tab').forEach((b,i)=>b.classList.toggle('active',['margin','price','cost'][i]===tab));
+    document.getElementById('result').style.display='none';
+  }
+  function fmtN(n){return '₹'+parseFloat(n.toFixed(2)).toLocaleString('en-IN');}
+  function fmtP(n){return parseFloat(n.toFixed(2))+'%';}
+
+  function showResult(rows, stats){
+    document.getElementById('stats').innerHTML=stats;
+    document.getElementById('breakdown').innerHTML=rows.map(([m,v,e])=>`<tr><td>${m}</td><td class="amt">${v}</td><td style="font-size:13px;color:var(--clr-text-muted)">${e}</td></tr>`).join('');
+    document.getElementById('result').style.display='block';
+  }
+
+  function calcMargin(){
+    const cost=parseFloat(document.getElementById('m-cost').value)||0;
+    const rev=parseFloat(document.getElementById('m-rev').value)||0;
+    const opex=parseFloat(document.getElementById('m-opex').value)||0;
+    if(!cost||!rev){document.getElementById('result').style.display='none';return;}
+    const gp=rev-cost; const gm=(gp/rev)*100; const mu=(gp/cost)*100;
+    const np=gp-opex; const nm=(np/rev)*100;
+    showResult([
+      ['Revenue',fmtN(rev),'Selling price / Total revenue'],
+      ['Cost (COGS)',fmtN(cost),'Cost of goods sold'],
+      ['Gross Profit',fmtN(gp),'Revenue − COGS'],
+      ['Gross Margin',fmtP(gm),'Gross Profit ÷ Revenue × 100'],
+      ['Markup %',fmtP(mu),'Gross Profit ÷ Cost × 100'],
+      ...(opex?[['Operating Expenses',fmtN(opex),'Overheads, salaries, rent…'],['Net Profit',fmtN(np),'Gross Profit − Opex'],['Net Margin',fmtP(nm),'Net Profit ÷ Revenue × 100']]:[]),
+    ], `<div class="fin-stat primary"><div class="fin-stat-val">${fmtN(gp)}</div><div class="fin-stat-lbl">Gross Profit</div></div>
+        <div class="fin-stat success"><div class="fin-stat-val">${fmtP(gm)}</div><div class="fin-stat-lbl">Gross Margin</div></div>
+        <div class="fin-stat"><div class="fin-stat-val">${fmtP(mu)}</div><div class="fin-stat-lbl">Markup %</div></div>
+        ${opex?`<div class="fin-stat success"><div class="fin-stat-val">${fmtP(nm)}</div><div class="fin-stat-lbl">Net Margin</div></div>`:''}`);
+  }
+
+  function calcPrice(){
+    const cost=parseFloat(document.getElementById('p-cost').value)||0;
+    const margin=parseFloat(document.getElementById('p-margin').value)||0;
+    if(!cost||!margin||margin>=100){document.getElementById('result').style.display='none';return;}
+    const price=cost/(1-margin/100); const gp=price-cost; const mu=(gp/cost)*100;
+    showResult([
+      ['Cost Price',fmtN(cost),'Your cost / COGS'],
+      ['Desired Gross Margin',fmtP(margin),'Target margin entered'],
+      ['Selling Price',fmtN(price),'Cost ÷ (1 − Margin%)'],
+      ['Gross Profit',fmtN(gp),'Revenue − Cost'],
+      ['Markup %',fmtP(mu),'Profit as % of cost'],
+    ], `<div class="fin-stat primary"><div class="fin-stat-val">${fmtN(price)}</div><div class="fin-stat-lbl">Selling Price</div></div>
+        <div class="fin-stat success"><div class="fin-stat-val">${fmtN(gp)}</div><div class="fin-stat-lbl">Gross Profit</div></div>
+        <div class="fin-stat"><div class="fin-stat-val">${fmtP(mu)}</div><div class="fin-stat-lbl">Markup %</div></div>`);
+  }
+
+  function calcCost(){
+    const rev=parseFloat(document.getElementById('c-rev').value)||0;
+    const margin=parseFloat(document.getElementById('c-margin').value)||0;
+    if(!rev||!margin||margin>=100){document.getElementById('result').style.display='none';return;}
+    const cost=rev*(1-margin/100); const gp=rev-cost; const mu=(gp/cost)*100;
+    showResult([
+      ['Selling Price',fmtN(rev),'Revenue entered'],
+      ['Desired Margin',fmtP(margin),'Target margin'],
+      ['Maximum Cost',fmtN(cost),'Revenue × (1 − Margin%)'],
+      ['Gross Profit',fmtN(gp),'Revenue − Cost'],
+      ['Markup %',fmtP(mu),'Profit ÷ Cost × 100'],
+    ], `<div class="fin-stat primary"><div class="fin-stat-val">${fmtN(cost)}</div><div class="fin-stat-lbl">Max Cost</div></div>
+        <div class="fin-stat success"><div class="fin-stat-val">${fmtN(gp)}</div><div class="fin-stat-lbl">Gross Profit</div></div>
+        <div class="fin-stat"><div class="fin-stat-val">${fmtP(margin)}</div><div class="fin-stat-lbl">Gross Margin</div></div>`);
+  }
+</script>
+</body></html>

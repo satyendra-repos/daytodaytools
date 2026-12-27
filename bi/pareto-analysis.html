@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free Pareto Analysis Calculator — perform 80/20 analysis on any dataset. Identify the vital few items driving the majority of your results.">
+  <title>Pareto Analysis Calculator — Day To Day Tools</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="nav-ph"></div>
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+
+<main><div class="container"><div class="content-wrap">
+<div class="content-main">
+  <nav class="breadcrumb"><a href="../index.html">Home</a><span class="bc-sep">›</span><a href="../index.html#bi-tools">BI &amp; Analytics</a><span class="bc-sep">›</span><span>Pareto Analysis</span></nav>
+  <div class="page-hd"><h1>📉 Pareto Analysis Calculator</h1><p>Identify the vital 20% driving 80% of your results. Add items and values to generate a ranked Pareto chart.</p></div>
+
+  <div class="card">
+    <div class="card-title">Add Items</div>
+    <div id="items"></div>
+    <div style="display:grid;grid-template-columns:2fr 1fr auto;gap:8px;align-items:end;margin-top:8px">
+      <input type="text" id="new-name" class="form-control" placeholder="Item name (e.g. Product A)">
+      <input type="number" id="new-val"  class="form-control" placeholder="Value">
+      <button class="btn btn-primary" onclick="addItem()">Add</button>
+    </div>
+    <div style="font-size:13px;color:var(--clr-text-muted);margin-top:12px">Or paste data (name, value per line):
+      <textarea id="bulk-data" class="form-control code-area mt-8" rows="4"
+        placeholder="Product A, 45000&#10;Product B, 28000&#10;Product C, 15000&#10;Product D, 8000&#10;Product E, 4000"
+        style="height:90px"></textarea>
+      <button class="btn btn-sm mt-8" onclick="bulkImport()">Import Pasted Data</button>
+    </div>
+  </div>
+
+  <div id="result" style="display:none">
+    <div class="fin-stats mt-16" id="stats"></div>
+    <div class="card mt-16">
+      <div class="card-title">Pareto Chart</div>
+      <div id="chart" style="margin:8px 0"></div>
+    </div>
+    <div class="card mt-16">
+      <div class="card-title">Ranked Analysis</div>
+      <div class="table-scroll">
+        <table class="salary-table"><thead><tr>
+          <th>#</th><th>Item</th><th class="amt">Value</th><th class="amt">% of Total</th>
+          <th class="amt">Cumulative %</th><th>Zone</th>
+        </tr></thead><tbody id="pareto-table"></tbody></table>
+      </div>
+    </div>
+  </div>
+  <div class="ad-unit ad-unit--336" style="margin:28px 0"><span class="ad-label">Advertisement</span><span class="ad-ph">[ In-Content Ad ]</span></div>
+</div>
+<aside class="content-side">
+  <div class="ad-unit ad-unit--300" style="margin-bottom:20px"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 300×250 ]</span></div>
+  <div class="side-widget"><h3>80/20 Rule</h3>
+    <div style="font-size:13px;color:var(--clr-text-muted);line-height:1.8">
+      The Pareto Principle states that roughly 80% of effects come from 20% of causes. Use this to prioritise the most impactful items in sales, quality issues, or any dataset.
+    </div>
+  </div>
+  <div class="side-widget"><h3>Related Tools</h3><div class="side-links">
+    <a href="data-comparison.html"><span class="li">↔</span> Data Comparison</a>
+    <a href="kpi-dashboard.html"><span class="li">📊</span> KPI Dashboard</a>
+    <a href="csv-analyzer.html"><span class="li">📋</span> CSV Analyzer</a>
+    <a href="revenue-growth.html"><span class="li">📈</span> Revenue Growth</a>
+  </div></div>
+</aside>
+</div></div></main>
+
+<div class="ad-band"><div class="container"><div class="ad-unit ad-unit--728"><span class="ad-label">Advertisement</span><span class="ad-ph">[ 728×90 ]</span></div></div></div>
+<div id="footer-ph"></div>
+<script src="../js/nav.js"></script>
+<script>
+  let items = [];
+
+  function addItem() {
+    const name = document.getElementById('new-name').value.trim();
+    const val  = parseFloat(document.getElementById('new-val').value);
+    if (!name || isNaN(val) || val <= 0) return;
+    items.push({ name, val });
+    document.getElementById('new-name').value = '';
+    document.getElementById('new-val').value  = '';
+    renderItems(); analyze();
+  }
+
+  function removeItem(i) { items.splice(i, 1); renderItems(); analyze(); }
+
+  function renderItems() {
+    document.getElementById('items').innerHTML = items.map((item, i) =>
+      `<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:13px">
+        <span style="flex:1">${item.name}</span>
+        <span style="color:var(--clr-primary);font-weight:600">${item.val.toLocaleString()}</span>
+        <button onclick="removeItem(${i})" style="border:none;background:none;cursor:pointer;color:var(--clr-danger)">✕</button>
+       </div>`).join('');
+  }
+
+  function bulkImport() {
+    const lines = document.getElementById('bulk-data').value.trim().split('\n').filter(l=>l.trim());
+    items = [];
+    lines.forEach(l => {
+      const p = l.split(','); const val = parseFloat(p[p.length-1]);
+      const name = p.slice(0,-1).join(',').trim();
+      if (name && !isNaN(val) && val > 0) items.push({ name, val });
+    });
+    renderItems(); analyze();
+  }
+
+  function analyze() {
+    if (items.length < 2) { document.getElementById('result').style.display='none'; return; }
+    const sorted = [...items].sort((a,b) => b.val - a.val);
+    const total  = sorted.reduce((a,b) => a + b.val, 0);
+    let cum = 0;
+    const rows = sorted.map((item, i) => {
+      const pct = (item.val / total) * 100;
+      cum += pct;
+      return { ...item, pct, cum };
+    });
+    // Find 80% threshold
+    const vital = rows.filter(r => r.cum <= 80.001).length || 1;
+    const vitalPct = (vital / rows.length) * 100;
+
+    document.getElementById('stats').innerHTML = `
+      <div class="fin-stat primary"><div class="fin-stat-val">${total.toLocaleString()}</div><div class="fin-stat-lbl">Total Value</div></div>
+      <div class="fin-stat success"><div class="fin-stat-val">${vital} of ${rows.length}</div><div class="fin-stat-lbl">Vital Few (≥80%)</div></div>
+      <div class="fin-stat"><div class="fin-stat-val">${vitalPct.toFixed(1)}%</div><div class="fin-stat-lbl">Items Drive 80%</div></div>`;
+
+    document.getElementById('chart').innerHTML = rows.map((r,i) => {
+      const isVital = r.cum <= 80.001;
+      const barW = (r.val / rows[0].val) * 100;
+      return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <div style="width:160px;font-size:12px;color:var(--clr-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${r.name}">${r.name}</div>
+        <div style="flex:1;background:var(--clr-border);border-radius:4px;height:22px;overflow:hidden">
+          <div style="width:${barW}%;height:100%;background:${isVital?'linear-gradient(90deg,var(--clr-primary),var(--clr-secondary))':'var(--clr-text-light)'};border-radius:4px;min-width:4px"></div></div>
+        <div style="width:50px;text-align:right;font-size:12px;font-weight:600;color:${isVital?'var(--clr-primary)':'var(--clr-text-muted)'}">${r.pct.toFixed(1)}%</div>
+        <div style="width:52px;text-align:right;font-size:11px;color:var(--clr-text-muted)">${r.cum.toFixed(1)}%</div>
+      </div>`;
+    }).join('') +
+    `<div style="display:flex;gap:16px;margin-top:8px;font-size:12px;color:var(--clr-text-muted)">
+       <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:14px;height:14px;background:var(--clr-primary);border-radius:3px"></span>Vital (≤80%)</span>
+       <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:14px;height:14px;background:var(--clr-text-light);border-radius:3px"></span>Useful (>80%)</span>
+     </div>`;
+
+    document.getElementById('pareto-table').innerHTML = rows.map((r,i) => {
+      const isVital = r.cum <= 80.001;
+      return `<tr>
+        <td>${i+1}</td>
+        <td>${r.name}</td>
+        <td class="amt">${r.val.toLocaleString()}</td>
+        <td class="amt">${r.pct.toFixed(2)}%</td>
+        <td class="amt"><strong>${r.cum.toFixed(2)}%</strong></td>
+        <td><span style="font-size:11px;padding:2px 8px;border-radius:12px;${isVital?'background:rgba(99,102,241,.1);color:var(--clr-primary);border:1px solid rgba(99,102,241,.2)':'background:var(--clr-bg);color:var(--clr-text-muted);border:1px solid var(--clr-border)'}">${isVital?'🔵 Vital':'⚪ Useful'}</span></td>
+      </tr>`;
+    }).join('');
+
+    document.getElementById('result').style.display = 'block';
+  }
+
+  document.getElementById('new-name').addEventListener('keydown', e => { if(e.key==='Enter') addItem(); });
+</script>
+</body></html>
