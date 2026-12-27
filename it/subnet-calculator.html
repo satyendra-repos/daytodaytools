@@ -105,7 +105,7 @@
 
       document.getElementById('stats').innerHTML=`
         <div class="fin-stat primary"><div class="fin-stat-val" style="font-size:14px;font-family:monospace">${intToIp(networkInt)}/${pfx}</div><div class="fin-stat-lbl">Network</div></div>
-        <div class="fin-stat success"><div class="fin-stat-val">${usable.toLocaleString('en-IN')}</div><div class="fin-stat-lbl">Usable Hosts</div></div>
+        <div class="fin-stat success"><div class="fin-stat-val">${usable.toLocaleString(SiteLocale.lang)}</div><div class="fin-stat-lbl">Usable Hosts</div></div>
         <div class="fin-stat"><div class="fin-stat-val" style="font-size:14px;font-family:monospace">${intToIp(maskInt)}</div><div class="fin-stat-lbl">Subnet Mask</div></div>
         <div class="fin-stat"><div class="fin-stat-val">${isPrivate(networkInt)?'Private':'Public'}</div><div class="fin-stat-lbl">IP Type</div></div>`;
 
@@ -117,8 +117,8 @@
         ['Subnet Mask',intToIp(maskInt)],
         ['Wildcard Mask',intToIp(~maskInt>>>0)],
         ['Prefix Length','/'+pfx],
-        ['Total Addresses',totalHosts.toLocaleString('en-IN')],
-        ['Usable Hosts',usable.toLocaleString('en-IN')],
+        ['Total Addresses',totalHosts.toLocaleString(SiteLocale.lang)],
+        ['Usable Hosts',usable.toLocaleString(SiteLocale.lang)],
         ['IP Class','Class '+getClass(ipInt)],
         ['Private?',isPrivate(networkInt)?'Yes (RFC 1918)':'No (Public IP)'],
         ['Binary Mask',toBin(maskInt,32).replace(/(.{8})/g,'$1.').slice(0,-1)],

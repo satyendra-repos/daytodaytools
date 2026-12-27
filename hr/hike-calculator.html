@@ -117,7 +117,7 @@
 <script>
   let mode='pct';
   function setMode(m){ mode=m; ['pct','reverse'].forEach((x,i)=>{document.getElementById('tab-'+(i===0?'a':'b')).classList.toggle('active',x===m); document.getElementById('pane-'+x).style.display=x===m?'block':'none';}); document.getElementById('result').style.display='none'; }
-  function fmt(n){ return Math.round(n).toLocaleString('en-IN'); }
+  function fmt(n){ return SiteLocale.fmtNum(Math.round(n),0); }
   function diff(a,b){ const d=b-a; return (d>=0?'+':'')+fmt(d); }
 
   function showResult(oldA, newA) {

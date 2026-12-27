@@ -79,7 +79,7 @@
 <div id="footer-ph"></div>
 <script src="../js/nav.js"></script>
 <script>
-  function fmtN(n){return '₹'+parseFloat(n.toFixed(2)).toLocaleString('en-IN');}
+  function fmtN(n){return SiteLocale.fmtCurrency(n);}
 
   function calc(){
     const fc=parseFloat(document.getElementById('fixed-cost').value)||0;
@@ -96,7 +96,7 @@
     const targetProfit=target?(target*cm-fc):0;
 
     document.getElementById('stats').innerHTML=`
-      <div class="fin-stat primary"><div class="fin-stat-val">${Math.ceil(bepUnits).toLocaleString('en-IN')}</div><div class="fin-stat-lbl">Break-even Units</div></div>
+      <div class="fin-stat primary"><div class="fin-stat-val">${Math.ceil(bepUnits).toLocaleString(SiteLocale.lang)}</div><div class="fin-stat-lbl">Break-even Units</div></div>
       <div class="fin-stat primary"><div class="fin-stat-val">${fmtN(bepRev)}</div><div class="fin-stat-lbl">Break-even Revenue</div></div>
       <div class="fin-stat success"><div class="fin-stat-val">${fmtN(cm)}</div><div class="fin-stat-lbl">Contribution Margin</div></div>
       <div class="fin-stat"><div class="fin-stat-val">${cmr.toFixed(1)}%</div><div class="fin-stat-lbl">CM Ratio</div></div>
@@ -108,9 +108,9 @@
       ['Contribution Margin',fmtN(cm),'Price − Variable Cost'],
       ['CM Ratio',cmr.toFixed(2)+'%','CM ÷ Price × 100'],
       ['Fixed Costs',fmtN(fc),'Costs that do not change with output'],
-      ['Break-even Units',Math.ceil(bepUnits).toLocaleString('en-IN'),'Fixed Cost ÷ CM'],
+      ['Break-even Units',Math.ceil(bepUnits).toLocaleString(SiteLocale.lang),'Fixed Cost ÷ CM'],
       ['Break-even Revenue',fmtN(bepRev),'BEP Units × Price'],
-      ...(target?[['Target Units',target.toLocaleString('en-IN'),'Projected sales'],['Profit at Target',fmtN(targetProfit),'Target × CM − Fixed Costs'],['Margin of Safety',mosSales.toFixed(1)+'%','(Target − BEP) ÷ Target × 100']]:  []),
+      ...(target?[['Target Units',target.toLocaleString(SiteLocale.lang),'Projected sales'],['Profit at Target',fmtN(targetProfit),'Target × CM − Fixed Costs'],['Margin of Safety',mosSales.toFixed(1)+'%','(Target − BEP) ÷ Target × 100']]:  []),
     ].map(([m,v,n])=>`<tr><td>${m}</td><td class="amt">${v}</td><td style="font-size:12px;color:var(--clr-text-muted)">${n}</td></tr>`).join('');
 
     // P&L table at multiples of BEP
@@ -121,7 +121,7 @@
       const rev=units*price;
       const totalCost=fc+units*vc;
       const pnl=rev-totalCost;
-      return `<tr><td>${units.toLocaleString('en-IN')} ${mult===1?'<strong>(BEP)</strong>':''}</td>
+      return `<tr><td>${units.toLocaleString(SiteLocale.lang)} ${mult===1?'<strong>(BEP)</strong>':''}</td>
         <td class="amt">${fmtN(rev)}</td><td class="amt">${fmtN(totalCost)}</td>
         <td class="amt" style="color:${pnl>=0?'#059669':'var(--clr-danger)'}">${pnl>=0?'+':''}${fmtN(pnl)}</td>
         <td style="font-size:13px">${pnl>0?'✅ Profit':pnl===0?'⚡ Break-even':'🔴 Loss'}</td></tr>`;

@@ -80,8 +80,8 @@
 <div id="footer-ph"></div>
 <script src="../js/nav.js"></script>
 <script>
-  function fmt(n){return '₹'+Math.round(n).toLocaleString('en-IN');}
-  function fmtP(n){return parseFloat(n.toFixed(2))+'%';}
+  function fmt(n){return SiteLocale.fmtCurrency0(n);}
+  function fmtP(n){return SiteLocale.fmtPct(n, 2, false);}
 
   function calc(){
     const cost=parseFloat(document.getElementById('asset-cost').value)||0;

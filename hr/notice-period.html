@@ -113,7 +113,7 @@
     while(added<days){ d.setDate(d.getDate()+1); if(d.getDay()!==0&&d.getDay()!==6)added++; }
     return d;
   }
-  function fmt(d){ return d.toLocaleDateString('en-IN',{weekday:'short',year:'numeric',month:'short',day:'numeric'}); }
+  function fmt(d){ return d.toLocaleDateString(SiteLocale.lang,{weekday:'short',year:'numeric',month:'short',day:'numeric'}); }
   function daysBetween(a,b){ return Math.round((b-a)/(1000*60*60*24)); }
   function calendarDays(d, unit, val) {
     if(unit==='days')   return val;
@@ -144,9 +144,9 @@
       <div class="hr-stat"><div class="hr-stat-val">${totalCalDays}</div><div class="hr-stat-lbl">Total Notice (Calendar Days)</div></div>`;
 
     document.getElementById('timeline-body').innerHTML = `
-      <tr><td>Notice Submission</td><td class="amt">${fmt(start)}</td><td>${start.toLocaleDateString('en-IN',{weekday:'long'})}</td></tr>
+      <tr><td>Notice Submission</td><td class="amt">${fmt(start)}</td><td>${start.toLocaleDateString(SiteLocale.lang,{weekday:'long'})}</td></tr>
       <tr><td>Today</td><td class="amt">${fmt(today)}</td><td>${daysLeft>0?daysLeft+' days remaining':'Notice complete'}</td></tr>
-      <tr><td><strong>Last Working Day</strong></td><td class="amt"><strong>${fmt(lastDay)}</strong></td><td>${lastDay.toLocaleDateString('en-IN',{weekday:'long'})}</td></tr>`;
+      <tr><td><strong>Last Working Day</strong></td><td class="amt"><strong>${fmt(lastDay)}</strong></td><td>${lastDay.toLocaleDateString(SiteLocale.lang,{weekday:'long'})}</td></tr>`;
 
     if(monthCTC>0 && daysLeft>0) {
       const dailyRate = monthCTC/30;

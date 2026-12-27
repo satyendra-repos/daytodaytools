@@ -101,8 +101,8 @@
     btn.closest('.dev-tabs').querySelectorAll('.dev-tab').forEach((b,i)=>b.classList.toggle('active',['cust','rev'][i]===tab));
     document.getElementById('result').style.display='none';
   }
-  function fmtP(n){return n.toFixed(2)+'%';}
-  function f(n){return '$'+n.toLocaleString('en-US',{maximumFractionDigits:2});}
+  function fmtP(n){return SiteLocale.fmtPct(n, 2, false);}
+  function f(n){return SiteLocale.fmtCurrency(n);}
 
   function showResult(stats,rows){
     document.getElementById('stats').innerHTML=stats;

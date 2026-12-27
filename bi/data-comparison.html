@@ -40,7 +40,7 @@
     <div class="form-row mt-16" style="margin-bottom:0"><label class="form-label">Value Format</label>
       <select id="fmt-type" class="form-control">
         <option value="number">Number</option>
-        <option value="currency">Currency ($)</option>
+        <option value="currency" id="opt-currency">Currency ($)</option>
         <option value="percent">Percentage (%)</option>
       </select></div>
     <button class="btn btn-primary mt-16" onclick="compare()">Compare Datasets</button>
@@ -91,6 +91,10 @@
 <div id="footer-ph"></div>
 <script src="../js/nav.js"></script>
 <script>
+  // Update currency label to reflect user's locale symbol
+  var optCur = document.getElementById('opt-currency');
+  if (optCur) optCur.textContent = 'Currency (' + SiteLocale.symbol + ')';
+
   function compare() {
     const la = document.getElementById('label-a').value.trim() || 'A';
     const lb = document.getElementById('label-b').value.trim() || 'B';
@@ -107,9 +111,9 @@
     const len = Math.min(a.length, b.length);
 
     function fmt(v) {
-      if (fmtType==='currency') return '$'+v.toLocaleString('en-US',{maximumFractionDigits:2});
-      if (fmtType==='percent') return v.toFixed(2)+'%';
-      return v.toLocaleString('en-US',{maximumFractionDigits:2});
+      if (fmtType==='currency') return SiteLocale.fmtCurrency(v);
+      if (fmtType==='percent') return SiteLocale.fmtPct(v, 2, false);
+      return SiteLocale.fmtNum(v);
     }
 
     // Summary stats

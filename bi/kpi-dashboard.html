@@ -113,7 +113,7 @@
   function fmt(v, unit) {
     const s = unit === '$' || unit === '₹' ? unit : '';
     const e = unit && unit !== '$' && unit !== '₹' ? ' ' + unit : '';
-    return s + v.toLocaleString('en-US', { maximumFractionDigits: 2 }) + e;
+    return s + v.toLocaleString(SiteLocale.lang, { maximumFractionDigits: 2 }) + e;
   }
 
   function rag(pct) {

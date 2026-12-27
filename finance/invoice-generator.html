@@ -119,7 +119,7 @@
 <div id="footer-ph"></div>
 <script src="../js/nav.js"></script>
 <script>
-  function fmt(n){return parseFloat(n.toFixed(2)).toLocaleString('en-IN');}
+  function fmt(n){return parseFloat(n.toFixed(2)).toLocaleString(SiteLocale.lang);}
   function g(id){return document.getElementById(id).value.trim();}
 
   function addItemRow(desc='',qty=1,rate='',gstRate=18){
@@ -159,8 +159,8 @@
     const fromName=g('from-name')||'Your Business';
     const toName=g('to-name')||'Client Name';
     const invNum=g('inv-num');
-    const invDate=document.getElementById('inv-date').value?new Date(document.getElementById('inv-date').value).toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'}):new Date().toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'});
-    const dueDate=document.getElementById('due-date').value?new Date(document.getElementById('due-date').value).toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'}):'';
+    const invDate=document.getElementById('inv-date').value?new Date(document.getElementById('inv-date').value).toLocaleDateString(SiteLocale.lang,{year:'numeric',month:'long',day:'numeric'}):new Date().toLocaleDateString(SiteLocale.lang,{year:'numeric',month:'long',day:'numeric'});
+    const dueDate=document.getElementById('due-date').value?new Date(document.getElementById('due-date').value).toLocaleDateString(SiteLocale.lang,{year:'numeric',month:'long',day:'numeric'}):'';
 
     const itemRows=[...document.getElementById('item-rows').querySelectorAll('tr')].map(tr=>{
       const inputs=tr.querySelectorAll('input');

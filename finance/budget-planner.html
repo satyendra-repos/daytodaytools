@@ -76,7 +76,7 @@
 <div id="footer-ph"></div>
 <script src="../js/nav.js"></script>
 <script>
-  function fmt(n){return '₹'+Math.round(n).toLocaleString('en-IN');}
+  function fmt(n){return SiteLocale.fmtCurrency0(n);}
   const RM=`<button class="budget-remove" onclick="this.closest('.qb-row').remove();calcBudget()">×</button>`;
 
   const DEFAULT_INCOME=[['Salary/Business Revenue',80000],['Other Income',5000]];

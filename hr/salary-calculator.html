@@ -108,7 +108,7 @@
     calculate();
   }
 
-  function fmt(n) { return '₹'+Math.round(n).toLocaleString('en-IN'); }
+  function fmt(n) { return SiteLocale.fmtCurrency0(n); }
 
   function calculate() {
     const days = parseFloat(document.getElementById('work-days').value)||260;

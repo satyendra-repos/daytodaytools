@@ -149,7 +149,7 @@
       document.getElementById('cost-card').style.display='block';
       document.getElementById('cost-stats').innerHTML = `
         <div class="hr-stat"><div class="hr-stat-val">${left}</div><div class="hr-stat-lbl">Employees Left</div></div>
-        <div class="hr-stat"><div class="hr-stat-val">₹${Math.round(costPerEmp).toLocaleString('en-IN')}</div><div class="hr-stat-lbl">Cost per Exit (~100%)</div></div>
+        <div class="hr-stat"><div class="hr-stat-val">₹${Math.round(costPerEmp).toLocaleString(SiteLocale.lang)}</div><div class="hr-stat-lbl">Cost per Exit (~100%)</div></div>
         <div class="hr-stat primary"><div class="hr-stat-val">₹${(totalCost/100000).toFixed(1)}L</div><div class="hr-stat-lbl">Total Est. Cost</div></div>`;
     } else { document.getElementById('cost-card').style.display='none'; }
     document.getElementById('result').style.display='block';

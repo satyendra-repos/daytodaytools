@@ -104,8 +104,8 @@
   let mode='add', txn='intra';
   function setMode(m,btn){mode=m; btn.closest('.tab-toggle').querySelectorAll('.tab-toggle-btn').forEach((b,i)=>b.classList.toggle('active',(m==='add'?0:1)===i)); document.getElementById('amt-label').textContent=m==='add'?'Original Amount (₹)':'GST-inclusive Amount (₹)'; calc();}
   function setTxn(t){txn=t; ['intra','inter'].forEach(x=>document.getElementById('btn-'+x).classList.toggle('active',x===t)); calc();}
-  function fmt(n){return '₹'+Math.round(n*100)/100.toFixed?Number(n.toFixed(2)).toLocaleString('en-IN'):n.toLocaleString('en-IN');}
-  function fmtN(n){return '₹'+parseFloat(n.toFixed(2)).toLocaleString('en-IN');}
+  function fmt(n){return SiteLocale.fmtCurrency(n);}
+  function fmtN(n){return SiteLocale.fmtCurrency(n);}
 
   function calc(){
     const amount=parseFloat(document.getElementById('amount').value)||0;

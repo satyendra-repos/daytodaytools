@@ -13,6 +13,68 @@
   const inSub = /\/(tools|calculators|hr|finance|it|dev|bi|pages)\//.test(path);
   const base  = inSub ? '../' : '';
 
+  /* ---- Locale & Currency Detection ----------------------------------------
+   * Runs synchronously here so window.SiteLocale is available to every
+   * inline <script> that follows nav.js on the page.
+   * ---------------------------------------------------------------------- */
+  (function setupLocale() {
+    /* ISO 3166-1 alpha-2 region → ISO 4217 currency */
+    var C = {
+      'AF':'AFN','AL':'ALL','DZ':'DZD','AO':'AOA','AR':'ARS','AM':'AMD',
+      'AU':'AUD','AT':'EUR','AZ':'AZN','BD':'BDT','BE':'EUR','BY':'BYN',
+      'BG':'BGN','BR':'BRL','CA':'CAD','CL':'CLP','CN':'CNY','CO':'COP',
+      'HR':'HRK','CY':'EUR','CZ':'CZK','DK':'DKK','EE':'EUR','EG':'EGP',
+      'ET':'ETB','FI':'EUR','FR':'EUR','GE':'GEL','DE':'EUR','GH':'GHS',
+      'GR':'EUR','HK':'HKD','HU':'HUF','IN':'INR','ID':'IDR','IE':'EUR',
+      'IL':'ILS','IT':'EUR','JP':'JPY','JO':'JOD','KZ':'KZT','KE':'KES',
+      'KR':'KRW','KW':'KWD','LV':'EUR','LT':'EUR','LU':'EUR','MT':'EUR',
+      'MY':'MYR','MX':'MXN','MA':'MAD','MM':'MMK','NL':'EUR','NZ':'NZD',
+      'NG':'NGN','NO':'NOK','PK':'PKR','PE':'PEN','PH':'PHP','PL':'PLN',
+      'PT':'EUR','QA':'QAR','RO':'RON','RU':'RUB','SA':'SAR','RS':'RSD',
+      'SG':'SGD','SK':'EUR','SI':'EUR','ZA':'ZAR','ES':'EUR','LK':'LKR',
+      'SE':'SEK','CH':'CHF','TW':'TWD','TH':'THB','TN':'TND','TR':'TRY',
+      'UA':'UAH','AE':'AED','GB':'GBP','US':'USD','UY':'UYU','VN':'VND',
+    };
+    var lang     = (navigator.languages && navigator.languages[0]) || navigator.language || 'en-US';
+    var region   = lang.split('-')[1] ? lang.split('-')[1].toUpperCase() : lang.toUpperCase();
+    var currency = C[region] || 'USD';
+
+    try {
+      var fmtCur  = new Intl.NumberFormat(lang, { style:'currency', currency:currency, minimumFractionDigits:2, maximumFractionDigits:2 });
+      var fmtCur0 = new Intl.NumberFormat(lang, { style:'currency', currency:currency, minimumFractionDigits:0, maximumFractionDigits:0 });
+      var sym     = (fmtCur.formatToParts(0).find(function(p){ return p.type==='currency'; }) || {}).value || '$';
+      window.SiteLocale = {
+        lang:     lang,
+        currency: currency,
+        symbol:   sym,
+        /** Number with currency symbol + 2 decimal places  e.g. $1,234.56 / ₹1,23,456.78 */
+        fmtCurrency:  function(n){ return fmtCur.format(n); },
+        /** Number with currency symbol, no decimals  e.g. $1,235 / ₹1,23,457 */
+        fmtCurrency0: function(n){ return fmtCur0.format(n); },
+        /** Plain number with locale grouping, no symbol  e.g. 1,234.56 */
+        fmtNum: function(n, dec){
+          return new Intl.NumberFormat(lang, { maximumFractionDigits: dec === undefined ? 2 : dec }).format(n);
+        },
+        /** Percentage, e.g. +12.50%  or  -3.00% */
+        fmtPct: function(n, dec, sign){
+          dec  = dec  === undefined ? 2    : dec;
+          sign = sign === undefined ? true : sign;
+          var s = sign && n > 0 ? '+' : '';
+          return s + parseFloat(n.toFixed(dec)).toLocaleString(lang) + '%';
+        },
+      };
+    } catch(e) {
+      /* Fallback for very old browsers */
+      window.SiteLocale = {
+        lang:'en-US', currency:'USD', symbol:'$',
+        fmtCurrency:  function(n){ return '$'+parseFloat(n.toFixed(2)).toLocaleString(); },
+        fmtCurrency0: function(n){ return '$'+Math.round(n).toLocaleString(); },
+        fmtNum:       function(n){ return parseFloat(n.toFixed(2)).toLocaleString(); },
+        fmtPct:       function(n,d,sign){ d=d||2; return (sign!==false&&n>0?'+':'')+n.toFixed(d)+'%'; },
+      };
+    }
+  }());
+
   /* ---- Navigation HTML ---------------------------------------- */
   function buildNav() {
     return `
@@ -460,6 +522,14 @@
 
     if (navEl)    navEl.innerHTML    = buildNav();
     if (footerEl) footerEl.innerHTML = buildFooter();
+
+    /* Localise currency-symbol placeholders in form input addons */
+    var sym = window.SiteLocale && window.SiteLocale.symbol;
+    if (sym) {
+      document.querySelectorAll('.input-addon-text').forEach(function(el) {
+        if (/^[₹$€£¥₩]$/.test(el.textContent.trim())) el.textContent = sym;
+      });
+    }
 
     markActive();
     setupDropdowns();  /* hover-intent for desktop + tap-toggle for tablets */

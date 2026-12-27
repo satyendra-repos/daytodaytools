@@ -114,16 +114,16 @@
     const ratio = ltv && cac ? ltv / cac : 0;
 
     document.getElementById('stats').innerHTML = `
-      <div class="fin-stat primary"><div class="fin-stat-val">$${cac.toFixed(2)}</div><div class="fin-stat-lbl">CAC per Customer</div></div>
-      <div class="fin-stat"><div class="fin-stat-val">$${total.toLocaleString()}</div><div class="fin-stat-lbl">Total Spend</div></div>
+      <div class="fin-stat primary"><div class="fin-stat-val">${SiteLocale.fmtCurrency(cac)}</div><div class="fin-stat-lbl">CAC per Customer</div></div>
+      <div class="fin-stat"><div class="fin-stat-val">${SiteLocale.fmtCurrency0(total)}</div><div class="fin-stat-lbl">Total Spend</div></div>
       <div class="fin-stat"><div class="fin-stat-val">${newC.toLocaleString()}</div><div class="fin-stat-lbl">New Customers</div></div>
       ${ratio ? `<div class="fin-stat ${ratio>=3?'success':'danger'}"><div class="fin-stat-val">${ratio.toFixed(1)}:1</div><div class="fin-stat-lbl">LTV:CAC Ratio</div></div>` : ''}`;
 
     document.getElementById('breakdown').innerHTML = spends.map((s,i) => `
       <tr><td>${names[i]||'Channel '+(i+1)}</td>
-        <td class="amt">$${s.toLocaleString()}</td>
+        <td class="amt">${SiteLocale.fmtCurrency0(s)}</td>
         <td class="amt">${total?(s/total*100).toFixed(1)+'%':'—'}</td></tr>`).join('')+
-      `<tr><td><strong>Total</strong></td><td class="amt"><strong>$${total.toLocaleString()}</strong></td><td class="amt"><strong>100%</strong></td></tr>`;
+      `<tr><td><strong>Total</strong></td><td class="amt"><strong>${SiteLocale.fmtCurrency0(total)}</strong></td><td class="amt"><strong>100%</strong></td></tr>`;
 
     if (ratio) {
       const h = ratio < 1 ? { icon:'🔴', msg:'Unsustainable — you spend more acquiring than you earn.', clr:'var(--clr-danger)' }
@@ -133,7 +133,7 @@
       document.getElementById('health-content').innerHTML = `
         <div style="font-size:28px;margin-bottom:8px">${h.icon}</div>
         <strong style="color:${h.clr}">LTV:CAC = ${ratio.toFixed(2)}:1</strong><br>${h.msg}<br><br>
-        CAC: <strong>$${cac.toFixed(2)}</strong> &nbsp;|&nbsp; LTV: <strong>$${ltv.toLocaleString()}</strong>
+        CAC: <strong>${SiteLocale.fmtCurrency(cac)}</strong> &nbsp;|&nbsp; LTV: <strong>${SiteLocale.fmtCurrency0(ltv)}</strong>
         &nbsp;|&nbsp; Payback: <strong>${(cac/(ltv/12)).toFixed(1)} months</strong>`;
       document.getElementById('health-card').style.display = 'block';
     } else {

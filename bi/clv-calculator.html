@@ -102,7 +102,7 @@
     btn.closest('.dev-tabs').querySelectorAll('.dev-tab').forEach((b,i)=>b.classList.toggle('active',['simple','predictive'][i]===tab));
     document.getElementById('result').style.display='none';
   }
-  function f(n){return '$'+parseFloat(n.toFixed(2)).toLocaleString('en-US');}
+  function f(n){return SiteLocale.fmtCurrency(n);}
 
   function showResult(stats, rows) {
     document.getElementById('stats').innerHTML = stats;

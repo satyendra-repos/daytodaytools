@@ -119,7 +119,7 @@
       <div class="fin-stat primary"><div class="fin-stat-val">${top.toLocaleString()}</div><div class="fin-stat-lbl">${data[0].name}</div></div>
       <div class="fin-stat success"><div class="fin-stat-val">${won.toLocaleString()}</div><div class="fin-stat-lbl">${data[data.length-1].name}</div></div>
       <div class="fin-stat"><div class="fin-stat-val">${overall.toFixed(2)}%</div><div class="fin-stat-lbl">Overall Conv.</div></div>
-      ${deal ? `<div class="fin-stat success"><div class="fin-stat-val">$${revenue.toLocaleString()}</div><div class="fin-stat-lbl">Pipeline Revenue</div></div>` : ''}`;
+      ${deal ? `<div class="fin-stat success"><div class="fin-stat-val">${SiteLocale.fmtCurrency(revenue)}</div><div class="fin-stat-lbl">Pipeline Revenue</div></div>` : ''}`;
 
     document.getElementById('funnel-viz').innerHTML = data.map((d, i) => {
       const widthPct = (d.val / top) * 100;

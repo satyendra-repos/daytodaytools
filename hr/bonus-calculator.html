@@ -88,7 +88,7 @@
 <div id="footer-ph"></div>
 <script src="../js/nav.js"></script>
 <script>
-  function fmt(n){ return Math.round(n).toLocaleString('en-IN'); }
+  function fmt(n){ return SiteLocale.fmtNum(Math.round(n),0); }
   const RM = `<button class="qb-remove" onclick="removeRow(this)">×</button>`;
 
   const DEFAULT_BONUSES = [

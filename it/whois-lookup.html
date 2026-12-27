@@ -58,7 +58,7 @@
   function status(cls,msg){const el=document.getElementById('status');el.className='dev-status '+cls;el.textContent=msg;el.style.display='block';}
   function row(key,val){return `<div class="it-row"><span class="it-key">${key}</span><span class="it-val">${val||'—'}</span></div>`;}
 
-  function fmtDate(d){if(!d)return'—';try{const dt=new Date(d);const diff=dt-Date.now();const days=Math.round(diff/86400000);return dt.toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'})+(diff>0?` <span style="color:${days<30?'var(--clr-danger)':days<90?'#d97706':'#059669'}">(${days} days left)</span>`:'<span style="color:var(--clr-danger)"> (Expired)</span>')}catch{return d;}}
+  function fmtDate(d){if(!d)return'—';try{const dt=new Date(d);const diff=dt-Date.now();const days=Math.round(diff/86400000);return dt.toLocaleDateString(SiteLocale.lang,{year:'numeric',month:'long',day:'numeric'})+(diff>0?` <span style="color:${days<30?'var(--clr-danger)':days<90?'#d97706':'#059669'}">(${days} days left)</span>`:'<span style="color:var(--clr-danger)"> (Expired)</span>')}catch{return d;}}
 
   async function lookup(){
     const domain=document.getElementById('domain').value.trim().toLowerCase().replace(/^https?:\/\//,'').split('/')[0];
@@ -108,8 +108,8 @@
         ['Handle / Registry ID',d.handle],
         ['Registrar',registrar],
         ['Registrant',registrant],
-        ['Registered',events['registration']?new Date(events['registration']).toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'}):'—'],
-        ['Last Updated',events['last changed']?new Date(events['last changed']).toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'}):'—'],
+        ['Registered',events['registration']?new Date(events['registration']).toLocaleDateString(SiteLocale.lang,{year:'numeric',month:'long',day:'numeric'}):'—'],
+        ['Last Updated',events['last changed']?new Date(events['last changed']).toLocaleDateString(SiteLocale.lang,{year:'numeric',month:'long',day:'numeric'}):'—'],
         ['Expiry',expDate?fmtDate(expDate):'—'],
       ].map(([k,v])=>row(k,v)).join('');
 

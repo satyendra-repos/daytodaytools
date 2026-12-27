@@ -115,7 +115,7 @@
 <script>
   let city = 'metro';
   function setCity(c, btn) { city=c; document.querySelectorAll('.tab-toggle-btn').forEach((b,i)=>b.classList.toggle('active',i===(c==='metro'?0:1))); calc(); }
-  function fmt(n) { return Math.round(n).toLocaleString('en-IN'); }
+  function fmt(n) { return SiteLocale.fmtNum(Math.round(n),0); }
   function pct(v,total) { return ((v/total)*100).toFixed(1)+'%'; }
 
   function calc() {

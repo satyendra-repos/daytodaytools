@@ -166,7 +166,7 @@
   function generate() {
     const name  = document.getElementById('cand-name').value.trim() || 'Candidate';
     const role  = document.getElementById('cand-role').value.trim() || 'Position';
-    const date  = document.getElementById('int-date').value ? new Date(document.getElementById('int-date').value).toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'}) : new Date().toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'});
+    const date  = document.getElementById('int-date').value ? new Date(document.getElementById('int-date').value).toLocaleDateString(SiteLocale.lang,{year:'numeric',month:'long',day:'numeric'}) : new Date().toLocaleDateString(SiteLocale.lang,{year:'numeric',month:'long',day:'numeric'});
     const interviewer = document.getElementById('int-name').value.trim() || 'Interviewer';
     const round = document.getElementById('int-round').value;
     const exp   = document.getElementById('cand-exp').value.trim();

@@ -99,8 +99,8 @@
     btn.closest('.dev-tabs').querySelectorAll('.dev-tab').forEach((b,i)=>b.classList.toggle('active',['margin','price','cost'][i]===tab));
     document.getElementById('result').style.display='none';
   }
-  function fmtN(n){return '₹'+parseFloat(n.toFixed(2)).toLocaleString('en-IN');}
-  function fmtP(n){return parseFloat(n.toFixed(2))+'%';}
+  function fmtN(n){return SiteLocale.fmtCurrency(n);}
+  function fmtP(n){return SiteLocale.fmtPct(n, 2, false);}
 
   function showResult(rows, stats){
     document.getElementById('stats').innerHTML=stats;

@@ -82,8 +82,8 @@
 <div id="footer-ph"></div>
 <script src="../js/nav.js"></script>
 <script>
-  function fmtN(n){return '₹'+parseFloat(n.toFixed(2)).toLocaleString('en-IN');}
-  function fmtP(n){return (n>=0?'+':'')+parseFloat(n.toFixed(2))+'%';}
+  function fmtN(n){return SiteLocale.fmtCurrency(n);}
+  function fmtP(n){return SiteLocale.fmtPct(n);}
 
   function calc(){
     const init=parseFloat(document.getElementById('initial').value)||0;

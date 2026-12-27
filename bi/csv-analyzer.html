@@ -158,7 +158,7 @@
       <div class="fin-stat success"><div class="fin-stat-val">${colStats.filter(c=>c.isNum).length}</div><div class="fin-stat-lbl">Numeric Cols</div></div>
       <div class="fin-stat"><div class="fin-stat-val">${colStats.filter(c=>!c.isNum).length}</div><div class="fin-stat-lbl">Text Cols</div></div>`;
 
-    function f(v){ return isFinite(v)?parseFloat(v.toFixed(4)).toLocaleString('en-US'):'-'; }
+    function f(v){ return isFinite(v)?parseFloat(v.toFixed(4)).toLocaleString(SiteLocale.lang):'-'; }
 
     document.getElementById('col-stats').innerHTML = colStats.map(c => {
       const sum=c.isNum?c.nums.reduce((a,b)=>a+b,0):0;

@@ -82,7 +82,7 @@
     const method  = document.getElementById('method').value;
     const nPeriods = parseInt(document.getElementById('periods').value)||6;
     const unit    = document.getElementById('unit').value.trim();
-    const fmt = v => (unit.startsWith('$') ? '$' : '') + v.toLocaleString('en-US',{maximumFractionDigits:2}) + (unit && !unit.startsWith('$') ? ' '+unit : '');
+    const fmt = v => (unit.startsWith(SiteLocale.symbol) || unit.startsWith('$') ? SiteLocale.symbol : '') + SiteLocale.fmtNum(v) + (unit && !unit.startsWith(SiteLocale.symbol) && !unit.startsWith('$') ? ' '+unit : '');
 
     // Linear regression
     const n = data.length;

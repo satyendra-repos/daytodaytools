@@ -94,7 +94,7 @@
 <script src="../js/nav.js"></script>
 <script>
   let tenureUnit='years', amortData=[];
-  function fmt(n){return '₹'+Math.round(n).toLocaleString('en-IN');}
+  function fmt(n){return SiteLocale.fmtCurrency0(n);}
   function setUnit(u){tenureUnit=u; ['yr','mo'].forEach(x=>document.getElementById('btn-'+x).classList.toggle('active',x===(u==='years'?'yr':'mo'))); syncAll();}
   function syncSlider(f){
     const s=document.getElementById(f+'-slider').value;
@@ -107,7 +107,7 @@
     updateLabel(f,v); syncAll();
   }
   function updateLabel(f,v){
-    if(f==='loan') document.getElementById('loan-val').textContent='₹'+Number(v).toLocaleString('en-IN');
+    if(f==='loan') document.getElementById('loan-val').textContent='₹'+Number(v).toLocaleString(SiteLocale.lang);
     if(f==='rate') document.getElementById('rate-val').textContent=parseFloat(v).toFixed(1)+'%';
     if(f==='tenure') document.getElementById('tenure-val').textContent=v+' '+(tenureUnit==='years'?'Years':'Months');
   }

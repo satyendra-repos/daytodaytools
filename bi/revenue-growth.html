@@ -106,8 +106,8 @@
     document.getElementById('result').style.display = 'none';
   }
 
-  function fmt(n) { return '$' + parseFloat(n.toFixed(2)).toLocaleString('en-US'); }
-  function fmtP(n) { return (n>=0?'+':'')+n.toFixed(2)+'%'; }
+  function fmt(n) { return SiteLocale.fmtCurrency(n); }
+  function fmtP(n) { return SiteLocale.fmtPct(n); }
 
   function showResult(stats, rows) {
     document.getElementById('stats').innerHTML = stats;
