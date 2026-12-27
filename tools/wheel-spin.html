@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -8,9 +8,10 @@
   <meta name="color-scheme" content="light">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <title>Spin Wheel — DayToDay Tools</title>
+  <title>Spin Wheel — Day To Day Tools</title>
 
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎡</text></svg>">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -219,6 +220,55 @@
     const historyEl = document.getElementById('spinHistory');
     const histEmpty = document.getElementById('spinHistEmpty');
 
+    /* ---- Word-wrap helper for canvas text ---- */
+    /*
+     * Splits `text` into an array of lines, each no wider than `maxWidth`
+     * in the current canvas font context.
+     *
+     * - Wraps on word boundaries (spaces).
+     * - If a single word is wider than maxWidth, it is truncated with '…'.
+     * - Returns at least [''] so callers never get an empty array.
+     */
+    function wrapText(ctx, text, maxWidth) {
+      const words = text.trim().split(/\s+/);
+      const lines  = [];
+      let   line   = '';
+
+      for (const word of words) {
+        const candidate = line ? line + ' ' + word : word;
+
+        if (ctx.measureText(candidate).width <= maxWidth) {
+          /* Word fits — keep building the current line */
+          line = candidate;
+        } else {
+          /* Word doesn't fit */
+          if (line) {
+            lines.push(line);  /* flush current line */
+            line = '';
+          }
+
+          /* Can the word fit alone? */
+          if (ctx.measureText(word).width <= maxWidth) {
+            line = word;
+          } else {
+            /* Word is too wide even alone — truncate it */
+            let truncated = word;
+            while (truncated.length > 1 &&
+                   ctx.measureText(truncated + '\u2026').width > maxWidth) {
+              truncated = truncated.slice(0, -1);
+            }
+            lines.push(truncated.length < word.length
+              ? truncated + '\u2026'  /* '…' */
+              : truncated);
+            /* line stays empty; next word starts a new line */
+          }
+        }
+      }
+
+      if (line) lines.push(line);
+      return lines.length ? lines : [''];
+    }
+
     /* ---- Draw ---- */
     function draw() {
       const W  = logicalSize, H = logicalSize;
@@ -252,23 +302,52 @@
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        /* Label */
+        /* Label — centred, word-wrapped */
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(start + slice / 2);
 
-        const fontSize = Math.max(10, Math.min(15, Math.floor(80 / n) + 7));
-        ctx.font      = `600 ${fontSize}px Inter, sans-serif`;
-        ctx.textAlign = 'right';
-        ctx.fillStyle = '#fff';
-        ctx.shadowColor = 'rgba(0,0,0,0.6)';
-        ctx.shadowBlur  = 3;
+        /*
+         * After rotation the coordinate frame is:
+         *   +x = radially outward (toward the rim)
+         *   +y = perpendicular / along the arc (clockwise)
+         *
+         * So textAlign:'center' at x=textR centres the text along
+         * the radial axis, and y-offsets stack lines along the arc.
+         */
+        const fontSize = Math.max(9, Math.min(14, Math.floor(100 / n) + 7));
+        ctx.font         = `600 ${fontSize}px Inter, sans-serif`;
+        ctx.fillStyle    = '#fff';
+        ctx.textAlign    = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor  = 'rgba(0,0,0,0.65)';
+        ctx.shadowBlur   = 3;
 
-        const maxLen = Math.max(6, Math.floor(200 / (n * fontSize)));
-        const label  = opt.label.length > maxLen
-                       ? opt.label.slice(0, maxLen - 1) + '…'
-                       : opt.label;
-        ctx.fillText(label, r - 14, fontSize / 3);
+        /* Position text at 65 % of radius — outer portion of the segment */
+        const textR  = r * 0.65;
+        /*
+         * Available width along the arc at textR.
+         * arc-width ≈ textR × slice, leave ~15 % padding on each side.
+         */
+        const availW = Math.max(18, textR * slice * 0.80);
+
+        /* Word-wrap into lines that fit availW */
+        const lines    = wrapText(ctx, opt.label, availW);
+        /*
+         * Max visible lines scales down as n grows — small segments
+         * simply can't hold multiple lines without overlapping neighbours.
+         */
+        const maxLines = n <= 6 ? 3 : n <= 10 ? 2 : 1;
+        const render   = lines.slice(0, maxLines);
+        const lineH    = fontSize * 1.35;
+        const totalH   = render.length * lineH;
+
+        render.forEach((line, li) => {
+          /* Centre the block vertically around the radial midpoint */
+          const y = -totalH / 2 + lineH * (li + 0.5);
+          ctx.fillText(line, textR, y);
+        });
+
         ctx.restore();
       });
 
@@ -305,22 +384,76 @@
       spinBtn.disabled = true;
       resultEl.innerHTML = '<span style="color:var(--clr-text-muted);font-size:15px;">Spinning…</span>';
 
-      /* Random spin: 5–10 full rotations */
-      const arr = new Uint32Array(1);
+      /*
+       * HOW THE SPIN WORKS
+       * ─────────────────────────────────────────────────────────────
+       * Rotations : 15–22 full turns  → long, visually satisfying run
+       * Duration  : 7 – 9 seconds    → plenty of time to feel the spin
+       *
+       * Easing    : 1 − (1−t)^1.5   (ease-out, power 1.5)
+       *
+       * Why power 1.5?
+       *   power 5  → velocity collapses to ~3 % of start by the halfway
+       *              mark — looks fast for a split second then slams to a stop.
+       *   power 1.5 → velocity is still 71 % of its peak at the halfway mark,
+       *               then gradually fades.  Feels like real friction.
+       *
+       * Velocity profile  (normalised)
+       *   t = 0     → 1.00  (full speed)
+       *   t = 0.3   → 0.84  (barely changed)
+       *   t = 0.5   → 0.71  (still going strong)
+       *   t = 0.7   → 0.55  (clearly slowing)
+       *   t = 0.85  → 0.39  (slow crawl begins)
+       *   t = 0.95  → 0.22  (inching to a stop)
+       *   t = 1.0   → 0     (stopped)
+       * ─────────────────────────────────────────────────────────────
+       */
+      const arr = new Uint32Array(2);
       crypto.getRandomValues(arr);
-      const extraRots  = 5 + (arr[0] % 6);                  // 5-10
-      const extraAngle = extraRots * 2 * Math.PI
-                         + Math.random() * 2 * Math.PI;      // extra partial
+
+      const baseRots   = 15 + (arr[0] % 8);              // 15 – 22 full rotations
+      const extraAngle = baseRots * 2 * Math.PI
+                         + Math.random() * 2 * Math.PI;  // random landing offset
+
       const target   = rotation + extraAngle;
-      const duration = 4000;
+      const duration = 7000 + (arr[1] % 2001);            // 7 000 – 9 000 ms
       const startT   = performance.now();
       const startRot = rotation;
 
       function animate(ts) {
         const elapsed  = ts - startT;
         const progress = Math.min(elapsed / duration, 1);
-        /* ease-out quint */
-        const eased    = 1 - Math.pow(1 - progress, 5);
+
+        /*
+         * Ease-out, power 2.5  — smooth, natural coast-to-a-halt
+         *
+         * WHY 2.5 instead of 1.5?
+         * ─────────────────────────────────────────────────────────
+         * For  1-(1-t)^p  the deceleration rate = p*(p-1)*(1-t)^(p-2).
+         *
+         *  p < 2 → exponent (p-2) is negative → deceleration EXPLODES
+         *          to ∞ near t=1.  The wheel still has visible speed
+         *          one frame before the end, then snaps to a stop.
+         *          (This was the bug with p=1.5.)
+         *
+         *  p = 2 → constant deceleration (uniform braking) — OK
+         *
+         *  p = 2.5 → deceleration itself tapers to 0 as t→1.
+         *           The wheel genuinely coasts — no jerk at all.
+         *           Last-frame position jump ≈ 1e-7 × total angle
+         *           (< 0.001°).  Completely invisible.
+         *
+         * Speed profile  (fraction of peak speed)
+         *   t = 0.0  →  100 %   full speed
+         *   t = 0.3  →   62 %   still fast
+         *   t = 0.5  →   41 %   clearly slowing
+         *   t = 0.7  →   22 %   slow crawl begins
+         *   t = 0.85 →   10 %   inching along
+         *   t = 0.95 →   3.5%   barely moving
+         *   t = 1.0  →    0 %   stopped  (smooth, no snap)
+         * ─────────────────────────────────────────────────────────
+         */
+        const eased = 1 - Math.pow(1 - progress, 2.5);
 
         rotation = startRot + (target - startRot) * eased;
         draw();

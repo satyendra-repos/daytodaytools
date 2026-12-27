@@ -1,0 +1,964 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Free QR Code Generator — create QR codes for URLs, plain text, email, phone, SMS, WiFi, and contact cards. Download as PNG or SVG instantly.">
+  <meta name="keywords" content="qr code generator, free qr code, qr code maker, wifi qr code, vcard qr code">
+  <meta name="theme-color" content="#6366f1">
+  <meta name="color-scheme" content="light">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>QR Code Generator — Day To Day Tools</title>
+
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+
+  <!--
+    QR Code library: QRious v4.0.2 (browser-first, ships its bundle to npm/CDN)
+    Docs: https://github.com/neocotic/qrious
+    API: new QRious({ element: canvas, value: '...', size: 300, ... })
+    NOTE: the previously used qrcode@1.5.3 (node-qrcode) does NOT ship
+          its browser bundle to npm (see github.com/soldair/node-qrcode/issues/333),
+          so its CDN URL 404s and QRCode was undefined at runtime.
+  -->
+  <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"
+          onerror="document.getElementById('qrError').style.display='block';
+                   document.getElementById('qrError').textContent='\u26A0\uFE0F QR library failed to load \u2014 please check your internet connection and refresh.';
+                   document.getElementById('qrEmpty').style.display='none';">
+  </script>
+
+  <!-- AdSense (replace publisher ID and uncomment) -->
+  <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+
+  <style>
+    /* ---- QR Type Tabs ---- */
+    .qr-type-scroll {
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      padding-bottom: 6px; margin-bottom: 2px;
+    }
+    .qr-type-row {
+      display: flex; gap: 10px; min-width: max-content;
+    }
+    .qr-type-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 7px; width: 92px; padding: 14px 10px;
+      border: 2px solid var(--clr-border); border-radius: var(--radius-lg);
+      background: var(--clr-surface); color: var(--clr-text-muted);
+      cursor: pointer; transition: all .18s;
+      font-size: 12px; font-weight: 600; font-family: var(--font);
+      text-align: center; letter-spacing: .02em;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    }
+    .qr-type-btn:hover {
+      border-color: var(--clr-primary-light); color: var(--clr-primary);
+      background: rgba(99,102,241,.05);
+    }
+    .qr-type-btn.active {
+      border-color: var(--clr-primary); color: var(--clr-primary);
+      background: rgba(99,102,241,.09); box-shadow: 0 0 0 3px rgba(99,102,241,.12);
+    }
+    .qr-type-ico { font-size: 26px; line-height: 1; }
+
+    /* ---- Main two-column layout ---- */
+    .qr-layout {
+      display: grid; grid-template-columns: 1fr 350px;
+      gap: 20px; align-items: start; margin-top: 20px;
+    }
+
+    /* ---- Form sections (show/hide per type) ---- */
+    .qr-sec { display: none; }
+    .qr-sec.active { display: block; }
+
+    /* ---- Two-column form row ---- */
+    .form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* ---- Step badge ---- */
+    .step-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--clr-primary); color: #fff;
+      font-size: 12px; font-weight: 700; flex-shrink: 0;
+    }
+    .step-head {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+    }
+    .step-head .card-title { margin: 0; border: none; padding: 0; }
+
+    /* ---- QR Preview box ---- */
+    .qr-preview {
+      background: #fff; border: 2px dashed var(--clr-border);
+      border-radius: var(--radius-xl); padding: 20px;
+      display: flex; flex-direction: column; align-items: center;
+      gap: 14px; min-height: 260px; justify-content: center;
+      transition: border-color .2s, border-style .2s;
+    }
+    .qr-preview.has-code { border-color: var(--clr-primary-light); border-style: solid; }
+    .qr-preview canvas { max-width: 100%; border-radius: 4px; display: none; }
+    .qr-empty {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 10px; color: var(--clr-text-light); text-align: center; padding: 10px;
+    }
+    .qr-empty-ico { font-size: 56px; opacity: .2; line-height: 1; }
+    .qr-empty p { font-size: 13px; max-width: 190px; line-height: 1.6; }
+    .qr-error {
+      display: none; color: var(--clr-danger); font-size: 13px;
+      text-align: center; padding: 12px; background: #fef2f2;
+      border-radius: var(--radius); width: 100%;
+    }
+
+    /* ---- Download buttons ---- */
+    .qr-dl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+
+    /* ---- Color row ---- */
+    .color-row { display: flex; gap: 8px; align-items: stretch; }
+    .color-row input[type="color"] {
+      width: 42px; height: 42px; padding: 2px 3px;
+      border-radius: var(--radius); border: 1px solid var(--clr-border);
+      cursor: pointer; flex-shrink: 0; background: none;
+      -webkit-appearance: none; appearance: none;
+    }
+    .color-row .form-control {
+      flex: 1; font-family: 'Courier New', monospace;
+      text-transform: uppercase; font-size: 14px;
+    }
+
+    /* ---- Customize grid ---- */
+    .cust-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    /* ---- Encoded data preview ---- */
+    .qr-data-preview {
+      display: none; width: 100%;
+      border-top: 1px solid var(--clr-border); padding-top: 12px; margin-top: 4px;
+    }
+    .qr-data-label {
+      font-size: 10px; font-weight: 700; color: var(--clr-text-light);
+      text-transform: uppercase; letter-spacing: .07em; margin-bottom: 5px;
+    }
+    .qr-data-text {
+      font-size: 11px; font-family: 'Courier New', monospace;
+      background: var(--clr-bg); padding: 8px 10px;
+      border-radius: var(--radius); border: 1px solid var(--clr-border);
+      word-break: break-all; max-height: 56px; overflow: hidden;
+      color: var(--clr-text-muted); line-height: 1.5;
+    }
+
+    /* ---- Size label ---- */
+    .size-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .size-row label { font-size: 13px; font-weight: 600; }
+    .size-val { font-size: 13px; font-weight: 700; color: var(--clr-primary); background: rgba(99,102,241,.1); padding: 2px 10px; border-radius: 20px; }
+
+    /* ---- Textarea ---- */
+    .form-control-ta { resize: vertical; min-height: 90px; }
+
+    /* ---- Help text ---- */
+    .field-hint { font-size: 12px; color: var(--clr-text-muted); margin-top: 5px; }
+
+    /* ---- EC badge ---- */
+    .ec-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .ec-badge {
+      padding: 5px 12px; border: 1.5px solid var(--clr-border); border-radius: 20px;
+      font-size: 12px; font-weight: 600; cursor: pointer; color: var(--clr-text-muted);
+      transition: all .15s; background: var(--clr-surface);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .ec-badge.active { border-color: var(--clr-primary); color: var(--clr-primary); background: rgba(99,102,241,.08); }
+    .ec-badge:hover:not(.active) { border-color: var(--clr-primary-light); color: var(--clr-primary); }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 1024px) {
+      .qr-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .form-2col  { grid-template-columns: 1fr; }
+      .cust-grid  { grid-template-columns: 1fr; }
+      .qr-type-btn { width: 78px; padding: 11px 8px; font-size: 11px; }
+      .qr-type-ico { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="nav-ph"></div>
+
+  <!-- ═══ TOP AD ═══ -->
+  <div class="ad-band" role="complementary" aria-label="Advertisement">
+    <div class="container">
+      <div class="ad-unit ad-unit--728">
+        <span class="ad-label">Advertisement</span>
+        <!--
+          <ins class="adsbygoogle" style="display:block"
+               data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="1111111111"
+               data-ad-format="auto" data-full-width-responsive="true"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        -->
+        <span class="ad-ph">[ Ad Space — 728×90 ]</span>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <div class="container" style="padding-top: 28px; padding-bottom: 28px;">
+
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../index.html">Home</a>
+        <span class="bc-sep">›</span>
+        <a href="../index.html#tools">Tools</a>
+        <span class="bc-sep">›</span>
+        <span aria-current="page">QR Code Generator</span>
+      </nav>
+
+      <div class="page-hd">
+        <h1>📱 QR Code Generator</h1>
+        <p>Create free QR codes for websites, text, email, WiFi, phone numbers, SMS, and contact cards. Download as PNG or SVG — no sign-up needed.</p>
+      </div>
+
+      <!-- ═══ STEP 1 — TYPE SELECTOR ═══ -->
+      <div class="card">
+        <div class="step-head">
+          <span class="step-badge" aria-hidden="true">1</span>
+          <span class="card-title">Choose QR Type</span>
+        </div>
+        <div class="qr-type-scroll" role="tablist" aria-label="QR Code type">
+          <div class="qr-type-row">
+            <button class="qr-type-btn active" data-type="url"   onclick="switchType('url')"   role="tab" aria-selected="true"  aria-controls="sec-url">
+              <span class="qr-type-ico">🌐</span><span>Website URL</span>
+            </button>
+            <button class="qr-type-btn"        data-type="text"  onclick="switchType('text')"  role="tab" aria-selected="false" aria-controls="sec-text">
+              <span class="qr-type-ico">📝</span><span>Plain Text</span>
+            </button>
+            <button class="qr-type-btn"        data-type="email" onclick="switchType('email')" role="tab" aria-selected="false" aria-controls="sec-email">
+              <span class="qr-type-ico">📧</span><span>Email</span>
+            </button>
+            <button class="qr-type-btn"        data-type="phone" onclick="switchType('phone')" role="tab" aria-selected="false" aria-controls="sec-phone">
+              <span class="qr-type-ico">📞</span><span>Phone</span>
+            </button>
+            <button class="qr-type-btn"        data-type="sms"   onclick="switchType('sms')"   role="tab" aria-selected="false" aria-controls="sec-sms">
+              <span class="qr-type-ico">💬</span><span>SMS</span>
+            </button>
+            <button class="qr-type-btn"        data-type="wifi"  onclick="switchType('wifi')"  role="tab" aria-selected="false" aria-controls="sec-wifi">
+              <span class="qr-type-ico">📶</span><span>WiFi</span>
+            </button>
+            <button class="qr-type-btn"        data-type="vcard" onclick="switchType('vcard')" role="tab" aria-selected="false" aria-controls="sec-vcard">
+              <span class="qr-type-ico">👤</span><span>Contact</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ STEP 2 + 3 LAYOUT ═══ -->
+      <div class="qr-layout">
+
+        <!-- ── LEFT COLUMN: form + customise ── -->
+        <div>
+
+          <!-- STEP 2 — Form -->
+          <div class="card">
+            <div class="step-head">
+              <span class="step-badge" aria-hidden="true">2</span>
+              <span class="card-title">Enter Your Content</span>
+            </div>
+
+            <div id="qr-form-area" aria-live="polite">
+
+              <!-- URL -->
+              <div id="sec-url" class="qr-sec active" role="tabpanel" aria-labelledby="tab-url">
+                <div class="form-row">
+                  <label class="form-label" for="url-inp">Website URL</label>
+                  <input type="url" id="url-inp" class="form-control"
+                         placeholder="https://example.com" value="https://daytodaytools.com"
+                         autocomplete="url" oninput="scheduleGenerate()">
+                  <p class="field-hint">Tip: "https://" is added automatically if you omit it.</p>
+                </div>
+              </div>
+
+              <!-- TEXT -->
+              <div id="sec-text" class="qr-sec" role="tabpanel" aria-labelledby="tab-text">
+                <div class="form-row">
+                  <label class="form-label" for="text-inp">Plain Text</label>
+                  <textarea id="text-inp" class="form-control form-control-ta"
+                            placeholder="Enter any text — a quote, an address, a note…"
+                            maxlength="900" oninput="onTextInput()"></textarea>
+                  <p class="field-hint" id="text-counter">0 / 900 characters</p>
+                </div>
+              </div>
+
+              <!-- EMAIL -->
+              <div id="sec-email" class="qr-sec" role="tabpanel" aria-labelledby="tab-email">
+                <div class="form-row">
+                  <label class="form-label" for="email-to">Email Address</label>
+                  <input type="email" id="email-to" class="form-control"
+                         placeholder="contact@example.com" oninput="scheduleGenerate()">
+                </div>
+                <div class="form-row">
+                  <label class="form-label" for="email-sub">Subject <span>(optional)</span></label>
+                  <input type="text" id="email-sub" class="form-control"
+                         placeholder="Hello from QR!" oninput="scheduleGenerate()">
+                </div>
+                <div class="form-row" style="margin-bottom:0">
+                  <label class="form-label" for="email-body">Message <span>(optional)</span></label>
+                  <textarea id="email-body" class="form-control form-control-ta" style="min-height:70px"
+                            placeholder="Your message here…" oninput="scheduleGenerate()"></textarea>
+                </div>
+              </div>
+
+              <!-- PHONE -->
+              <div id="sec-phone" class="qr-sec" role="tabpanel" aria-labelledby="tab-phone">
+                <div class="form-row" style="margin-bottom:0">
+                  <label class="form-label" for="phone-inp">Phone Number</label>
+                  <input type="tel" id="phone-inp" class="form-control"
+                         placeholder="+91 98765 43210" oninput="scheduleGenerate()">
+                  <p class="field-hint">Include the country code (e.g. +91 for India, +1 for USA).</p>
+                </div>
+              </div>
+
+              <!-- SMS -->
+              <div id="sec-sms" class="qr-sec" role="tabpanel" aria-labelledby="tab-sms">
+                <div class="form-row">
+                  <label class="form-label" for="sms-phone">Phone Number</label>
+                  <input type="tel" id="sms-phone" class="form-control"
+                         placeholder="+91 98765 43210" oninput="scheduleGenerate()">
+                </div>
+                <div class="form-row" style="margin-bottom:0">
+                  <label class="form-label" for="sms-msg">Pre-filled Message <span>(optional)</span></label>
+                  <textarea id="sms-msg" class="form-control form-control-ta" style="min-height:70px"
+                            placeholder="Scan to send this message…" oninput="scheduleGenerate()"></textarea>
+                </div>
+              </div>
+
+              <!-- WIFI -->
+              <div id="sec-wifi" class="qr-sec" role="tabpanel" aria-labelledby="tab-wifi">
+                <div class="form-row">
+                  <label class="form-label" for="wifi-ssid">Network Name (SSID)</label>
+                  <input type="text" id="wifi-ssid" class="form-control"
+                         placeholder="My Home WiFi" autocomplete="off" oninput="scheduleGenerate()">
+                </div>
+                <div class="form-row">
+                  <label class="form-label" for="wifi-pass">Password</label>
+                  <div class="input-addon-r input-addon">
+                    <input type="password" id="wifi-pass" class="form-control"
+                           placeholder="••••••••" autocomplete="new-password" oninput="scheduleGenerate()">
+                    <span class="input-addon-text" id="wifi-toggle-btn"
+                          onclick="toggleWifiPwd()" style="cursor:pointer; user-select:none; min-width:40px; justify-content:center;"
+                          title="Show / hide password" role="button" aria-label="Toggle password visibility">👁</span>
+                  </div>
+                </div>
+                <div class="form-2col" style="margin-bottom:0">
+                  <div class="form-row" style="margin-bottom:0">
+                    <label class="form-label" for="wifi-enc">Encryption</label>
+                    <select id="wifi-enc" class="form-control" onchange="scheduleGenerate()">
+                      <option value="WPA">WPA / WPA2 / WPA3</option>
+                      <option value="WEP">WEP (legacy)</option>
+                      <option value="nopass">None — Open Network</option>
+                    </select>
+                  </div>
+                  <div class="form-row" style="margin-bottom:0; display:flex; flex-direction:column; justify-content:flex-end;">
+                    <label class="check-label" style="padding-bottom:11px;">
+                      <input type="checkbox" id="wifi-hidden" onchange="scheduleGenerate()">
+                      Hidden Network
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- VCARD -->
+              <div id="sec-vcard" class="qr-sec" role="tabpanel" aria-labelledby="tab-vcard">
+                <div class="form-2col">
+                  <div class="form-row">
+                    <label class="form-label" for="vc-first">First Name</label>
+                    <input type="text" id="vc-first" class="form-control" placeholder="Rahul" oninput="scheduleGenerate()">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label" for="vc-last">Last Name</label>
+                    <input type="text" id="vc-last" class="form-control" placeholder="Sharma" oninput="scheduleGenerate()">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="form-label" for="vc-org">Company / Organisation <span>(optional)</span></label>
+                  <input type="text" id="vc-org" class="form-control" placeholder="Acme Pvt Ltd" oninput="scheduleGenerate()">
+                </div>
+                <div class="form-2col">
+                  <div class="form-row">
+                    <label class="form-label" for="vc-tel">Phone <span>(optional)</span></label>
+                    <input type="tel" id="vc-tel" class="form-control" placeholder="+91 98765 43210" oninput="scheduleGenerate()">
+                  </div>
+                  <div class="form-row">
+                    <label class="form-label" for="vc-email">Email <span>(optional)</span></label>
+                    <input type="email" id="vc-email" class="form-control" placeholder="rahul@example.com" oninput="scheduleGenerate()">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label class="form-label" for="vc-url">Website <span>(optional)</span></label>
+                  <input type="url" id="vc-url" class="form-control" placeholder="https://rahul.dev" oninput="scheduleGenerate()">
+                </div>
+                <div class="form-row" style="margin-bottom:0">
+                  <label class="form-label" for="vc-addr">Address <span>(optional)</span></label>
+                  <input type="text" id="vc-addr" class="form-control" placeholder="123 MG Road, Bengaluru 560001" oninput="scheduleGenerate()">
+                </div>
+              </div>
+
+            </div><!-- #qr-form-area -->
+          </div><!-- .card form -->
+
+          <!-- STEP 2b — Customise -->
+          <div class="card mt-16">
+            <div class="card-title">Customise</div>
+
+            <div class="cust-grid">
+              <!-- FG Color -->
+              <div class="form-row" style="margin-bottom:0">
+                <label class="form-label" for="fg-color">Dark (modules)</label>
+                <div class="color-row">
+                  <input type="color" id="fg-color" value="#000000"
+                         oninput="syncColor('fg'); scheduleGenerate()" aria-label="Foreground colour">
+                  <input type="text" id="fg-hex" class="form-control" value="#000000"
+                         maxlength="7" placeholder="#000000" oninput="syncColorHex('fg')" aria-label="Foreground hex value">
+                </div>
+              </div>
+              <!-- BG Color -->
+              <div class="form-row" style="margin-bottom:0">
+                <label class="form-label" for="bg-color">Light (background)</label>
+                <div class="color-row">
+                  <input type="color" id="bg-color" value="#ffffff"
+                         oninput="syncColor('bg'); scheduleGenerate()" aria-label="Background colour">
+                  <input type="text" id="bg-hex" class="form-control" value="#ffffff"
+                         maxlength="7" placeholder="#ffffff" oninput="syncColorHex('bg')" aria-label="Background hex value">
+                </div>
+              </div>
+            </div>
+
+            <!-- Error Correction Level -->
+            <div class="form-row mt-16" style="margin-bottom:0">
+              <label class="form-label">
+                Error Correction Level
+                <span title="Higher levels let you overlay a logo or handle physical damage, but increase QR complexity." style="cursor:help; color:var(--clr-text-light);">ⓘ</span>
+              </label>
+              <div class="ec-badges" id="ec-group" role="group" aria-label="Error correction level">
+                <button class="ec-badge"        data-ec="L" onclick="setEC('L')" title="~7 % recovery">L — Low</button>
+                <button class="ec-badge active" data-ec="M" onclick="setEC('M')" title="~15 % recovery">M — Medium</button>
+                <button class="ec-badge"        data-ec="Q" onclick="setEC('Q')" title="~25 % recovery">Q — Quartile</button>
+                <button class="ec-badge"        data-ec="H" onclick="setEC('H')" title="~30 % recovery — use if adding a logo">H — High</button>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- left column -->
+
+        <!-- ── RIGHT COLUMN: preview + download ── -->
+        <div>
+          <div class="card">
+            <div class="step-head">
+              <span class="step-badge" aria-hidden="true">3</span>
+              <span class="card-title">Preview &amp; Download</span>
+            </div>
+
+            <!-- QR Preview -->
+            <div class="qr-preview" id="qrPreview" role="img" aria-live="polite" aria-label="QR code preview">
+              <canvas id="qrCanvas"></canvas>
+              <div class="qr-empty" id="qrEmpty">
+                <span class="qr-empty-ico">📱</span>
+                <p>Fill in your content on the left and your QR code will appear here.</p>
+              </div>
+              <div class="qr-error" id="qrError" role="alert"></div>
+            </div>
+
+            <!-- Size slider -->
+            <div class="mt-16">
+              <div class="size-row">
+                <label class="form-label" for="qr-size" style="margin:0">Output Size</label>
+                <span class="size-val" id="size-val">300 × 300 px</span>
+              </div>
+              <input type="range" id="qr-size" min="128" max="600" step="8" value="300"
+                     aria-label="QR code output size"
+                     oninput="document.getElementById('size-val').textContent=this.value+' \xD7 '+this.value+' px'; scheduleGenerate()">
+            </div>
+
+            <!-- Download & action buttons -->
+            <div class="qr-dl-grid mt-16">
+              <button class="btn btn-primary btn-sm w-full" id="dl-png" onclick="downloadPNG()" disabled aria-label="Download QR code as PNG">
+                ⬇ PNG
+              </button>
+              <button class="btn btn-secondary btn-sm w-full" id="dl-svg" onclick="downloadSVG()" disabled aria-label="Download QR code as SVG">
+                ⬇ SVG
+              </button>
+              <button class="btn btn-secondary btn-sm w-full" id="copy-btn" onclick="copyQR()" disabled aria-label="Copy QR code to clipboard">
+                📋 Copy
+              </button>
+              <button class="btn btn-ghost btn-sm w-full" onclick="resetAll()" aria-label="Reset all fields">
+                ↺ Reset
+              </button>
+            </div>
+
+            <!-- Encoded data preview -->
+            <div class="qr-data-preview" id="qrDataWrap">
+              <div class="qr-data-label">Encoded data</div>
+              <div class="qr-data-text" id="qrDataText"></div>
+            </div>
+          </div>
+
+          <!-- Sidebar Ad -->
+          <div class="ad-unit ad-unit--300" style="margin-top:20px;" role="complementary" aria-label="Advertisement">
+            <span class="ad-label">Advertisement</span>
+            <!--
+              <ins class="adsbygoogle" style="display:block"
+                   data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="5555555555"
+                   data-ad-format="rectangle"></ins>
+              <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+            -->
+            <span class="ad-ph">[ Sidebar Ad — 300×250 ]</span>
+          </div>
+
+          <!-- Related tools widget -->
+          <div class="side-widget mt-16" style="background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:var(--radius-lg);padding:18px;">
+            <h3 style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--clr-text-muted);margin-bottom:12px;">Related Tools</h3>
+            <div class="side-links">
+              <a href="../tools/coin-flip.html"><span class="li">🪙</span> Coin Flip</a>
+              <a href="../tools/wheel-spin.html"><span class="li">🎡</span> Spin Wheel</a>
+              <a href="../tools/random-number.html"><span class="li">🎲</span> Random Number</a>
+              <a href="../calculators/calculator.html"><span class="li">🔢</span> Calculator</a>
+            </div>
+          </div>
+        </div><!-- right column -->
+      </div><!-- .qr-layout -->
+
+      <!-- How to use -->
+      <div class="card mt-16" style="margin-top:28px;">
+        <div class="card-title">How to Use</div>
+        <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap:20px;">
+          <div>
+            <div style="font-size:28px;margin-bottom:8px;">1️⃣</div>
+            <div style="font-weight:600;margin-bottom:4px;">Choose a type</div>
+            <div style="font-size:14px;color:var(--clr-text-muted);">Pick what your QR code should do — open a URL, connect to WiFi, dial a number, and more.</div>
+          </div>
+          <div>
+            <div style="font-size:28px;margin-bottom:8px;">2️⃣</div>
+            <div style="font-weight:600;margin-bottom:4px;">Enter your content</div>
+            <div style="font-size:14px;color:var(--clr-text-muted);">Fill in the form fields. Your QR code updates live as you type.</div>
+          </div>
+          <div>
+            <div style="font-size:28px;margin-bottom:8px;">3️⃣</div>
+            <div style="font-weight:600;margin-bottom:4px;">Customise it</div>
+            <div style="font-size:14px;color:var(--clr-text-muted);">Pick your colours, set the error correction level, and adjust the output size.</div>
+          </div>
+          <div>
+            <div style="font-size:28px;margin-bottom:8px;">4️⃣</div>
+            <div style="font-weight:600;margin-bottom:4px;">Download &amp; use</div>
+            <div style="font-size:14px;color:var(--clr-text-muted);">Download PNG for print or digital use, SVG for scalable / vector use, or copy to clipboard.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- In-content Ad -->
+      <div class="ad-unit ad-unit--336 mt-16" role="complementary" aria-label="Advertisement">
+        <span class="ad-label">Advertisement</span>
+        <!--
+          <ins class="adsbygoogle" style="display:block"
+               data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="4444444444"
+               data-ad-format="rectangle"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        -->
+        <span class="ad-ph">[ In-Content Ad ]</span>
+      </div>
+
+    </div><!-- .container -->
+  </main>
+
+  <!-- ═══ BOTTOM AD ═══ -->
+  <div class="ad-band" role="complementary" aria-label="Advertisement">
+    <div class="container">
+      <div class="ad-unit ad-unit--728">
+        <span class="ad-label">Advertisement</span>
+        <!--
+          <ins class="adsbygoogle" style="display:block"
+               data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="6666666666"
+               data-ad-format="auto" data-full-width-responsive="true"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        -->
+        <span class="ad-ph">[ Ad Space — 728×90 ]</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-ph"></div>
+  <script src="../js/nav.js"></script>
+
+  <script>
+    /* ============================================================
+       QR Code Generator — Logic
+       ============================================================ */
+
+    /* ---- State ---- */
+    var currentType = 'url';
+    var currentEC   = 'M';
+    var genTimer    = null;
+    var lastContent = null;   // last successfully encoded string
+    var qrInstance  = null;   // QRious instance (reused across renders)
+
+    /* ---- DOM refs ---- */
+    var canvas    = document.getElementById('qrCanvas');
+    var preview   = document.getElementById('qrPreview');
+    var emptyEl   = document.getElementById('qrEmpty');
+    var errorEl   = document.getElementById('qrError');
+    var dlPng     = document.getElementById('dl-png');
+    var dlSvg     = document.getElementById('dl-svg');
+    var copyBtn   = document.getElementById('copy-btn');
+    var dataWrap  = document.getElementById('qrDataWrap');
+    var dataText  = document.getElementById('qrDataText');
+
+    /* ==============================================================
+       TYPE SWITCHING
+       ============================================================== */
+    function switchType(type) {
+      currentType = type;
+
+      /* Update tab buttons */
+      document.querySelectorAll('.qr-type-btn').forEach(function(btn) {
+        var active = btn.dataset.type === type;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+
+      /* Show matching form section */
+      document.querySelectorAll('.qr-sec').forEach(function(sec) {
+        sec.classList.toggle('active', sec.id === 'sec-' + type);
+      });
+
+      scheduleGenerate();
+    }
+
+    /* ==============================================================
+       CONTENT BUILDERS (one per QR type)
+       ============================================================== */
+    function trimVal(id) {
+      var el = document.getElementById(id);
+      return el ? el.value.trim() : '';
+    }
+
+    function getContent() {
+      switch (currentType) {
+
+        case 'url': {
+          var url = trimVal('url-inp');
+          if (url && !/^[a-z][a-z\d+\-.]*:/i.test(url)) url = 'https://' + url;
+          return url;
+        }
+
+        case 'text':
+          return trimVal('text-inp');
+
+        case 'email': {
+          var to = trimVal('email-to');
+          if (!to) return '';
+          var params = [];
+          var sub  = trimVal('email-sub');
+          var body = trimVal('email-body');
+          if (sub)  params.push('subject=' + encodeURIComponent(sub));
+          if (body) params.push('body='    + encodeURIComponent(body));
+          return 'mailto:' + to + (params.length ? '?' + params.join('&') : '');
+        }
+
+        case 'phone': {
+          var ph = trimVal('phone-inp');
+          return ph ? 'tel:' + ph : '';
+        }
+
+        case 'sms': {
+          var sph = trimVal('sms-phone');
+          if (!sph) return '';
+          var msg = trimVal('sms-msg');
+          return 'sms:' + sph + (msg ? '?body=' + encodeURIComponent(msg) : '');
+        }
+
+        case 'wifi': {
+          var ssid = trimVal('wifi-ssid');
+          if (!ssid) return '';
+          var pass    = document.getElementById('wifi-pass').value; /* don't trim passwords */
+          var enc     = document.getElementById('wifi-enc').value;
+          var hidden  = document.getElementById('wifi-hidden').checked;
+          /* Escape special WiFi chars: \ ; , " */
+          function esc(s) { return s.replace(/[\\;,"]/g, '\\$&'); }
+          return 'WIFI:T:' + enc + ';S:' + esc(ssid) + ';P:' + esc(pass) + ';H:' + (hidden ? 'true' : 'false') + ';;';
+        }
+
+        case 'vcard': {
+          var first = trimVal('vc-first');
+          var last  = trimVal('vc-last');
+          if (!first && !last) return '';
+          var org   = trimVal('vc-org');
+          var tel   = trimVal('vc-tel');
+          var email = trimVal('vc-email');
+          var url   = trimVal('vc-url');
+          var addr  = trimVal('vc-addr');
+          var v = 'BEGIN:VCARD\r\nVERSION:3.0\r\n';
+          v += 'FN:' + (first + ' ' + last).trim() + '\r\n';
+          v += 'N:'  + last + ';' + first + ';;;\r\n';
+          if (org)   v += 'ORG:'   + org   + '\r\n';
+          if (tel)   v += 'TEL:'   + tel   + '\r\n';
+          if (email) v += 'EMAIL:' + email + '\r\n';
+          if (url)   v += 'URL:'   + url   + '\r\n';
+          if (addr)  v += 'ADR:;;' + addr  + ';;;;\r\n';
+          v += 'END:VCARD';
+          return v;
+        }
+
+        default:
+          return '';
+      }
+    }
+
+    /* ==============================================================
+       QR GENERATION  — uses QRious (synchronous, no callback needed)
+       ============================================================== */
+    function scheduleGenerate() {
+      clearTimeout(genTimer);
+      genTimer = setTimeout(generateQR, 380);
+    }
+
+    function generateQR() {
+      /* Guard: library must be loaded */
+      if (typeof QRious === 'undefined') {
+        setErrorState('QR library is not loaded. Check your internet connection and refresh.');
+        return;
+      }
+
+      var content = getContent();
+      if (!content) {
+        setEmptyState();
+        return;
+      }
+
+      var size = parseInt(document.getElementById('qr-size').value, 10) || 300;
+      var fg   = document.getElementById('fg-color').value  || '#000000';
+      var bg   = document.getElementById('bg-color').value  || '#ffffff';
+
+      try {
+        if (!qrInstance) {
+          /* First render — create the QRious instance bound to the canvas */
+          qrInstance = new QRious({
+            element:    canvas,
+            value:      content,
+            size:       size,
+            foreground: fg,
+            background: bg,
+            level:      currentEC   /* L | M | Q | H */
+          });
+        } else {
+          /* Subsequent renders — update the existing instance */
+          qrInstance.set({
+            value:      content,
+            size:       size,
+            foreground: fg,
+            background: bg,
+            level:      currentEC
+          });
+        }
+        lastContent = content;
+        setSuccessState(content);
+      } catch (e) {
+        setErrorState('QR generation failed: ' + (e.message || e));
+      }
+    }
+
+    /* ---- UI state helpers ---- */
+    function setEmptyState() {
+      canvas.style.display   = 'none';
+      emptyEl.style.display  = 'flex';
+      errorEl.style.display  = 'none';
+      preview.classList.remove('has-code');
+      setDownloadEnabled(false);
+      dataWrap.style.display = 'none';
+      lastContent = null;
+    }
+
+    function setErrorState(msg) {
+      canvas.style.display   = 'none';
+      emptyEl.style.display  = 'none';
+      errorEl.style.display  = 'block';
+      errorEl.textContent    = '\u26A0\uFE0F ' + msg;
+      preview.classList.remove('has-code');
+      setDownloadEnabled(false);
+      dataWrap.style.display = 'none';
+    }
+
+    function setSuccessState(content) {
+      canvas.style.display   = 'block';
+      emptyEl.style.display  = 'none';
+      errorEl.style.display  = 'none';
+      preview.classList.add('has-code');
+      setDownloadEnabled(true);
+      /* Encoded data preview */
+      dataText.textContent   = content;
+      dataWrap.style.display = 'block';
+    }
+
+    function setDownloadEnabled(on) {
+      dlPng.disabled    = !on;
+      dlSvg.disabled    = !on;
+      copyBtn.disabled  = !on;
+    }
+
+    /* ==============================================================
+       DOWNLOADS
+       ============================================================== */
+    function downloadPNG() {
+      if (!lastContent) return;
+      /* canvas is already drawn by QRious — just export it */
+      canvas.toBlob(function(blob) {
+        var url  = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.download = 'qrcode-daytodaytools.png';
+        link.href = url;
+        link.click();
+        setTimeout(function() { URL.revokeObjectURL(url); }, 60000);
+      }, 'image/png');
+    }
+
+    function downloadSVG() {
+      if (!lastContent) return;
+      /*
+       * QRious is a canvas-only library, so we wrap the PNG data-URL inside
+       * an SVG <image> element.  The file is a valid SVG and scales losslessly
+       * in vector editors / browsers (the embedded raster scales with the SVG).
+       */
+      var w      = canvas.width;
+      var h      = canvas.height;
+      var imgUrl = canvas.toDataURL('image/png');
+      var svg    =
+        '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<svg xmlns="http://www.w3.org/2000/svg"\n' +
+        '     xmlns:xlink="http://www.w3.org/1999/xlink"\n' +
+        '     width="' + w + '" height="' + h + '"\n' +
+        '     viewBox="0 0 ' + w + ' ' + h + '">\n' +
+        '  <image xlink:href="' + imgUrl + '" width="' + w + '" height="' + h + '"/>\n' +
+        '</svg>';
+      var blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+      var url  = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.download = 'qrcode-daytodaytools.svg';
+      link.href = url;
+      link.click();
+      setTimeout(function() { URL.revokeObjectURL(url); }, 60000);
+    }
+
+    function copyQR() {
+      if (!lastContent) return;
+      var origText = copyBtn.innerHTML;
+
+      /* Modern Clipboard API (requires HTTPS or localhost) */
+      canvas.toBlob(function(blob) {
+        if (navigator.clipboard && window.ClipboardItem) {
+          var item = new ClipboardItem({ 'image/png': blob });
+          navigator.clipboard.write([item])
+            .then(function() {
+              copyBtn.textContent = '\u2705 Copied!';
+              setTimeout(function() { copyBtn.innerHTML = origText; }, 2200);
+            })
+            .catch(function() {
+              /* Fallback: download */
+              downloadPNG();
+              copyBtn.textContent = '\u2B07 Saved!';
+              setTimeout(function() { copyBtn.innerHTML = origText; }, 2200);
+            });
+        } else {
+          /* Fallback for HTTP / older browsers */
+          downloadPNG();
+          copyBtn.textContent = '\u2B07 Saved!';
+          setTimeout(function() { copyBtn.innerHTML = origText; }, 2200);
+        }
+      }, 'image/png');
+    }
+
+    /* ==============================================================
+       RESET
+       ============================================================== */
+    function resetAll() {
+      /* Clear all text/url/email/tel inputs & textareas */
+      document.querySelectorAll(
+        '#qr-form-area input[type="text"],' +
+        '#qr-form-area input[type="url"],'  +
+        '#qr-form-area input[type="email"],' +
+        '#qr-form-area input[type="tel"],'  +
+        '#qr-form-area textarea'
+      ).forEach(function(el) { el.value = ''; });
+      document.querySelectorAll('#qr-form-area input[type="checkbox"]')
+              .forEach(function(el) { el.checked = false; });
+      document.getElementById('wifi-enc').value = 'WPA';
+      document.getElementById('text-counter').textContent = '0 / 900 characters';
+
+      /* Reset customise */
+      document.getElementById('fg-color').value = '#000000';
+      document.getElementById('fg-hex').value   = '#000000';
+      document.getElementById('bg-color').value = '#ffffff';
+      document.getElementById('bg-hex').value   = '#ffffff';
+      document.getElementById('qr-size').value  = '300';
+      document.getElementById('size-val').textContent = '300 \xD7 300 px';
+      setEC('M');
+
+      setEmptyState();
+    }
+
+    /* ==============================================================
+       COLOUR SYNC
+       ============================================================== */
+    function syncColor(which) {
+      var hex = document.getElementById(which + '-color').value;
+      document.getElementById(which + '-hex').value = hex.toUpperCase();
+    }
+
+    function syncColorHex(which) {
+      var raw = document.getElementById(which + '-hex').value.trim();
+      if (!raw.startsWith('#')) raw = '#' + raw;
+      if (/^#[0-9A-Fa-f]{6}$/.test(raw)) {
+        document.getElementById(which + '-color').value = raw;
+        scheduleGenerate();
+      }
+    }
+
+    /* ==============================================================
+       ERROR CORRECTION LEVEL
+       ============================================================== */
+    function setEC(level) {
+      currentEC = level;
+      document.querySelectorAll('.ec-badge').forEach(function(b) {
+        b.classList.toggle('active', b.dataset.ec === level);
+      });
+      scheduleGenerate();
+    }
+
+    /* ==============================================================
+       WIFI PASSWORD TOGGLE
+       ============================================================== */
+    function toggleWifiPwd() {
+      var inp = document.getElementById('wifi-pass');
+      var btn = document.getElementById('wifi-toggle-btn');
+      if (inp.type === 'password') {
+        inp.type    = 'text';
+        btn.textContent = '\uD83D\uDE48'; /* 🙈 */
+      } else {
+        inp.type    = 'password';
+        btn.textContent = '\uD83D\uDC41';  /* 👁 */
+      }
+    }
+
+    /* ==============================================================
+       TEXT CHARACTER COUNTER
+       ============================================================== */
+    function onTextInput() {
+      var ta  = document.getElementById('text-inp');
+      var ctr = document.getElementById('text-counter');
+      var len = ta.value.length;
+      ctr.textContent = len + ' / 900 characters';
+      ctr.style.color = len > 800 ? 'var(--clr-danger)' : '';
+      scheduleGenerate();
+    }
+
+    /* ==============================================================
+       INIT — generate default QR on load
+       ============================================================== */
+    generateQR();
+  </script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -8,9 +8,10 @@
   <meta name="color-scheme" content="light">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <title>Coin Flip — DayToDay Tools</title>
+  <title>Coin Flip — Day To Day Tools</title>
 
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪙</text></svg>">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -63,7 +64,71 @@
             <!-- 3D Coin -->
             <div class="coin-stage" aria-live="polite" aria-label="Coin animation">
               <div class="coin" id="coin" role="img" aria-label="Coin showing heads">
-                <div class="coin-face coin-heads" aria-hidden="true">👑</div>
+                <div class="coin-face coin-heads" aria-hidden="true">
+                  <!--
+                    Queen head portrait — inline SVG, no external asset needed.
+                    Dark-amber fill (#6b2f00) contrasts against the radial-gold background.
+                  -->
+                  <svg xmlns="http://www.w3.org/2000/svg"
+                       viewBox="0 0 80 94" width="86" height="86"
+                       aria-hidden="true" focusable="false">
+
+                    <!-- Crown: three spires + band -->
+                    <path d="M14,40 L20,21 L30,33 L40,14 L50,33 L60,21 L66,40 Z" fill="#6b2f00"/>
+                    <rect x="14" y="38" width="52" height="11" rx="3" fill="#6b2f00"/>
+                    <!-- Crown gems -->
+                    <circle cx="40" cy="24" r="4.5" fill="#8b4000"/>
+                    <circle cx="26" cy="31" r="3"   fill="#8b4000"/>
+                    <circle cx="54" cy="31" r="3"   fill="#8b4000"/>
+                    <!-- Band detail lines -->
+                    <line x1="27" y1="38" x2="27" y2="49" stroke="rgba(0,0,0,0.15)" stroke-width="1"/>
+                    <line x1="40" y1="38" x2="40" y2="49" stroke="rgba(0,0,0,0.15)" stroke-width="1"/>
+                    <line x1="53" y1="38" x2="53" y2="49" stroke="rgba(0,0,0,0.15)" stroke-width="1"/>
+
+                    <!-- Hair flanking the face -->
+                    <ellipse cx="19" cy="65" rx="8"  ry="18" fill="#6b2f00"/>
+                    <ellipse cx="61" cy="65" rx="8"  ry="18" fill="#6b2f00"/>
+
+                    <!-- Face / head -->
+                    <ellipse cx="40" cy="65" rx="22" ry="25" fill="#6b2f00"/>
+                    <!-- Ear hints -->
+                    <ellipse cx="18" cy="65" rx="4" ry="5" fill="#7a3700"/>
+                    <ellipse cx="62" cy="65" rx="4" ry="5" fill="#7a3700"/>
+
+                    <!-- Eyes -->
+                    <ellipse cx="31.5" cy="60" rx="4"   ry="3.2" fill="rgba(0,0,0,0.42)"/>
+                    <ellipse cx="48.5" cy="60" rx="4"   ry="3.2" fill="rgba(0,0,0,0.42)"/>
+                    <!-- Eye highlights -->
+                    <ellipse cx="30"   cy="58.5" rx="1.2" ry="1" fill="rgba(255,255,255,0.35)"/>
+                    <ellipse cx="47"   cy="58.5" rx="1.2" ry="1" fill="rgba(255,255,255,0.35)"/>
+
+                    <!-- Eyebrows -->
+                    <path d="M27,55 Q31.5,52.5 36,54.5"   stroke="rgba(0,0,0,0.5)" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <path d="M44,54.5 Q48.5,52.5 52,55"   stroke="rgba(0,0,0,0.5)" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+                    <!-- Nose -->
+                    <path d="M40,67 L37,73 L43,73" stroke="rgba(0,0,0,0.28)" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+                    <!-- Mouth: gentle smile -->
+                    <path d="M33,78 Q40,84 47,78"      stroke="rgba(0,0,0,0.42)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <path d="M34.5,78 Q37,76 40,77 Q43,76 45.5,78" stroke="rgba(0,0,0,0.22)" stroke-width="1" fill="none" stroke-linecap="round"/>
+
+                    <!-- Necklace pearls -->
+                    <circle cx="34" cy="88" r="2" fill="rgba(0,0,0,0.3)"/>
+                    <circle cx="40" cy="90" r="2" fill="rgba(0,0,0,0.3)"/>
+                    <circle cx="46" cy="88" r="2" fill="rgba(0,0,0,0.3)"/>
+
+                    <!-- Neck -->
+                    <rect x="33" y="88" width="14" height="8" rx="4" fill="#6b2f00"/>
+
+                    <!-- QUEEN label — classic coin engraving style -->
+                    <text x="40" y="99"
+                          text-anchor="middle"
+                          font-family="Georgia, 'Times New Roman', serif"
+                          font-size="6.5" font-weight="bold" letter-spacing="2.5"
+                          fill="#6b2f00" opacity="0.7">QUEEN</text>
+                  </svg>
+                </div>
                 <div class="coin-face coin-tails" aria-hidden="true">⭐</div>
               </div>
             </div>
@@ -91,7 +156,7 @@
             <div class="flip-stats" role="status" aria-label="Flip statistics" style="margin-top: 20px;">
               <div class="flip-stat heads">
                 <div class="fs-val" id="headsCount">0</div>
-                <div class="fs-lbl">👑 Heads</div>
+                <div class="fs-lbl">&#x1F478; Queen</div>
               </div>
               <div class="flip-stat">
                 <div class="fs-val" id="totalCount">0</div>
@@ -264,7 +329,7 @@
     /* ---------- Show result text ---------- */
     function showResult(result) {
       if (result === 'heads') {
-        resultEl.textContent  = '👑 Heads!';
+        resultEl.textContent  = '\uD83D\uDC78 Queen \u2014 Heads!';
         resultEl.style.color  = '#d97706';
       } else {
         resultEl.textContent  = '⭐ Tails!';
@@ -297,7 +362,7 @@
       const item = document.createElement('div');
       item.className = 'history-item';
       item.innerHTML = `
-        <span class="hi-val">${result === 'heads' ? '👑 Heads' : '⭐ Tails'}</span>
+        <span class="hi-val">${result === 'heads' ? '\uD83D\uDC78 Queen (Heads)' : '⭐ Tails'}</span>
         <span class="hi-time">${time}</span>
       `;
       historyEl.insertBefore(item, historyEl.firstChild);
